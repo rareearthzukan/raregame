@@ -150,7 +150,7 @@
 
   let S = null;
   function freshState() {
-    const st = { v: 1, t0: Date.now(), cards: {}, tickets: { bulkGen: 0 }, counters: {}, fresh: [], pending: [], seenIntro: false, daily: { d: '', id: '', done: false }, stars: 0, graduated: false, view: 'c1' };
+    const st = { v: 1, t0: Date.now(), cards: {}, tickets: { bulkGen: 0 }, counters: {}, fresh: [], pending: [], seenIntro: false, daily: { d: '', id: '', done: false }, stars: 0, graduated: false, completeGiven: false, view: 'c1' };
     CARDS.forEach((c, i) => { st.cards[c.id] = { unlocked: i === 0, finished: false, lines: [], draws: 0, m: {} }; c.missions.forEach(m => { st.cards[c.id].m[m.id] = { p: 0, done: false, at: 0, rot: 0, holo: false, keys: [] }; }); });
     return st;
   }
@@ -256,6 +256,7 @@
       cs.finished = true; S.pending.push({ type: 'chest', card: c.id }); info.complete = true;
       if (c.diag) S.pending.push({ type: 'diag' });
       if (c.graduation && !S.graduated) { S.graduated = true; S.pending.push({ type: 'grad' }); }
+      queueComplete();   // 5まい ぜんぶ そろったら コンプリートの ごほうび
       checkUnlocks();
     }
   }
@@ -559,7 +560,10 @@
   function say(c) {
     const cs = S.cards[c.id], n = doneCount(c), tot = c.missions.length;
     if (n === 0) return 'スタンプカードへ ようこそ！ 好きな マスから ためして みよう！';
-    if (cs.finished) return 'カード かんせい！ すごい！ つぎの カードも ひらいたよ';
+    if (cs.finished) {
+      if (CARDS[cardIdx(c.id) + 1]) return 'カード かんせい！ すごい！ つぎの カードも ひらいたよ';
+      return S.completeGiven ? '🎉 ぜんぶの カードを コンプリート！ おめでとう！' : 'ぜんぶの カードが かんせい！ ごほうびを うけとってね！';   // 最後のカードには「つぎ」がない
+    }
     const near = LINES.find(l => l.filter(i => cs.m[c.missions[i].id].done).length === 2 && !cs.lines.includes(l.join('-')));
     if (near) return 'あと 1マスで ビンゴ！ ねらってみて！';
     if (n >= tot - 2) return 'もう すぐ かんせい！ ラストスパート！';
@@ -617,7 +621,7 @@
   function runPending() {
     const i = S.pending.length ? 0 : -1; if (i < 0) { renderCard(); return; }
     const p = S.pending[i]; S.pending.splice(i, 1); save();
-    if (p.type === 'lottery') lotteryModal(p); else if (p.type === 'chest') chestModal(p); else if (p.type === 'diag') diagModal(); else if (p.type === 'grad') gradModal();
+    if (p.type === 'lottery') lotteryModal(p); else if (p.type === 'chest') chestModal(p); else if (p.type === 'diag') diagModal(); else if (p.type === 'grad') gradModal(); else if (p.type === 'complete') completeModal();
   }
   function mdOpen(html) { modalOpen = true; $('mdc').innerHTML = html; $('md').classList.add('show'); }
   function mdDone(next) { closeModal(); save(); updateFab(); renderCard(); refreshLevels(); if (S.pending.length) setTimeout(runPending, 350); }
@@ -641,6 +645,32 @@
     mdOpen(`<h3>🔍 すきな あそびかた しんだん</h3><div style="font-size:50px">${t.icon}</div><p style="font-size:18px;font-weight:900;color:#d63a73">あなたは「${esc(t.type)}」タイプ！</p><p>${esc(t.tip)}</p><div style="text-align:left">${cats.slice(0, 4).map(c => `<div class="bar"><span>${CATS[c.k].icon} ${CATS[c.k].n}</span><i style="width:${Math.max(4, Math.round(c.v / max * 100) * .55)}%"></i><b>${c.v}</b></div>`).join('')}</div><p style="font-size:11.5px;color:#6b5a2f">いままで いちばん たくさん あそんだ ことから しらべたよ。ほかの きのうも ためしたら かわるかも！</p><button class="btn mint" id="ok">なるほど！</button>`);
     SE.chime(); burstAt($('mdc'), 24, 9); $('ok').onclick = () => { SE.click(); mdDone(); };
   }
+  /* ---- 5まいぜんぶ コンプリートの ごほうび：家具2点（home.html の「📦配置」で かざれる） ----
+   *   画像は kagu_<id>.png を このファイルと同じフォルダに置く（無いときは絵文字で表示）。
+   *   家具としての登録（名前・大きさ・居心地）は home.html の furnitureMaster 側にあります */
+  const COMPLETE_ITEMS = [
+    { id: 'stamp_jacuzzi', name: 'リゾートの ジャグジー', emoji: '🛁', img: 'kagu_stamp_jacuzzi.png' },
+    { id: 'stamp_spabed', name: 'スパの 施術台', emoji: '💆', img: 'kagu_stamp_spabed.png' }
+  ];
+  const allFinished = () => CARDS.every(x => S.cards[x.id].finished);
+  function queueComplete() {
+    if (allFinished() && !S.completeGiven && !S.pending.some(p => p.type === 'complete')) S.pending.push({ type: 'complete' });
+  }
+  function grantFurniture(ids) {
+    const live = liveGS(), gs = live || readGS();
+    gs.homeFurnishings = Array.isArray(gs.homeFurnishings) ? gs.homeFurnishings : [];
+    gs.newFurn = Array.isArray(gs.newFurn) ? gs.newFurn : [];
+    ids.forEach(id => { if (!gs.homeFurnishings.includes(id)) { gs.homeFurnishings.push(id); gs.newFurn.push(id); } });
+    ls.set(CFG.gameKey, JSON.stringify(gs));
+    if (live) { try { if (typeof updateUI === 'function') updateUI(); else if (typeof updateDisplay === 'function') updateDisplay(); } catch (e) {} }
+    try { if (CFG.afterGrant) CFG.afterGrant(gs); } catch (e) {}
+  }
+  function completeModal() {
+    const cards = COMPLETE_ITEMS.map(it => `<div style="flex:1;min-width:0;background:#fff8e1;border:2px solid #e8a317;border-radius:12px;padding:6px 4px"><div style="height:84px;display:flex;align-items:center;justify-content:center;font-size:44px;position:relative"><img src="${it.img}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain" onerror="this.remove()"><span>${it.emoji}</span></div><div style="font-size:11.5px;font-weight:900;margin-top:2px">${esc(it.name)}</div></div>`).join('');
+    mdOpen(`<h3 style="color:#c98a00">🏆 コンプリート！</h3><div style="font-size:56px">🎊</div><p style="font-size:15px"><b>おめでとう！！</b><br>5まいの カードを ぜんぶ あつめたよ！<br>ここまで たくさん あそんでくれて ありがとう！<br>きねんに、リゾートの ごほうびを おくるよ</p><div style="display:flex;gap:8px;margin:8px 0">${cards}</div><p style="font-size:11.5px;color:#6b5a2f">おへやの「📦配置」から かざれるよ</p><button class="btn gold" id="ok">うけとる！</button>`);
+    SE.fanfare(); rain(120); [0, 400, 800, 1200].forEach(t => setTimeout(() => burst(innerWidth * rnd(.2, .8), innerHeight * rnd(.15, .5), 40, 12), t));
+    $('ok').onclick = () => { SE.click(); grantFurniture(COMPLETE_ITEMS.map(it => it.id)); S.completeGiven = true; save(); mdDone(); };
+  }
   function gradModal() {
     mdOpen(`<h3 style="color:#c98a00">🎓 Lv50 そつぎょう！</h3><div style="font-size:64px">🏆</div><p style="font-size:15px">ここまで あそんでくれて ありがとう！<br>Lv50で めざめる ひみつの <b>50こ まとめ精製</b> で、<br>これからも どんどん 元素を ふやそう！</p><button class="btn gold" id="ok">ありがとう！</button>`);
     SE.fanfare(); rain(120); [0, 400, 800, 1200].forEach(t => setTimeout(() => burst(innerWidth * rnd(.2, .8), innerHeight * rnd(.15, .5), 40, 12), t));
@@ -652,7 +682,7 @@
    * ============================================================ */
   function init(opts) {
     if (S) return; Object.assign(CFG, opts || {});
-    S = load(); ensureDaily();
+    S = load(); ensureDaily(); queueComplete(); save();   // すでに5まいぜんぶ そろっている人にも ごほうび
     const start = () => {
       buildUI(); uiReady = true; view = activeCard().id; refreshLevels(); updateFab();
       pendingReports.splice(0).forEach(a => report.apply(null, a));
