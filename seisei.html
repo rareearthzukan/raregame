@@ -610,8 +610,16 @@
       return (gameState.level || 1) >= REFINE_MODES[n].unlockLv;
     }
     // スタンプカードの「まとめ精製おためし券」：Lvが足りなくても 5個・10個まとめ精製を1回つかえる
+    // 50個まとめ精製は「シークレットがまだ出ていない人」が、券でおためしできる（出現条件：Lv50以上＋掘削物300個以上）
+    function secret50Open() {
+      return !!gameState.secret50 && (gameState.level || 1) >= REFINE_MODES[50].unlockLv;
+    }
+    // そのモードが、いま「おためし券が必要な状態」か（5・10個：Lv不足／50個：シークレット未出現）
+    function needsTicket(n) {
+      return n === 50 ? !secret50Open() : !isModeUnlocked(n);
+    }
     function ticketOK(n) {
-      return n > 1 && n < 50 && !isModeUnlocked(n) && !!window.Stamp && Stamp.hasTicket('bulkGen');
+      return n > 1 && n <= 50 && needsTicket(n) && !!window.Stamp && Stamp.hasTicket('bulkGen');
     }
 
     function updateRefineButtons() {
@@ -640,10 +648,12 @@
           gameState.secret50 = true;
           localStorage.setItem('rareEarthGameState', JSON.stringify(gameState));
         }
-        const show = !!gameState.secret50 && lv >= REFINE_MODES[50].unlockLv;
-        btn50.style.display = show ? '' : 'none';
+        const show = secret50Open(), trial = !show && ticketOK(50);   // 出現済み／おためし券で1回だけ
+        btn50.style.display = (show || trial) ? '' : 'none';
         if (show) {
           document.getElementById('refine50Text').innerHTML = `🌟 50個まとめて精製<br>${REFINE_MODES[50].cost.toLocaleString()}G / 掘削物${REFINE_MODES[50].mud}個`;
+        } else if (trial) {
+          document.getElementById('refine50Text').innerHTML = `🎫 50個まとめて(おためし券)<br>${REFINE_MODES[50].cost.toLocaleString()}G / 掘削物${REFINE_MODES[50].mud}個`;
         }
       }
     }
@@ -990,7 +1000,7 @@
 
       const cfg = REFINE_MODES[n];
       if (!cfg) return;
-      if (!isModeUnlocked(n) && !ticketOK(n)) { showLockedModal(n); return; }
+      if (needsTicket(n) && !ticketOK(n)) { showLockedModal(n); return; }
 
       if (gameState.mudStock < cfg.mud) { showShortageModal('mud', n); return; }
       if (gameState.money < cfg.cost)   { showShortageModal('money', n); return; }
@@ -999,7 +1009,7 @@
       const se = document.getElementById(soundId);
       if (se) { se.currentTime = 0; se.play().catch(e => {}); }
 
-      if (!isModeUnlocked(n) && ticketOK(n)) Stamp.useTicket('bulkGen');   // おためし券を1枚つかう（掘削物・お金が足りたときだけ）
+      if (needsTicket(n) && ticketOK(n)) Stamp.useTicket('bulkGen');   // おためし券を1枚つかう（掘削物・お金が足りたときだけ）
       gameState.money -= cfg.cost;
 
       // 掘削物の産地配合から n 個を引き、その産地の出現率で元素を1個ずつ抽選
