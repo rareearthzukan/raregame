@@ -301,6 +301,7 @@ button.shelf-s .nm{font-size:.62rem}
 
 <script src="areaconfig.js"></script>
 <script src="foundation.js"></script>
+<script src="minegift.js"></script>
 <script>
 try { ['gesturestart','gesturechange','gestureend'].forEach(e=>document.addEventListener(e,x=>x.preventDefault())); } catch(e){}
 
@@ -458,6 +459,8 @@ if(window.FD){ [FD.SOUVENIRS,FD.DECOR,FD.GIFTS,FD.PARTS].forEach(M=>Object.keys(
 /* スタンプカード5まいコンプリートのごほうび（stampcard.js が持ち物に入れる。ショップには出ない）。絵は kagu_<ID>.png */
 furnitureMaster.stamp_jacuzzi={name:'リゾートジャグジー（花のガゼボ）',emoji:'🛁',cost:0,bonus:0.8,size:46,x:50,y:88,img:IMG_PREFIX+'stamp_jacuzzi.png',noShop:true,stamp:true};
 furnitureMaster.stamp_spabed={name:'スパの施術台',emoji:'💆',cost:0,bonus:0.6,size:40,x:50,y:88,img:IMG_PREFIX+'stamp_spabed.png',noShop:true,stamp:true};
+/* 採掘エリアに通った回数のごほうび（minegift.js のデータ。ショップには出ない。絵は kagu_<ID>.png） */
+if(window.MG){ Object.keys(MG.ITEMS).forEach(id=>{ const o=MG.ITEMS[id]; furnitureMaster[id]={name:o.name,emoji:o.emoji,cost:0,bonus:o.bonus,size:o.size,x:50,y:o.y,img:IMG_PREFIX+id+'.png',noShop:true,mine:true}; }); }
 
 /* ═════════ 家具の分類（ショップ・配置の絞り込み用） ═════════
    ■ シリーズ：IDの末尾（_natural/_stand→シンプル・ナチュラルに統合、_mono、_lab）、okashi数字→スイーツ、ao数字→ブルー で自動判定。末尾なし→マイル品は「ふつう」、G品は「ごうか」
@@ -466,7 +469,7 @@ furnitureMaster.stamp_spabed={name:'スパの施術台',emoji:'💆',cost:0,bonu
 const SERIES=[
   {k:'all',e:'🌈',n:'ぜんぶ'},{k:'std',e:'🏠',n:'ふつう'},{k:'natural',e:'🌿',n:'シンプル・ナチュラル'},{k:'mono',e:'🎱',n:'モノトーン'},
   {k:'sweets',e:'🍰',n:'スイーツ'},{k:'blue',e:'💠',n:'ブルー'},
-  {k:'lab',e:'🔬',n:'けんきゅうしつ'},{k:'lux',e:'👑',n:'ごうか'},{k:'obs',e:'🔭',n:'観測室'},{k:'stamp',e:'📒',n:'スタンプ'}
+  {k:'lab',e:'🔬',n:'けんきゅうしつ'},{k:'lux',e:'👑',n:'ごうか'},{k:'obs',e:'🔭',n:'観測室'},{k:'stamp',e:'📒',n:'スタンプ'},{k:'mine',e:'⛏️',n:'採掘のおみやげ'}
 ];
 const CATS=[
   {k:'all',e:'🌈',n:'ぜんぶ'},{k:'seat',e:'🛋️',n:'すわる・ねる'},{k:'desk',e:'🪵',n:'つくえ'},{k:'store',e:'🗄️',n:'たな'},
@@ -483,7 +486,7 @@ const CAT_RULES=[
 ];
 const CAT_OVERRIDE={cleanbench_lab:'machine', okashi12:'machine', okashi20:'desk', okashi19:'store', okashi15:'green', ao1:'desk', ao10:'store', ao25:'desk', ao7:'seat'};
 const _fc={};
-function furnSeries(id){ const f=furnitureMaster[id]; if(!f) return 'std'; if(f.obs) return 'obs'; if(f.stamp) return 'stamp'; if(/^okashi\d+$/.test(id)) return 'sweets'; if(/^ao\d+$/.test(id)) return 'blue';
+function furnSeries(id){ const f=furnitureMaster[id]; if(!f) return 'std'; if(f.obs) return 'obs'; if(f.stamp) return 'stamp'; if(f.mine) return 'mine'; if(/^okashi\d+$/.test(id)) return 'sweets'; if(/^ao\d+$/.test(id)) return 'blue';
   const m=id.match(/_(natural|stand|mono|lab)$/); return m?(m[1]==='stand'?'natural':m[1]):(f.gold?'lux':'std'); }
 function furnCat(id){ if(_fc[id]) return _fc[id]; const f=furnitureMaster[id]; let c='deco';
   if(CAT_OVERRIDE[id]) c=CAT_OVERRIDE[id]; else if(f){ const r=CAT_RULES.find(r=>r[1].test(f.name)); if(r) c=r[0]; } return _fc[id]=c; }

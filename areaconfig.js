@@ -641,6 +641,30 @@
     });
   }
 
+  // ───── 採掘エリアに通った回数（マップから移動して到着した回数）と、そのごほうび（家具）─────
+  //   mine.html を開いたとき、「マップから移動して来た」場合だけ 1回 数える（再読み込み・ブラウザの戻る/進むでは数えない）
+  //   → gameState.tripCount[エリアID]。ごほうびのポップアップは minegift.js が出す（mine.html の変更は不要）
+  function mineTripHook(gs) {
+    try {
+      const nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+      const fromMap = /map\.html/.test(document.referrer || '');
+      if ((!nav.type || nav.type === 'navigate') && fromMap) {
+        const spot = localStorage.getItem('currentSelectedSpot') || 'baiyun';
+        const id = AREAS[spot] ? spot : 'baiyun', now = Date.now();
+        gs.tripCount = gs.tripCount || {}; gs.tripLast = gs.tripLast || {};
+        if (!(gs.tripLast[id] && now - gs.tripLast[id] < 2500)) {     // 連打・二重読み込みの防止
+          gs.tripCount[id] = (gs.tripCount[id] || 0) + 1; gs.tripLast[id] = now; persist(gs);
+        }
+      }
+    } catch (e) { /* noop */ }
+    if (global.MG) { global.MG.check(gs); return; }
+    const s = document.createElement('script');
+    s.src = 'minegift.js';
+    s.onload = function () { if (global.MG) global.MG.check(gs); };
+    s.onerror = function () { /* minegift.js がないときは何もしない */ };
+    document.head.appendChild(s);
+  }
+
   // ───── 共通初期化：各ページの最後に1回だけ呼ぶ ─────
   function initCommon(gs, opts) {
     opts = opts || {};
@@ -650,6 +674,7 @@
       setupTradeNav(gs);
       setTimeout(() => announceUnlocks(gs, opts), opts.delay != null ? opts.delay : 600);
       setTimeout(() => foundationHook(gs, opts), 900);
+      if (opts.page === 'mine') mineTripHook(gs);
     } catch (e) { console.warn('RE.initCommon', e); }
   }
 
