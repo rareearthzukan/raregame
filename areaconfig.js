@@ -722,3 +722,79 @@
     announceUnlocks: announceUnlocks, setupTradeNav: setupTradeNav, initCommon: initCommon, loadFoundation: loadFoundation
   };
 })(window);
+
+
+/* ═════════════════════════════════════════════════════════════════
+ * 音量ミキサー（全ページ共通）── プレイヤーが「うるさい」でオフにしてしまわないための調整
+ *
+ *  ・どのページも、これまでどおり audio.volume = 0.3 のように書いてよい。areaconfig.js が、その値に
+ *    「プレイヤーの音量設定（BGM／効果音）」と「ファイルごとの補正」を掛けて、実際の音量にする。
+ *  ・初期値は BGM 80%・効果音 60%（BGMは約-2dB、効果音は約-4dB）。ホームの「💾セーブ」タブにスライダーがある。
+ *  ・ファイルごとの補正 FILE_GAIN は、audiocheck.html で各ファイルの音の大きさを測って、出てきた値を貼る。
+ *  ・iPhone / iPad の Safari は audio.volume が効かないため、Web Audio のゲインで同じ調整をする。
+ * ═════════════════════════════════════════════════════════════════ */
+(function audioMixer() {
+  'use strict';
+  const KEY = 'reAudioVol';
+  const DEF = { bgm: 0.8, se: 0.6 };
+  const FILE_GAIN = {
+    // 'BGM_map.ogg': 0.9,      ← audiocheck.html の結果を、ここに貼る（1＝そのまま。0.5＝半分の大きさ）
+  };
+  const clamp = (v, d) => (typeof v === 'number' && isFinite(v)) ? Math.max(0, Math.min(1, v)) : d;
+  let S = { bgm: DEF.bgm, se: DEF.se };
+  try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); S = { bgm: clamp(o.bgm, DEF.bgm), se: clamp(o.se, DEF.se) }; } catch (e) { /* noop */ }
+
+  const proto = window.HTMLMediaElement && window.HTMLMediaElement.prototype;
+  const nat = proto && Object.getOwnPropertyDescriptor(proto, 'volume');
+  if (!proto || !nat || !nat.set) return;
+
+  const fileOf = (a) => { try { return decodeURIComponent(((a.currentSrc || a.getAttribute('src') || '').split('?')[0]).split('/').pop()); } catch (e) { return ''; } };
+  const isBgm = (a) => !!a.loop || /bgm/i.test(a.id || '') || /^BGM/i.test(fileOf(a));
+  const effective = (a) => {
+    const lv = (a.__lv === undefined) ? 1 : a.__lv;
+    return Math.max(0, Math.min(1, lv * (isBgm(a) ? S.bgm : S.se) * (FILE_GAIN[fileOf(a)] || 1)));
+  };
+
+  // iOS Safari は audio.volume を変えられない → Web Audio のゲインを使う（volume を変えられるか、最初に確かめる）
+  let needGraph = false, ctx = null;
+  try { const t = document.createElement('audio'); nat.set.call(t, 0.5); needGraph = Math.abs(nat.get.call(t) - 0.5) > 0.01; } catch (e) { /* noop */ }
+  function wrap(a) {
+    if (!needGraph || a.__gain || a.__gainFail) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) { a.__gainFail = true; return; }
+      ctx = ctx || new AC();
+      const src = ctx.createMediaElementSource(a), g = ctx.createGain();
+      src.connect(g); g.connect(ctx.destination); a.__gain = g;
+      if (ctx.state === 'suspended') ctx.resume();
+    } catch (e) { a.__gainFail = true; }
+  }
+  function apply(a) { try { if (a.__gain) a.__gain.gain.value = effective(a); else nat.set.call(a, effective(a)); } catch (e) { /* noop */ } }
+
+  // ページが書く volume は「論理音量」として覚え、実際の音量は上の式で決める（fade などで読み出す値は、論理音量のまま）
+  Object.defineProperty(proto, 'volume', {
+    configurable: true,
+    get() { if (this.__lv === undefined) { try { this.__lv = nat.get.call(this); } catch (e) { this.__lv = 1; } } return this.__lv; },
+    set(v) { v = Math.max(0, Math.min(1, +v || 0)); this.__lv = v; apply(this); }
+  });
+  const nativePlay = proto.play;
+  proto.play = function () {
+    try { if (this.__lv === undefined) this.__lv = nat.get.call(this); wrap(this); apply(this); } catch (e) { /* noop */ }
+    return nativePlay.apply(this, arguments);
+  };
+
+  function reapplyAll() { document.querySelectorAll('audio').forEach(a => { if (a.__lv === undefined) { try { a.__lv = nat.get.call(a); } catch (e) { /* noop */ } } apply(a); }); }
+  const API = {
+    DEF: DEF, FILE_GAIN: FILE_GAIN,
+    get() { return { bgm: S.bgm, se: S.se }; },
+    set(o) {
+      if (o && o.bgm !== undefined) S.bgm = clamp(+o.bgm, S.bgm);
+      if (o && o.se !== undefined) S.se = clamp(+o.se, S.se);
+      try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* noop */ }
+      reapplyAll();
+    },
+    reset() { this.set({ bgm: DEF.bgm, se: DEF.se }); },
+    effective: effective, needGraph: () => needGraph
+  };
+  if (window.RE) window.RE.audio = API; else window.REAudio = API;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', reapplyAll); else reapplyAll();
+})();

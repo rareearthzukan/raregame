@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>音量チェッカー（開発用）</title>
+<style>
+body{margin:0;background:#0b1224;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;font-size:14px}
+.wrap{max-width:980px;margin:0 auto;padding:14px}
+h1{font-size:18px;margin:0 0 6px}p,li{line-height:1.7;color:#cbd5e1}
+.box{background:#16213e;border:1px solid #334155;border-radius:10px;padding:10px 12px;margin:10px 0}
+button{background:#3b82f6;color:#fff;border:none;border-radius:8px;padding:8px 14px;font-weight:bold;cursor:pointer;font-family:inherit}
+button.sub{background:#475569}input[type=number]{width:70px;background:#0b1224;color:#fff;border:1px solid #475569;border-radius:6px;padding:4px}
+textarea{width:100%;min-height:110px;background:#0b1224;color:#a7f3d0;border:1px solid #475569;border-radius:8px;padding:8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{border-bottom:1px solid #334155;padding:5px 6px;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}tr.loud td{background:rgba(239,68,68,.16)}tr.quiet td{background:rgba(59,130,246,.14)}tr.ok td{background:rgba(16,185,129,.10)}
+.tag{font-size:11px;font-weight:bold;border-radius:8px;padding:1px 8px}.t-bgm{background:#7c3aed}.t-se{background:#0d9488}
+.scroll{overflow-x:auto}small{color:#94a3b8}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🔊 音量チェッカー（開発用）</h1>
+  <p>ゲームで使っている BGM と効果音の「音の大きさ（LUFS）」を測って、<b>ちょうどよい大きさに揃えるための補正値</b>を出します。ゲームの本番ページではなく、開発用です（遊ぶ人には見えません）。</p>
+  <div class="box">
+    <b>使いかた</b>
+    <ol>
+      <li>このファイルを、BGM・効果音のファイル（.ogg / .mp3）と同じフォルダに置いて、ブラウザで開く（https:// か http://localhost で）。</li>
+      <li>「測る」を押す。（ファイルの数にもよりますが、1〜2分かかります）</li>
+      <li>「補正値」の欄の表を、<code>areaconfig.js</code> の <code>FILE_GAIN</code> に貼る。</li>
+    </ol>
+    <div>
+      目標の大きさ：BGM <input type="number" id="tBgm" value="-24" step="1"> LUFS ／ 効果音 <input type="number" id="tSe" value="-20" step="1"> LUFS
+      <small>（BGMは「背景」、効果音はそれより少し大きい、が目安。数字が小さいほど静か。測定値は、専用ソフトの結果と ±0.5 LUFS ほどの差が出ます）</small>
+    </div>
+    <div style="margin-top:8px"><button id="go">▶ 測る</button> <button class="sub" id="copy">補正値をコピー</button> <small id="stat"></small></div>
+  </div>
+  <div class="box scroll"><table id="tbl"><thead><tr><th>ファイル</th><th>種類</th><th>長さ(秒)</th><th>音の大きさ<br>(LUFS)</th><th>ピーク<br>(dBFS)</th><th>ページ側の<br>音量</th><th>いまの実効<br>(LUFS)</th><th>補正値</th><th>判定</th></tr></thead><tbody></tbody></table></div>
+  <div class="box"><b>FILE_GAIN（貼り付け用）</b><textarea id="out" readonly></textarea>
+    <small>判定：赤＝大きい、青＝小さい、緑＝ちょうどよい。補正値は「いまのミキサー設定（BGM80%・効果音60%）」を含めて計算しています。</small></div>
+  <div class="box"><b>見かたの目安</b>
+    <ul>
+      <li>LUFS は「人が感じる大きさ」の単位です。数字が大きい（0に近い）ほどうるさい。市販の音楽は −8〜−14 くらい、ゲームのBGMは −20〜−26 くらいが、背景としてちょうどよい目安です。</li>
+      <li>ピークが <b>0 dBFS を超える</b>（または 0 に近い）ファイルは、音が割れている可能性があります。</li>
+      <li>「ページ側の音量」は、各ページが <code>audio.volume</code> に書いている値です（BGMは 0.3〜0.4、効果音は 1.0）。</li>
+    </ul></div>
+</div>
+<script>
+// ファイル一覧：[ファイル名, 種類, ページ側の音量]（ゲーム本体のコードから拾ったもの。足りないファイルは、ここに追加）
+const FILES = [
+  ['BGM_home_cute.ogg','bgm',0.3],['BGM_home.ogg','bgm',0.3],['BGM_home_natural.ogg','bgm',0.3],['BGM_home_piano.ogg','bgm',0.3],
+  ['BGM_map.ogg','bgm',0.3],['BGM_mine.ogg','bgm',0.4],['BGM_mine2.ogg','bgm',0.4],['BGM_seisei.ogg','bgm',0.3],['BGM_hinan.ogg','bgm',0.3],
+  ['BGM_koujyo.ogg','bgm',0.3],['BGM_factory_event.ogg','bgm',0.3],['BGM_siwake.ogg','bgm',0.3],['BGM_export.ogg','bgm',0.4],['BGM_zukan.ogg','bgm',0.3],
+  ['itemget.mp3','se',1],['gogogo.mp3','se',1],['type.mp3','se',1],['SE_newstittle.mp3','se',1],['SE_gacha.mp3','se',1],['SE__mine_futsu.mp3','se',1],
+  ['SE__mine_houseki.mp3','se',1],['SE_baikyaku.mp3','se',1],['SE_hakusyu.mp3','se',1],['SE_kirakira.mp3','se',1],['SE_50ren.mp3','se',1],
+  ['mini_seikai.mp3','se',1],['mini_fuseikai.mp3','se',1],['nyu1.mp3','se',1],['nyu2.mp3','se',1]
+];
+const MIX = { bgm: 0.8, se: 0.6 };   // areaconfig.js の初期ミキサー設定と同じ値
+const $ = id => document.getElementById(id);
+const fmt = (x, d = 1) => (x === null || !isFinite(x)) ? '—' : x.toFixed(d);
+
+// ITU-R BS.1770 の K特性フィルタ（ハイシェルフ＋ハイパス）をかけて、ゲート付きの統合ラウドネスを求める
+async function measure(buf) {
+  const ch = Math.min(buf.numberOfChannels, 2), len = buf.length, sr = buf.sampleRate;
+  const oc = new OfflineAudioContext(ch, len, sr);
+  const src = oc.createBufferSource(); src.buffer = buf;
+  const hs = oc.createBiquadFilter(); hs.type = 'highshelf'; hs.frequency.value = 1681.97; hs.gain.value = 4.0;
+  const hp = oc.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 38.14; hp.Q.value = 0.5;
+  src.connect(hs); hs.connect(hp); hp.connect(oc.destination); src.start();
+  const r = await oc.startRendering();
+  const data = []; for (let c = 0; c < ch; c++) data.push(r.getChannelData(c));
+  const win = Math.round(sr * 0.4), hop = Math.round(sr * 0.1), blocks = [];
+  const total = Math.max(0, len - win);
+  for (let s = 0; s <= total; s += hop) {
+    let z = 0; for (let c = 0; c < ch; c++) { const d = data[c]; let sum = 0; for (let i = s; i < s + win; i++) sum += d[i] * d[i]; z += sum / win; }
+    blocks.push(z);
+  }
+  const CAL = -0.8;   // ブラウザのフィルタとの差を、ffmpeg(ebur128)で測ったBGM_map（-11.7 LUFS）に合わせた補正
+  const lk = z => -0.691 + 10 * Math.log10(z) + CAL;
+  let loud = null;
+  const g1 = blocks.filter(z => z > 0 && lk(z) > -70);
+  if (g1.length) {
+    const m1 = g1.reduce((a, b) => a + b, 0) / g1.length, th = lk(m1) - 10;
+    const g2 = g1.filter(z => lk(z) > th);
+    if (g2.length) loud = lk(g2.reduce((a, b) => a + b, 0) / g2.length);
+  }
+  if (loud === null) {   // 0.4秒より短い効果音：全体の平均で代用
+    let z = 0; for (let c = 0; c < ch; c++) { const d = data[c]; let sum = 0; for (let i = 0; i < len; i++) sum += d[i] * d[i]; z += sum / Math.max(1, len); }
+    loud = z > 0 ? lk(z) : null;
+  }
+  let pk = 0; for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < d.length; i++) { const a = Math.abs(d[i]); if (a > pk) pk = a; } }
+  return { loud, peak: pk > 0 ? 20 * Math.log10(pk) : null, dur: len / sr };
+}
+
+const rows = {}; let gains = {};
+function render() {
+  const tb = $('tbl').querySelector('tbody'); tb.innerHTML = '';
+  const tB = +$('tBgm').value, tS = +$('tSe').value; gains = {};
+  FILES.forEach(([name, kind, pv]) => {
+    const r = rows[name], tr = document.createElement('tr');
+    if (!r || r.err) { tr.innerHTML = `<td>${name}</td><td><span class="tag t-${kind}">${kind.toUpperCase()}</span></td><td colspan="7" style="text-align:left;color:#94a3b8">${r ? '読み込めません（ファイルがない？）' : '—'}</td>`; tb.appendChild(tr); return; }
+    const mix = MIX[kind], target = kind === 'bgm' ? tB : tS;
+    const cur = r.loud === null ? null : r.loud + 20 * Math.log10(pv * mix);
+    let gain = 1, cls = 'ok', verdict = 'OK';
+    if (cur !== null) {
+      const diff = target - cur;            // これだけ上げ下げしたい（dB）
+      gain = Math.min(1.5, Math.pow(10, diff / 20));
+      if (diff < -2) { cls = 'loud'; verdict = '大きい'; } else if (diff > 3) { cls = 'quiet'; verdict = '小さい'; }
+      if (Math.abs(diff) >= 1.5) gains[name] = Math.round(gain * 100) / 100;
+    }
+    tr.className = cls;
+    tr.innerHTML = `<td>${name}</td><td><span class="tag t-${kind}">${kind.toUpperCase()}</span></td><td>${fmt(r.dur)}</td><td>${fmt(r.loud)}</td><td>${fmt(r.peak)}${r.peak !== null && r.peak > -0.1 ? ' ⚠' : ''}</td><td>${pv}</td><td>${fmt(cur)}</td><td>${gains[name] !== undefined ? gains[name] : '1'}</td><td>${verdict}</td>`;
+    tb.appendChild(tr);
+  });
+  const lines = Object.keys(gains).map(k => `    '${k}': ${gains[k]},`);
+  $('out').value = lines.length ? lines.join('\n') : '（補正が必要なファイルはありません）';
+}
+$('go').onclick = async () => {
+  const AC = window.AudioContext || window.webkitAudioContext, ac = new AC(); let n = 0;
+  $('go').disabled = true;
+  for (const [name] of FILES) {
+    $('stat').textContent = `測定中… ${++n}/${FILES.length}  ${name}`;
+    try {
+      const res = await fetch(name); if (!res.ok) throw new Error('404');
+      const buf = await ac.decodeAudioData(await res.arrayBuffer());
+      rows[name] = await measure(buf);
+    } catch (e) { rows[name] = { err: true }; }
+    render();
+  }
+  $('stat').textContent = '完了'; $('go').disabled = false;
+};
+$('tBgm').oninput = $('tSe').oninput = render;
+$('copy').onclick = () => { navigator.clipboard && navigator.clipboard.writeText($('out').value); $('stat').textContent = 'コピーしました'; };
+render();
+</script>
+</body>
+</html>
