@@ -37,7 +37,7 @@ th:first-child,td:first-child{text-align:left}tr.loud td{background:rgba(239,68,
   </div>
   <div class="box scroll"><table id="tbl"><thead><tr><th>ファイル</th><th>種類</th><th>長さ(秒)</th><th>音の大きさ<br>(LUFS)</th><th>ピーク<br>(dBFS)</th><th>ページ側の<br>音量</th><th>いまの実効<br>(LUFS)</th><th>補正値</th><th>判定</th></tr></thead><tbody></tbody></table></div>
   <div class="box"><b>FILE_GAIN（貼り付け用）</b><textarea id="out" readonly></textarea>
-    <small>判定：赤＝大きい、青＝小さい、緑＝ちょうどよい。補正値は「いまのミキサー設定（BGM80%・効果音60%）」を含めて計算しています。</small></div>
+    <small>判定：赤＝大きい、青＝小さい、緑＝ちょうどよい。補正値は、基準の設定「BGM80%・効果音60%」で、目標の大きさになるように計算しています（ゲームの初期値は、それより小さめ：BGM55%・効果音45%。全体を同じ割合で小さくするだけなので、ファイル同士のバランスは変わりません）。</small></div>
   <div class="box"><b>見かたの目安</b>
     <ul>
       <li>LUFS は「人が感じる大きさ」の単位です。数字が大きい（0に近い）ほどうるさい。市販の音楽は −8〜−14 くらい、ゲームのBGMは −20〜−26 くらいが、背景としてちょうどよい目安です。</li>

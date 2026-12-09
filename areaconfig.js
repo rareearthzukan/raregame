@@ -729,16 +729,38 @@
  *
  *  ・どのページも、これまでどおり audio.volume = 0.3 のように書いてよい。areaconfig.js が、その値に
  *    「プレイヤーの音量設定（BGM／効果音）」と「ファイルごとの補正」を掛けて、実際の音量にする。
- *  ・初期値は BGM 80%・効果音 60%（BGMは約-2dB、効果音は約-4dB）。ホームの「💾セーブ」タブにスライダーがある。
+ *  ・初期値は BGM 55%・効果音 45%（はじめての人にうるさくない大きさ）。ホームの「🎵音楽」タブにスライダーがある。
  *  ・ファイルごとの補正 FILE_GAIN は、audiocheck.html で各ファイルの音の大きさを測って、出てきた値を貼る。
  *  ・iPhone / iPad の Safari は audio.volume が効かないため、Web Audio のゲインで同じ調整をする。
  * ═════════════════════════════════════════════════════════════════ */
 (function audioMixer() {
   'use strict';
   const KEY = 'reAudioVol';
-  const DEF = { bgm: 0.8, se: 0.6 };
+  const DEF = { bgm: 0.55, se: 0.45 };   // はじめて遊ぶ人の音量（うるさくて消されないよう、やや小さめ。スライダー100%で、さらに大きくできる）
+  // audiocheck.html で測った補正値（1＝そのまま。0.5＝半分、1.5＝1.5倍）。「BGM80%・効果音60%」の設定を基準に、BGM −24 LUFS・効果音 −20 LUFS に揃えた値
   const FILE_GAIN = {
-    // 'BGM_map.ogg': 0.9,      ← audiocheck.html の結果を、ここに貼る（1＝そのまま。0.5＝半分の大きさ）
+    'BGM_home_cute.ogg': 1.5,
+    'BGM_home.ogg': 1.5,
+    'BGM_home_natural.ogg': 0.82,
+    'BGM_home_piano.ogg': 1.5,
+    'BGM_mine.ogg': 0.62,
+    'BGM_mine2.ogg': 0.58,
+    'BGM_seisei.ogg': 0.69,
+    'BGM_hinan.ogg': 0.64,
+    'BGM_koujyo.ogg': 1.5,
+    'BGM_factory_event.ogg': 1.5,
+    'BGM_export.ogg': 1.19,
+    'gogogo.mp3': 0.69,
+    'type.mp3': 1.37,
+    'SE_newstittle.mp3': 1.5,
+    'SE_gacha.mp3': 1.5,
+    'SE__mine_futsu.mp3': 1.5,
+    'SE_hakusyu.mp3': 1.48,
+    'SE_kirakira.mp3': 1.5,
+    'SE_50ren.mp3': 1.35,
+    'mini_seikai.mp3': 1.5,
+    'mini_fuseikai.mp3': 1.5,
+    'nyu2.mp3': 1.5
   };
   const clamp = (v, d) => (typeof v === 'number' && isFinite(v)) ? Math.max(0, Math.min(1, v)) : d;
   let S = { bgm: DEF.bgm, se: DEF.se };
@@ -748,7 +770,7 @@
   const nat = proto && Object.getOwnPropertyDescriptor(proto, 'volume');
   if (!proto || !nat || !nat.set) return;
 
-  const fileOf = (a) => { try { return decodeURIComponent(((a.currentSrc || a.getAttribute('src') || '').split('?')[0]).split('/').pop()); } catch (e) { return ''; } };
+  const fileOf = (a) => { try { return decodeURIComponent(((a.getAttribute('src') || a.currentSrc || '').split('?')[0]).split('/').pop()); } catch (e) { return ''; } };   // src 属性が先（currentSrc は、曲を切り替えた直後は古いままのため）
   const isBgm = (a) => !!a.loop || /bgm/i.test(a.id || '') || /^BGM/i.test(fileOf(a));
   const effective = (a) => {
     const lv = (a.__lv === undefined) ? 1 : a.__lv;
@@ -782,6 +804,8 @@
     return nativePlay.apply(this, arguments);
   };
 
+  // 曲（ファイル）が変わったときに、そのファイル用の補正で音量を付け直す
+  ['loadstart', 'play', 'playing'].forEach(ev => document.addEventListener(ev, e => { if (e.target && e.target.__lv !== undefined) apply(e.target); }, true));
   function reapplyAll() { document.querySelectorAll('audio').forEach(a => { if (a.__lv === undefined) { try { a.__lv = nat.get.call(a); } catch (e) { /* noop */ } } apply(a); }); }
   const API = {
     DEF: DEF, FILE_GAIN: FILE_GAIN,
