@@ -229,7 +229,10 @@ if(hasSave||inProg){
   btn('しくみを見る','sub',()=>openTut('replay'));
   btn('はじめからやり直す','ghost',()=>{
     if(confirm('保存されているデータを消して、はじめからやり直します。よろしいですか？')){
-      [KEY,'currentSelectedSpot',TUT,STEP].forEach(del);location.reload();
+      // ゲームの進行に関わる保存データを、ぜんぶ消す（スタンプカード rareEarthStampCard など、'rareEarth' で始まるものも含む）。音量・BGMのオン/オフの好みは残す
+      [KEY,'currentSelectedSpot','recommendElement',TUT,STEP].forEach(del);
+      try{Object.keys(localStorage).filter(k=>/^rareEarth/.test(k)).forEach(del)}catch(e){}
+      location.reload();
     }});
 }else if(!done){
   st.textContent='はじめての方は、しくみの紹介のあと、ゲーム内のチュートリアルが始まります。';
