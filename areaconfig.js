@@ -132,6 +132,7 @@
   }
   // ───── 行動の回数（財団イベントの「N回後」に使う）：採掘＝addMud、精製＝drawFromBag、貿易＝友好度の合計 ─────
   function bumpAct(gs, kind, areaId) {
+    if (tutorialActive()) return;   // チュートリアル中の採掘・精製は数えない（ホームの段階解放・財団イベントの回数に入れない）
     const c = gs.actCount || (gs.actCount = { mine: 0, refine: 0, mineBy: {} });
     c[kind] = (c[kind] || 0) + 1;
     if (kind === 'mine' && areaId) { c.mineBy = c.mineBy || {}; c.mineBy[areaId] = (c.mineBy[areaId] || 0) + 1; }

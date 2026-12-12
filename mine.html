@@ -1126,7 +1126,7 @@
       gameState.lastMinedSpot = spotId;
       addExp(exp, 0.04);   // 深海ドリル：採掘と同じ上限
       const jewels = [];
-      for (let k = 0; k < Math.min(DRILL.maxGems, e.data.gems || 0); k++) { const j = RE.rollGem(areaKey, gemsMaster); const wasNew = !(gameState.jewels || []).includes(j.id); registerJewel(j); jewels.push({ ...j, isNew: wasNew }); }
+      for (let k = 0; k < Math.min(DRILL.maxGems, RE.tutorialActive() ? 0 : (e.data.gems || 0)); k++) { const j = RE.rollGem(areaKey, gemsMaster); const wasNew = !(gameState.jewels || []).includes(j.id); registerJewel(j); jewels.push({ ...j, isNew: wasNew }); }
       saveGameState(); updateUI();
       const st = document.getElementById('mining-status');
       st.innerText = jewels.length ? `💎 奇跡の発見！\n泥${mud}個 ＋ 鉱物${jewels.length}個` : `🚢 レアアース泥を\n${mud} 個 引き上げた！ (+${exp}EXP)`;
@@ -1154,7 +1154,7 @@
       }
 
       // 💎 3%の確率で「きれいな鉱物」発生判定
-      const isRareJewel = Math.random() < RE.AREAS[areaKey].gemRate;
+      const isRareJewel = !RE.tutorialActive() && Math.random() < RE.AREAS[areaKey].gemRate;   // チュートリアル中は「奇跡の発見」を出さない
       let obtainedJewel = null;
 
       if (isRareJewel) {

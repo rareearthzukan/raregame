@@ -149,6 +149,8 @@
   const keyOf = (c, m) => c.id + '.' + m.id;
 
   let S = null;
+  // チュートリアル中か（tutorial.js の rareEarthTutorialStep が 0 以上の間）。この間はスタンプを押さず、通知も出さない
+  function tutorialOn() { try { const v = localStorage.getItem('rareEarthTutorialStep'); return v !== null && v !== '' && Number(v) >= 0; } catch (e) { return false; } }
   function freshState() {
     const st = { v: 1, t0: Date.now(), cards: {}, tickets: { bulkGen: 0 }, counters: {}, fresh: [], pending: [], seenIntro: false, daily: { d: '', id: '', done: false }, stars: 0, graduated: false, completeGiven: false, view: 'c1' };
     CARDS.forEach((c, i) => { st.cards[c.id] = { unlocked: i === 0, finished: false, lines: [], draws: 0, m: {} }; c.missions.forEach(m => { st.cards[c.id].m[m.id] = { p: 0, done: false, at: 0, rot: 0, holo: false, keys: [] }; }); });
@@ -274,6 +276,7 @@
   }
   function report(event, n, meta) {
     try {
+      if (tutorialOn()) return;   // チュートリアル中の採掘・精製などは数えない
       if (!S) { pendingReports.push([event, n, meta]); return; }
       n = n == null ? 1 : n; if (busy) return; busy = true; const adv = [];
       try {
@@ -686,7 +689,16 @@
     const start = () => {
       buildUI(); uiReady = true; view = activeCard().id; refreshLevels(); updateFab();
       pendingReports.splice(0).forEach(a => report.apply(null, a));
-      if (!S.seenIntro) setTimeout(() => { if (openFlag || modalOpen) return; toast('📒 スタンプカードを もらったよ！<br>ミッションを クリアして スタンプを あつめよう', { label: 'みる', fn: () => openCard() }, 6000); }, 1200);
+      // 初回のお知らせは、チュートリアルが終わってから（終わった直後のお祝いと重ならないよう少し待つ）
+      let introWait = false;
+      const intro = () => {
+        if (S.seenIntro) return;
+        if (tutorialOn()) { introWait = true; setTimeout(intro, 1500); return; }
+        if (introWait) { introWait = false; setTimeout(intro, 2500); return; }
+        if (openFlag || modalOpen) return;
+        toast('📒 スタンプカードを もらったよ！<br>ミッションを クリアして スタンプを あつめよう', { label: 'みる', fn: () => openCard() }, 6000);
+      };
+      if (!S.seenIntro) setTimeout(intro, 1200);
       setInterval(() => { try { refreshLevels(); } catch (e) {} }, 4000);
       global.addEventListener('storage', e => { if (e.key === CFG.gameKey) refreshLevels(); });
       document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshLevels(); });
