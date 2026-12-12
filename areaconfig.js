@@ -649,7 +649,7 @@
     try {
       const nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
       const fromMap = /map\.html/.test(document.referrer || '');
-      if ((!nav.type || nav.type === 'navigate') && fromMap) {
+      if ((!nav.type || nav.type === 'navigate') && fromMap && !tutorialActive()) {   // チュートリアル中の到着は数えない
         const spot = localStorage.getItem('currentSelectedSpot') || 'baiyun';
         const id = AREAS[spot] ? spot : 'baiyun', now = Date.now();
         gs.tripCount = gs.tripCount || {}; gs.tripLast = gs.tripLast || {};
