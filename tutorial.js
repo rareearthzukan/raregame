@@ -30,7 +30,7 @@
     { page: 'seisei.html',  sel: '.nav-item[onclick*="factory.html"], .nav-item[onclick*="goToFactory"]', delay: 600, text: '元素は素材になって、所持品に並んだよ。次は「工場」で製品にしよう！' },
     { page: 'factory.html', type: 'msg', sel: '#recipe-list', delay: 500, se: 'gold', text: '素材がそろうと「🔨製造」できるよ。作った製品は「💰売却」でゴールドとEXPになるよ。製造すると、キャラクターのイベントも見られるよ！' },
     { page: 'factory.html', sel: '.nav-item[onclick*="home.html"]', text: '最後に「ホーム」をのぞいてみよう！' },
-    { page: 'home.html',    type: 'msg', last: true, text: 'ホームでは、キャラクターとおしゃべりするとミニゲームが遊べるよ。仲良くなると、掘削・精製・製造のお仕事も手伝ってくれるんだ。レベルを上げて、レベル50で解放される「南鳥島」をめざそう！' + (REWARD_GOLD > 0 ? 'それじゃあ、ごほうびをどうぞ！' : '') }
+    { page: 'home.html',    type: 'msg', last: true, text: 'ホームには、きみを手伝ってくれる仲間のキャラクターがいるよ。まずはマップで掘削して、精製にも挑戦してみよう！そうするとキャラクターが、お仕事やミニゲームを解放してくれるんだ。レベルを上げて、レベル50で解放される「南鳥島」をめざそう！' + (REWARD_GOLD > 0 ? 'それじゃあ、ごほうびをどうぞ！' : '') }
   ];
   const get = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
   const put = v => { try { localStorage.setItem(KEY, String(v)); } catch (e) {} };

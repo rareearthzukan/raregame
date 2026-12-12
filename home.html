@@ -147,6 +147,20 @@ textarea{width:100%;height:5rem;font-size:.65rem;border:1px solid var(--line);bo
 .cs-star{position:absolute;top:-.5rem;left:50%;transform:translateX(-50%);background:#fbbf24;color:#422006;font-size:.6rem;font-weight:bold;border-radius:1rem;padding:.05rem .45rem;white-space:nowrap}
 .cs-sub{margin-top:.8rem;width:100%;background:transparent;border:.1rem solid #64748b;color:#cbd5e1;border-radius:.8rem;padding:.55rem;font-size:.8rem;cursor:pointer;font-family:inherit}
 .cs-sub.put{border-style:dashed}
+/* 序盤の案内（段階解放） */
+.cs-tile.locked{background:#475569!important;opacity:.72;box-shadow:none;filter:grayscale(.4)}
+.cs-tile.go{background:linear-gradient(#f59e0b,#d97706)}
+.cs-grid.big .cs-tile{min-height:6.2rem}
+.cs-grid.small{margin-top:.55rem}
+.cs-grid.small .cs-tile{min-height:4.2rem;padding:.45rem .3rem}
+.cs-grid.small .cs-tile .ic{font-size:1.4rem}
+.cs-grid.small .cs-tile .lb{font-size:.85rem}
+.nav div.pulse{opacity:1;color:#fbbf24;border-color:#fbbf24;animation:navPulse 1.6s ease-in-out infinite}
+@keyframes navPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(251,191,36,.65)}50%{transform:scale(1.07);box-shadow:0 0 0 .5rem rgba(251,191,36,0)}}
+.chara-hint{position:absolute;bottom:calc(100% + 14px);left:50%;white-space:nowrap;background:#fff;color:#1e293b;font-size:.62rem;font-weight:bold;padding:.25rem .55rem;border-radius:.7rem;box-shadow:0 2px 6px rgba(0,0,0,.3);pointer-events:none;z-index:5;animation:hintBob 1.8s ease-in-out infinite}
+.chara-hint::after{content:"";position:absolute;top:100%;left:50%;margin-left:-.3rem;border:.3rem solid transparent;border-top-color:#fff;border-bottom:0}
+@keyframes hintBob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-.25rem)}}
+@media (prefers-reduced-motion:reduce){.nav div.pulse,.chara-hint{animation:none!important}}
 .cs-bar{height:.85rem;background:#334155;border-radius:1rem;overflow:hidden}
 .cs-bar i{display:block;height:100%;background:linear-gradient(90deg,#22d3ee,#10b981)}
 .cs-left{margin-top:.45rem;font-size:.95rem;font-weight:bold}
@@ -907,6 +921,50 @@ function ensureCharas(){
   } catch(e){}
 }
 
+/* ═════════ 序盤の案内（段階解放） ═════════
+   ①はじめから：おはなし＋マップへ ／ ②掘削1回：おしごと ／ ③精製1回 または Lv5以上：あそぶ（Lv5以上は最初から全部ひらく）
+   回数は areaconfig.js が記録している gameState.actCount.mine / .refine を使う */
+const GUIDE_FREE_LV=5;
+function actNum(k){ const a=gameState.actCount||{}; return Number(a[k])||0; }
+function guideStage(){
+  if((gameState.level||1)>=GUIDE_FREE_LV) return 2;
+  if(actNum('refine')>=1) return 2;
+  if(actNum('mine')>=1) return 1;
+  return 0;
+}
+function lockTile(ic,lb,why){
+  return `<button class="cs-tile locked" onclick="toast('🔒 ${why}')"><span class="ic">${ic}</span><span class="lb">${lb}</span><small>🔒 ${why}</small></button>`;
+}
+/* ④ 戻ってきたときの「おかえり！」（解放ごとに1回だけ） */
+function guideWelcome(){
+  try{
+    if(!gameState.guideDone) gameState.guideDone={};
+    const gd=gameState.guideDone, st=guideStage();
+    if((gameState.level||1)>=GUIDE_FREE_LV){ if(!gd.w1||!gd.w2){ gd.w1=gd.w2=1; save(); } return; }
+    let msg=null, mark=null;
+    if(st>=1&&!gd.w1){
+      mark=st>=2?['w1','w2']:['w1'];
+      msg=st>=2?'おかえり！ ほってきたね！<br>🛠️ <b>おしごと</b>と 🎮 <b>あそぶ</b>が<br>ひらいたよ！'
+               :'おかえり！ ほってきたね！<br>🛠️ <b>おしごと</b>が ひらいたよ！<br>つぎは 🧪せいせいに ちょうせん！';
+    } else if(st>=2&&!gd.w2){
+      mark=['w2']; msg='せいせい できたね！<br>🎮 <b>あそぶ</b>が ひらいたよ！';
+    }
+    if(!msg) return;
+    const first=(gameState.placedItems||[]).find(i=>i.type==='chara'); if(!first) return;
+    let tries=0;
+    const show=()=>{
+      if(homeBusy()&&tries++<6){ setTimeout(show,2000); return; }
+      if(homeBusy()) return;
+      mark.forEach(k=>{ gd[k]=1; }); save();
+      csShow(csHead(first.id,'🎉 おかえり！')+`<div class="cs-bubble c">${msg}</div><button class="cs-sub" onclick="csClose()">やったー！</button>`);
+    };
+    setTimeout(show,2500);
+  }catch(e){}
+}
+function guideNav(){
+  try{ const nv=document.querySelector('.nav div[onclick*="map.html"]'); if(nv&&guideStage()===0) nv.classList.add('pulse'); }catch(e){}
+}
+
 /* ═════════ キャラクター メニュー（あそぶ／おしごと／おはなし／しまう） ═════════
    並び順：①あそぶ（いちばん目立つ・ある子だけ）→ ②おしごと → ③おはなし → ④しまう（小さめ）
    ミニゲームを追加するときは MINIGAMES に1行足すだけ */
@@ -979,6 +1037,7 @@ function playTile(id){
 }
 function playGame(id){
   const g=MINIGAMES[id]; if(!g) return;
+  if(guideStage()<2){ toast('🔒 ほる→せいせい したら ひらくよ'); return; }
   csClose();
   if(g.fn && typeof window[g.fn]==='function') window[g.fn]();
   else if(g.url){
@@ -1010,16 +1069,36 @@ function openCharaTaskModal(id){
   csMain(id);
 }
 function csMain(id){
-  const c=CHARAS[id];
-  csShow(csHead(id,TYPE_TAG[c.type]||'')+
-    `<div class="cs-bubble c">なにをする？</div>
-     <div class="cs-grid">
-       ${playTile(id)}
-       <button class="cs-tile cs-work" onclick="csWork('${id}')"><span class="ic">🛠️</span><span class="lb">おしごと</span><small>おねがいする</small></button>
-       <button class="cs-tile cs-talk" onclick="csTalk('${id}')"><span class="ic">💬</span><span class="lb">おはなし</span><small>きいてみよう</small></button>
-     </div>
-     <div style="display:flex;gap:.5rem"><button class="cs-sub" onclick="charaLayer('${id}',true)">🔝 前へ</button><button class="cs-sub" onclick="charaLayer('${id}',false)">🔚 うしろへ</button></div>
-     <button class="cs-sub put" onclick="removeChara('${id}')">🏠 おへやにしまう</button>`);
+  const c=CHARAS[id], st=guideStage(), tag=TYPE_TAG[c.type]||'';
+  const foot=`<div style="display:flex;gap:.5rem"><button class="cs-sub" onclick="charaLayer('${id}',true)">🔝 前へ</button><button class="cs-sub" onclick="charaLayer('${id}',false)">🔚 うしろへ</button></div>
+     <button class="cs-sub put" onclick="removeChara('${id}')">🏠 おへやにしまう</button>`;
+  if(st>=2){
+    csShow(csHead(id,tag)+
+      `<div class="cs-bubble c">なにをする？</div>
+       <div class="cs-grid">
+         ${playTile(id)}
+         <button class="cs-tile cs-work" onclick="csWork('${id}')"><span class="ic">🛠️</span><span class="lb">おしごと</span><small>おねがいする</small></button>
+         <button class="cs-tile cs-talk" onclick="csTalk('${id}')"><span class="ic">💬</span><span class="lb">おはなし</span><small>きいてみよう</small></button>
+       </div>`+foot);
+    return;
+  }
+  const talk=`<button class="cs-tile cs-talk" onclick="csTalk('${id}')"><span class="ic">💬</span><span class="lb">おはなし</span><small>きいてみよう</small></button>`;
+  const lockPlay=MINIGAMES[id]?lockTile('🎮','あそぶ','ほる→せいせい したらひらくよ'):'';
+  let bubble, top, bottom;
+  if(st===0){
+    bubble=gameState.guideSeen?'マップで ほってきてね！<br>まってるよ！':'まずは マップで<br>素材を ほってみよう！';
+    if(!gameState.guideSeen){ gameState.guideSeen=true; save(); }
+    top=`<button class="cs-tile go" onclick="location.href='map.html'"><span class="ic">🗺️</span><span class="lb">マップへ行く</span><small>まずは ここから！</small></button>${talk}`;
+    bottom=lockTile('🛠️','おしごと','1回ほったら ひらくよ')+lockPlay;
+  } else {
+    bubble='いいかんじ！<br>つぎは せいせいに<br>ちょうせんしてみよう！';
+    top=`<button class="cs-tile cs-work" onclick="csWork('${id}')"><span class="ic">🛠️</span><span class="lb">おしごと</span><small>おねがいする</small></button>
+         <button class="cs-tile go" onclick="location.href='seisei.html'"><span class="ic">🧪</span><span class="lb">精製へ行く</span><small>つぎは ここ！</small></button>`;
+    bottom=talk+lockPlay;
+  }
+  csShow(csHead(id,tag)+`<div class="cs-bubble c">${bubble}</div>
+     <div class="cs-grid big">${top}</div>
+     <div class="cs-grid small">${bottom}</div>`+foot);
 }
 
 /* ② おしごと（3つの大きなボタンから選ぶだけ） */
@@ -1030,6 +1109,7 @@ function helpQ(base){ return Math.max(1,Math.round(base*helpMult())); }
 /* 製造は「作ったことのある製品」からおまかせ（はじめての1個は、自分で作るまで頼めない） */
 function craftedRecipes(){ try{ syncCrafted(); }catch(e){} return recipes.filter(r=>gameState.crafted&&gameState.crafted[r.id]); }
 function csWork(id){
+  if(guideStage()<1){ csMain(id); return; }
   const c=CHARAS[id], canLv=(gameState.level||1)>=12, hasCrafted=craftedRecipes().length>0, canProd=canLv&&hasCrafted;
   const defs=[['mine',c.mH,c.mQ],['refine',c.rH,c.rQ],['prod',c.pH,c.pQ]];
   let h=csHead(id,TYPE_TAG[c.type]||'')+`<div class="cs-bubble c">なにをおねがいする？</div><div class="cs-grid cs-grid3">`;
@@ -1048,9 +1128,9 @@ function csWork(id){
 function csTalk(id){
   const c=CHARAS[id], t=CHARA_TALK[id]||{say:`こんにちは！${c.name}だよ。いつでも声をかけてね！`,info:''};
   csShow(csHead(id,TYPE_TAG[c.type]||'')+
-    `<div class="cs-bubble">${t.say}</div>`+
+    `<div class="cs-bubble">${guideStage()<1?'<b>🗺️ まずは マップで ほろう！</b><br>':''}${t.say}</div>`+
     (t.info?`<div class="cs-memo"><b>📖 ものしりメモ</b><br>${t.info}</div>`:'')+
-    (MINIGAMES[id]?`<div class="cs-grid">${playTile(id)}</div>`:'')+
+    (MINIGAMES[id]&&guideStage()>=2?`<div class="cs-grid">${playTile(id)}</div>`:'')+
     `<button class="cs-sub" onclick="csMain('${id}')">◀ もどる</button>`);
 }
 function talkChara(id){ if(CHARAS[id]) csTalk(id); }   // 旧名の互換用
@@ -1117,7 +1197,7 @@ function claimTaskReward(id){
 
 function renderRoom(){
   try {
-    const box=$('objs'); if(!box) return; box.innerHTML='';
+    const box=$('objs'); if(!box) return; box.innerHTML=''; let hintShown=false;
     (gameState.placedItems||[]).forEach((it,idx)=>{
       if(it.dir!==dir) return;
       let name,src,emoji,size,isChara=false, charaId='';
@@ -1146,6 +1226,7 @@ function renderRoom(){
         const badge = document.createElement('div');
         badge.className = 'chara-badge'; badge.style.background = badgeBg; badge.innerText = badgeText;
         el.appendChild(badge);
+        if(!hintShown&&guideStage()===0){ hintShown=true; const hint=document.createElement('div'); hint.className='chara-hint'; hint.innerText='まずは マップへ！'; el.appendChild(hint); }
       }
 
       if(isChara) liveChara(el,charaId);
@@ -1557,7 +1638,7 @@ window.addEventListener('load',()=>{
     try { RE.initCommon(gameState,{page:'home',busy:homeBusy,delay:1500,onClose:()=>checkObsUnlock()}); } catch(e){}   // 他ページで貯まった経験値のレベル確定＋貿易ナビ＋解放のお知らせ
     buildControls(); switchTab('shop'); changeDirection(0);
     updateBgmSource(); updateBgmUI(); applyTheme(gameState.currentTheme||'natural'); try{ if(window.FD&&FD.migrate(gameState)) save(); }catch(e){}   /* 古い版で受け取ったセットを部品に展開 */
-      ensureCharas(); syncCrafted(); updateUI(); histBtns(); showGdReward(); if(location.hash==='#obs'&&obsOpen()) changeDirection(OBS_DIR);
+      ensureCharas(); syncCrafted(); updateUI(); histBtns(); showGdReward(); guideNav(); guideWelcome(); if(location.hash==='#obs'&&obsOpen()) changeDirection(OBS_DIR);
     if(!isMuted && bgm) bgm.play().catch(()=>['click','touchstart'].forEach(e=>document.addEventListener(e,unlock)));
   } catch(e){}
 });
