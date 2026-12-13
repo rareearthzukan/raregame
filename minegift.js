@@ -26,7 +26,7 @@
     cn_cushion: { name: '刺繍のクッション', emoji: '🧶', size: 14, y: 90, bonus: 0.2 },
     cn_morinkhuur: { name: '馬頭琴', emoji: '🎻', size: 16, y: 80, bonus: 0.3 },
     cn_teaset: { name: '乳茶のティーセット', emoji: '🍵', size: 18, y: 88, bonus: 0.3 },
-    cn_carpet: { name: '羊毛の絨毯', emoji: '🟥', size: 40, y: 95, bonus: 0.5 },
+    cn_table: { name: 'おもてなしのテーブル', emoji: '🟥', size: 40, y: 95, bonus: 0.5 },
     cn_ger: { name: 'ゲル風のテント', emoji: '⛺', size: 46, y: 88, bonus: 0.8 },
     // マウント・ウェルド
     au_bbq: { name: 'バーベキューグリル', emoji: '🍖', size: 24, y: 90, bonus: 0.3 },
