@@ -502,11 +502,23 @@
   }
   function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
   function currentPage() { return (location.pathname.split('/').pop() || '').replace(/\.html?$/, ''); }
-  function playUnlockSe() {
+  // レベルアップ専用のファンファーレ（levelup.mp3）。先に読み込んでおき、鳴らすときの遅れをなくす
+  let luAudio = null;
+  function getLuAudio() { if (!luAudio) { luAudio = new Audio('levelup.mp3'); luAudio.preload = 'auto'; } return luAudio; }
+  setTimeout(() => { try { getLuAudio(); } catch (e) { /* noop */ } }, 2500);
+  function playUnlockSe(isLevelUp) {
     try {
-      const a = document.getElementById('se-unlock') || document.getElementById('se-itemget');
-      if (a) { a.currentTime = 0; a.play().catch(() => {}); }
-      else { new Audio('itemget.mp3').play().catch(() => {}); }
+      const fallback = () => {
+        const a = document.getElementById('se-unlock') || document.getElementById('se-itemget');
+        if (a) { a.currentTime = 0; a.play().catch(() => {}); }
+        else { new Audio('itemget.mp3').play().catch(() => {}); }
+      };
+      if (isLevelUp) {   // レベルが上がったときだけファンファーレ。「新しい機能」だけのときは、これまでの音
+        const l = getLuAudio(); l.currentTime = 0;
+        const p = l.play(); if (p && p.catch) p.catch(fallback);   // ファイルが無い・鳴らせないときは、これまでの音
+        return;
+      }
+      fallback();
     } catch (e) { /* noop */ }
   }
   function openModal(from, to, items, page, closers) {
@@ -553,7 +565,7 @@
       }
     });
     document.body.appendChild(ov);
-    playUnlockSe();
+    playUnlockSe(up);
   }
   function whenIdle(busy, fn) {
     if (!busy()) { fn(); return; }
@@ -761,7 +773,8 @@
     'SE_50ren.mp3': 1.35,
     'mini_seikai.mp3': 1.5,
     'mini_fuseikai.mp3': 1.5,
-    'nyu2.mp3': 1.5
+    'nyu2.mp3': 1.5,
+    'levelup.mp3': 1.3   // レベルアップ（−17.9 LUFS。ほかの効果音(−20 LUFS)にそろえた目安。大きい／小さいときは、この数字を調整）
   };
   const clamp = (v, d) => (typeof v === 'number' && isFinite(v)) ? Math.max(0, Math.min(1, v)) : d;
   let S = { bgm: DEF.bgm, se: DEF.se };
