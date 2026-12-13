@@ -41,15 +41,15 @@
     mm_bench: { name: '竹の長椅子', emoji: '🪑', size: 30, y: 90, bonus: 0.4 },
     mm_pavilion: { name: '木造の見晴らし台', emoji: '🛖', size: 44, y: 88, bonus: 0.8 },
     // アフリカ新興鉱床
-    af_basket: { name: '市場のカゴ', emoji: '🧺', size: 16, y: 90, bonus: 0.2 },
+    af_basket: { name: 'フルーツ屋台', emoji: '🍌', size: 16, y: 90, bonus: 0.2 },
     af_rug: { name: '織物のラグ', emoji: '🧶', size: 34, y: 95, bonus: 0.4 },
-    af_telescope: { name: '星空観察の望遠鏡', emoji: '🔭', size: 22, y: 88, bonus: 0.4 },
+    af_telescope: { name: '象の置物', emoji: '🐘', size: 22, y: 88, bonus: 0.4 },
     af_drum: { name: '太鼓のオブジェ', emoji: '🥁', size: 18, y: 90, bonus: 0.3 },
     af_tower: { name: 'サバンナの展望台', emoji: '🗼', size: 40, y: 88, bonus: 0.8 },
     // 南太平洋
     pf_coconut: { name: 'ココナッツドリンクスタンド', emoji: '🥥', size: 28, y: 88, bonus: 0.4 },
     pf_surfboard: { name: 'サーフボード', emoji: '🏄', size: 18, y: 85, bonus: 0.3 },
-    pf_tapa: { name: 'タパ柄のラグ', emoji: '🟫', size: 34, y: 95, bonus: 0.4 },
+    pf_tapa: { name: '貝殻のランプ', emoji: '🐚', size: 34, y: 95, bonus: 0.4 },
     pf_canoe: { name: 'アウトリガーカヌー', emoji: '🛶', size: 40, y: 92, bonus: 0.5 },
     pf_bungalow: { name: '水上コテージ', emoji: '🏝️', size: 48, y: 88, bonus: 0.9 },
     // グリーンランド
