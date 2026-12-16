@@ -248,6 +248,27 @@ button.shelf-s .nm{font-size:.62rem}
 .volbox{border:1px solid var(--line,#334155);border-radius:.7rem;padding:.55rem .65rem;margin:.5rem 0;display:flex;flex-direction:column;gap:.4rem}
 .volbox label{display:flex;align-items:center;gap:.5rem;font-size:.78rem}.volbox label span{width:5rem;flex-shrink:0}
 .volbox input[type=range]{flex:1;min-width:0}.volbox em{font-style:normal;width:2.6rem;text-align:right;font-size:.74rem;opacity:.8}.volbox small{opacity:.7;font-size:.66rem}
+
+/* ═════ 📷 お部屋をシェア ═════ */
+.share-fab{position:absolute;right:.4rem;bottom:.4rem;z-index:10;display:flex;align-items:center;gap:.25rem;min-height:1.9rem;padding:.2rem .65rem;
+  background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:1rem;font-size:.7rem;font-weight:bold;font-family:inherit;cursor:pointer;opacity:.94}
+.share-fab:active{transform:scale(.96)}
+.share-ov{position:fixed;inset:0;display:none;justify-content:center;align-items:center;background:rgba(10,15,30,.78);z-index:220;padding:1rem}
+.share-card{background:#1e293b;color:#fff;border:2px solid var(--accent,#3b82f6);border-radius:1rem;padding:.9rem;width:100%;max-width:25rem;max-height:94vh;overflow-y:auto;text-align:center}
+.share-card h3{margin:0 0 .5rem;font-size:1rem}
+.share-pv{position:relative;width:100%;min-height:9rem;border-radius:.6rem;overflow:hidden;background:#0b1224;display:flex;align-items:center;justify-content:center;font-size:.8rem;color:#94a3b8}
+/* body の長押し禁止を、この画像だけ解除（スマホの長押し保存用） */
+.share-pv img{display:block;width:100%;height:auto;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;pointer-events:auto}
+.share-hint{margin:.5rem 0 .6rem;font-size:.7rem;line-height:1.5;color:#cbd5e1}
+.share-btns{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+.share-btns .btn{width:100%;min-height:2.3rem;color:#fff}
+.share-btns .btn[disabled]{opacity:.45;cursor:default}
+.share-btns .wide{grid-column:1/-1}
+.share-x{background:#000!important;border:1px solid #475569!important}
+.share-line{background:#06c755!important}
+.share-save{background:#3b82f6!important}
+.share-native{background:linear-gradient(135deg,#ec4899,#8b5cf6)!important}
+.share-close{background:#475569!important}
 </style>
 </head>
 <body>
@@ -281,6 +302,7 @@ button.shelf-s .nm{font-size:.62rem}
       <div class="layer" id="garden"></div>
       <div class="layer" id="objs"></div>
       <div class="obsbar" id="obsBar" style="display:none"><button class="btn" onclick="location.href='foundation.html'">🏛 財団へ</button><button class="btn" id="obsRepBtn" onclick="openReports()">📮 結果</button><button class="btn" onclick="openShelf()">🎁 おみやげ棚</button></div>
+      <button class="share-fab" id="shareFab" type="button" aria-label="お部屋をシェア">📷 シェア</button>
     </div>
 
     <div class="card menu">
@@ -313,6 +335,19 @@ button.shelf-s .nm{font-size:.62rem}
 <div id="toast"></div>
 <div class="overlay" id="modal"><div class="modal"><h3 id="mTitle"></h3><div id="mDesc" class="mdesc"></div>
   <div class="row" id="mRows"><button class="btn" style="background:#94a3b8;color:#fff" onclick="closeModal()">キャンセル</button><button class="btn" id="mOk" style="background:#ef4444;color:#fff">OK</button></div></div></div>
+
+<div class="share-ov" id="shareOv"><div class="share-card" role="dialog" aria-modal="true" aria-labelledby="shareTtl">
+  <h3 id="shareTtl">📷 お部屋をシェア</h3>
+  <div class="share-pv" id="sharePv">画像を作っています…</div>
+  <div class="share-hint" id="shareHint">画像を保存して、投稿に添付してね。</div>
+  <div class="share-btns">
+    <button class="btn share-native wide" id="shareNativeBtn" style="display:none">📤 画像つきで共有（LINE・Xなど）</button>
+    <button class="btn share-save" id="shareSaveBtn" disabled>💾 画像を保存</button>
+    <button class="btn share-x" id="shareXBtn">𝕏 で投稿</button>
+    <button class="btn share-line" id="shareLineBtn">💬 LINEで送る</button>
+    <button class="btn share-close" id="shareCloseBtn">閉じる</button>
+  </div>
+</div></div>
 
 <div class="cs-ov" id="csOv" onclick="if(event.target===this)csClose()"><div class="cs" id="cs"></div></div>
 
@@ -1646,5 +1681,147 @@ window.addEventListener('load',()=>{
 <script src="stampcard.js"></script>
 <script src="uranai.js"></script>
 <script src="tutorial.js"></script>
+<script>
+/* ═════ 📷 お部屋をシェア（画像生成＋X / LINE / Web Share） ═════
+   ・html-to-image を初回タップ時にだけ読み込む（ゲームの起動は重くしない）
+   ・投稿文やタグはここで変更できる */
+(function(){
+  const SHARE_TITLE='レアアース・クラフト';
+  const SHARE_TEXT='こんなお部屋を作ったよ🏠✨ ぼくレアプレイ中！';
+  const SHARE_TAGS='#レアアースクラフト';
+  const LIB_URLS=[
+    'https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js',
+    'https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js'
+  ];
+  const HIDE_CLS=['controls','obsbar','chara-badge','chara-hint','share-fab','fx'];
+
+  let blob=null, objUrl='', file=null, busy=false;
+  const el=id=>document.getElementById(id);
+  const say=m=>{ try{ toast(m); }catch(e){} };
+
+  function gameUrl(){
+    /* index.html は home.html と同じフォルダにある前提 */
+    const u=new URL('index.html', location.origin+location.pathname);
+    return u.href;
+  }
+  const isFile=()=>location.protocol==='file:';
+  const shareText=()=>SHARE_TEXT+' '+SHARE_TAGS;
+
+  function loadLib(){
+    if(window.htmlToImage) return Promise.resolve();
+    return LIB_URLS.reduce((p,url)=>p.catch(()=>new Promise((ok,ng)=>{
+      const s=document.createElement('script'); s.src=url; s.onload=()=>window.htmlToImage?ok():ng(); s.onerror=ng; document.head.appendChild(s);
+    })), Promise.reject());
+  }
+
+  const loadImg=src=>new Promise((ok,ng)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=ng; i.src=src; });
+  const isSafari=()=>/^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
+
+  async function capture(){
+    const node=el('stage');
+    const opts={
+      pixelRatio:Math.min(2, Math.max(1, window.devicePixelRatio||1)),
+      cacheBust:false,
+      filter:n=>!(n.classList && HIDE_CLS.some(c=>n.classList.contains(c)))
+    };
+    /* Safari は初回に画像が抜けることがあるため、1回空撮りしてキャッシュさせる */
+    if(isSafari()) { try{ await htmlToImage.toPng(node,opts); }catch(e){} }
+    const dataUrl=await htmlToImage.toPng(node,opts);
+    return loadImg(dataUrl);
+  }
+
+  /* お部屋画像の下に、タイトルとURLの帯をつける */
+  function compose(img){
+    const W=img.width, H=img.height, band=Math.round(W*.13);
+    const c=document.createElement('canvas'); c.width=W; c.height=H+band;
+    const g=c.getContext('2d');
+    g.fillStyle='#0f172a'; g.fillRect(0,0,W,c.height);
+    g.drawImage(img,0,0);
+    const pad=Math.round(W*.04), f='-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",Meiryo,sans-serif';
+    const u=new URL(gameUrl());
+    const shortUrl=(u.host+u.pathname).replace(/index\.html$/,'');
+    g.fillStyle='#f8fafc'; g.textBaseline='alphabetic'; g.textAlign='left';
+    g.font='bold '+Math.round(band*.34)+'px '+f;
+    g.fillText('🏠 '+SHARE_TITLE, pad, H+band*.45);
+    g.fillStyle='#94a3b8'; g.font=Math.round(band*.22)+'px '+f;
+    g.fillText(shortUrl, pad, H+band*.78);
+    const lv=(el('roomLevel')||{}).textContent||'1';
+    g.textAlign='right'; g.fillStyle='#fbbf24'; g.font='bold '+Math.round(band*.26)+'px '+f;
+    g.fillText('居心地 Lv.'+lv, W-pad, H+band*.45);
+    g.fillStyle='#94a3b8'; g.font=Math.round(band*.22)+'px '+f;
+    g.fillText((typeof dirNames!=='undefined'&&dirNames[dir])||'', W-pad, H+band*.78);
+    return new Promise((ok,ng)=>c.toBlob(b=>b?ok(b):ng(new Error('toBlob')),'image/png'));
+  }
+
+  function setBusy(on){ busy=on; el('shareSaveBtn').disabled=on||!blob; const n=el('shareNativeBtn'); if(n) n.disabled=on||!blob; }
+
+  function reset(){
+    if(objUrl){ URL.revokeObjectURL(objUrl); objUrl=''; }
+    blob=null; file=null;
+    el('sharePv').textContent='画像を作っています…';
+    el('shareSaveBtn').disabled=true;
+  }
+
+  async function openShare(){
+    if(busy) return;
+    reset();
+    el('shareOv').style.display='flex';
+    const hint=el('shareHint');
+    hint.textContent='画像を保存して、投稿に添付してね。';
+    setBusy(true);
+    try{
+      await loadLib();
+      const img=await capture();
+      blob=await compose(img);
+      objUrl=URL.createObjectURL(blob);
+      file=new File([blob],'oheya.png',{type:'image/png'});
+      const pv=el('sharePv'); pv.innerHTML=''; const im=document.createElement('img'); im.src=objUrl; im.alt='お部屋のスクリーンショット'; pv.appendChild(im);
+      const canFile=!!(navigator.canShare&&navigator.canShare({files:[file]}));
+      el('shareNativeBtn').style.display=canFile?'':'none';
+      hint.textContent=canFile
+        ? '「画像つきで共有」でLINEやXにそのまま送れるよ。'
+        : 'スマホは画像を長押しで保存、パソコンは「画像を保存」を押してね。保存した画像を投稿に添付してね。';
+      if(isFile()) hint.textContent+='（※公開サーバーで開いたときのリンクが入ります）';
+    }catch(e){
+      el('sharePv').textContent='画像を作れませんでした。通信状態を確認してもう一度ためしてね。';
+    }
+    setBusy(false);
+  }
+
+  function closeShare(){ el('shareOv').style.display='none'; reset(); }
+
+  function saveImg(){
+    if(!blob) return;
+    const a=document.createElement('a'); a.href=objUrl; a.download='oheya.png';
+    document.body.appendChild(a); a.click(); a.remove();
+    say('💾 保存しました（うまくいかないときは画像を長押し）');
+  }
+  async function nativeShare(){
+    if(!file) return;
+    try{
+      await navigator.share({files:[file], text:shareText()+'\n'+gameUrl()});
+    }catch(e){ if(e&&e.name!=='AbortError') say('共有できませんでした。画像を保存してから投稿してね'); }
+  }
+  function postX(){
+    const u='https://twitter.com/intent/tweet?text='+encodeURIComponent(shareText())+'&url='+encodeURIComponent(gameUrl());
+    window.open(u,'_blank','noopener');
+    if(blob) say('画像は「画像を保存」で保存して添付してね');
+  }
+  function sendLine(){
+    const u='https://line.me/R/share?text='+encodeURIComponent(shareText()+'\n'+gameUrl());
+    window.open(u,'_blank','noopener');
+  }
+
+  window.openRoomShare=openShare;
+  el('shareFab').addEventListener('click',openShare);
+  el('shareSaveBtn').addEventListener('click',saveImg);
+  el('shareNativeBtn').addEventListener('click',nativeShare);
+  el('shareXBtn').addEventListener('click',postX);
+  el('shareLineBtn').addEventListener('click',sendLine);
+  el('shareCloseBtn').addEventListener('click',closeShare);
+  el('shareOv').addEventListener('click',e=>{ if(e.target===e.currentTarget) closeShare(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&el('shareOv').style.display==='flex') closeShare(); });
+})();
+</script>
 </body>
 </html>
