@@ -61,9 +61,9 @@
     // 南鳥島沖
     ok_buoy: { name: '観測ブイのランプ', emoji: '🛟', size: 16, y: 80, bonus: 0.3 },
     ok_aquarium: { name: '深海生物の水槽', emoji: '🐙', size: 30, y: 88, bonus: 0.5 },
-    ok_sub: { name: '潜水艇の模型', emoji: '🚢', size: 24, y: 88, bonus: 0.4 },
+    ok_sub: { name: '南国カクテル', emoji: '🚢', size: 24, y: 88, bonus: 0.4 },
     ok_table: { name: '船の舵のテーブル', emoji: '🧭', size: 30, y: 90, bonus: 0.5 },
-    ok_station: { name: '海底の観測ステーション', emoji: '🛰️', size: 44, y: 88, bonus: 0.9 }
+    ok_station: { name: 'オリジナルウォーターグローブ', emoji: '🛰️', size: 44, y: 88, bonus: 0.9 }
   };
 
   // 台詞：[5, 15, 25, 35, 45] 回目。未指定の段階は、共通の台詞を使う
