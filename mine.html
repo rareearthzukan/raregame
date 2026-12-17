@@ -368,6 +368,21 @@
     .drill-ask.open { display: block; }
     .drill-ask .row { display: flex; gap: .5rem; margin-top: .7rem; }
     .drill-ask button { flex: 1; min-height: 2.8rem; border-radius: .7rem; border: 0; font: inherit; font-weight: 900; }
+
+    /* ═══ 💬 会話イベント ═══ */
+    .talk-ov { position: fixed; inset: 0; z-index: 260; display: none; align-items: center; justify-content: center; padding: 1rem; background: rgba(5,8,18,.92); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); cursor: pointer; }
+    .talk-box { width: 100%; max-width: 30rem; display: flex; flex-direction: column; gap: 1rem; animation: popup .3s ease-out; }
+    .talk-stage { display: flex; gap: .8rem; justify-content: center; align-items: flex-end; }
+    .talk-ch { flex: 1 1 0; max-width: 14rem; aspect-ratio: 1 / 1; border-radius: 1rem; border: 3px solid var(--c); background: linear-gradient(180deg, #f4fbff, #dbeafe); overflow: hidden; transition: filter .25s, transform .25s, box-shadow .25s; }
+    .talk-ch img { display: block; width: 100%; height: 100%; object-fit: contain; }
+    .talk-ch.on { transform: scale(1.04); box-shadow: 0 0 1.2rem var(--c); }
+    .talk-ch.dim { filter: brightness(.45) saturate(.6); transform: scale(.92); }
+    .talk-win { position: relative; background: #16213e; border: 2px solid var(--c); border-radius: .9rem; padding: 1.1rem .9rem 1.5rem; min-height: 8rem; box-shadow: 0 0 1rem rgba(0,0,0,.6); }
+    .talk-name { position: absolute; top: -.85rem; left: .8rem; background: var(--c); color: #0f172a; font-weight: 900; font-size: .8rem; border-radius: 1rem; padding: .05rem .9rem; }
+    .talk-text { font-size: .95rem; line-height: 1.7; font-weight: bold; color: #f1f5f9; white-space: pre-line; min-height: 4.8rem; }
+    .talk-next { position: absolute; right: .8rem; bottom: .35rem; color: var(--c); font-size: .8rem; animation: talkBlink .9s infinite; }
+    @keyframes talkBlink { 50% { opacity: .2; } }
+    .talk-hint { text-align: center; font-size: .7rem; color: #94a3b8; }
   </style>
 </head>
 <body>
@@ -497,6 +512,22 @@
         <div class="modal-title" id="guide-title"></div>
         <div class="modal-desc" id="guide-text"></div>
         <button class="btn-mine" style="margin-top:0; background:#00fff5; color:#0f3460;" onclick="closeGuideModal()">OK！</button>
+      </div>
+    </div>
+
+    <!-- 💬 会話イベント（タップで読み進める） -->
+    <div id="talkOv" class="talk-ov" style="display:none;" onclick="talkTap()">
+      <div class="talk-box">
+        <div class="talk-stage">
+          <div class="talk-ch" id="talk-nd" style="--c:#f87171"><img src="chara1_Nd.jpg" alt="ネオジム" onerror="this.src='chara0_Nd.png'"></div>
+          <div class="talk-ch" id="talk-y" style="--c:#00fff5"><img src="chara_Y_helmet.png" alt="イットリウム"></div>
+        </div>
+        <div class="talk-win" id="talk-win">
+          <div class="talk-name" id="talk-name"></div>
+          <div class="talk-text" id="talk-text"></div>
+          <div class="talk-next" id="talk-next">▼</div>
+        </div>
+        <div class="talk-hint">画面をタップで次へ</div>
       </div>
     </div>
 
@@ -1077,7 +1108,7 @@
       const box = document.getElementById('cameo');
       if (cameoBusy || !box || document.hidden) return;
       if (document.getElementById('imgViewer').classList.contains('open') || document.getElementById('commonLevelUpModal')) return;
-      if (['noMoneyModal', 'firstJewelModal', 'guideModal'].some(id => document.getElementById(id).style.display === 'flex')) return;
+      if (['noMoneyModal', 'firstJewelModal', 'guideModal', 'talkOv'].some(id => document.getElementById(id).style.display === 'flex')) return;
       const { k, c, text } = pickCameo();
       lastCh = k; cameoBusy = true;
       const left = Math.random() < .5;
@@ -1164,6 +1195,7 @@
       playMineFx(mud, jewels.length > 0, jewels[0]);
       if (jewels.length) { setTimeout(() => playSeById('se-kira'), 600); setTimeout(() => showFirstJewelModal(jewels), 1100); }
       countMineAndGuide();
+      okinoAfterDrill();
     });
 
 
@@ -1259,6 +1291,89 @@
       countMineAndGuide();
     }
 
+    // ═══ 🚢 南鳥島：ドリル後の誘導＋会話イベント ═══
+    // 「海底の泥を引き上げる」のあと、精製プラント／マップへのボタンが見える位置までスクロールする
+    function scrollToActions() {
+      const c = document.querySelector('.content'), el = document.querySelector('.action-stack');
+      if (!c || !el) return;
+      const top = c.scrollTop + el.getBoundingClientRect().bottom - c.getBoundingClientRect().bottom + 8;
+      c.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    }
+    function okinoAfterDrill() {
+      gameState.okinoDrilled = true; saveGameState();   // 「今回の来島で掘削した」→次に来たとき来島回数が増える
+      setTimeout(scrollToActions, 900);
+      if ((gameState.okinoVisits || 0) >= 2 && !gameState.okinoEv1) setTimeout(() => tryTalk('ev1', 0), 2400);
+    }
+    const TALK_CH = {
+      Nd: { name: 'ネオジム', box: 'talk-nd', c: '#f87171' },
+      Y:  { name: 'イットリウム', box: 'talk-y', c: '#00fff5' }
+    };
+    const TALKS = {
+      ev1: [
+        { who: 'Nd', text: '南鳥島のレアアース探査船、2,500Gで出せるんだね。思ったよりリーズナブルだなぁ。' },
+        { who: 'Y',  text: '……ふふ。実はあれ、本当はとんでもないコストがかかっているんだよ。' },
+        { who: 'Nd', text: 'えっ！？ じゃあなんで2,500Gなの？' },
+        { who: 'Y',  text: '国が開発をサポート（補助）してくれているからね。（※ゲームの設定です）' },
+        { who: 'Nd', text: 'そっかぁ、助かるなぁ……。' },
+        { who: 'Nd', text: '……あれっ？ それってつまり、船を出せば出すほど赤字なんじゃ……？' },
+        { who: 'Y',  text: 'フフ……。気づいてしまったようだね、ネオジム君。', stopBgm: true },   // ここでBGMを突然止める
+        { who: 'Y',  text: '……おっと、誰か来たようだ。（つづく！）' }
+      ],
+      ev2: [
+        { who: 'Nd', text: 'この間はびっくりしたよ！ 誰が来たのかと思ったら、お弁当の配達のおじさんだったんだね。' },
+        { who: 'Y',  text: 'あはは、ごめんごめん。でもさっきの話、本当のことなんだよ。深海のレアアースは、最初から黒字にするのは難しいんだ。' },
+        { who: 'Nd', text: 'じゃあ、なんでわざわざお金をかけてまで探査するの？' },
+        { who: 'Y',  text: '探査や精製の技術開発はね、「未来のための投資」なんだよ。今しっかり技術を育てておけば、将来の日本や世界を支える大きな力になるからね。' },
+        { who: 'Nd', text: 'なるほど！ つまり「果報は寝て待て」ってことだね！' },
+        { who: 'Y',  text: 'それを言うなら「先行投資」か「損して得取れ」でしょ！ 寝て待ってたら、いつまで経っても船が出ないよ！' },
+        { who: 'Nd', text: 'たしかに〜！ よし、起きているうちに掘るぞー！' }
+      ]
+    };
+    let talk = null;
+    function tryTalk(key, tries) {
+      if (talk || gameState['okino' + (key === 'ev1' ? 'Ev1' : 'Ev2')]) return;
+      const busy = ['noMoneyModal', 'firstJewelModal', 'guideModal'].some(id => document.getElementById(id).style.display === 'flex')
+        || document.getElementById('commonLevelUpModal') || document.getElementById('imgViewer').classList.contains('open')
+        || document.getElementById('drillOv').classList.contains('open');
+      if (busy) { if (tries < 40) setTimeout(() => tryTalk(key, tries + 1), 1500); return; }
+      talk = { key, lines: TALKS[key], i: 0, typing: false, timer: 0, full: '' };
+      document.getElementById('talkOv').style.display = 'flex';
+      showTalkLine();
+    }
+    function showTalkLine() {
+      const L = talk.lines[talk.i], ch = TALK_CH[L.who];
+      Object.keys(TALK_CH).forEach(k => {
+        const el = document.getElementById(TALK_CH[k].box);
+        el.classList.toggle('on', k === L.who); el.classList.toggle('dim', k !== L.who);
+      });
+      const win = document.getElementById('talk-win'); win.style.setProperty('--c', ch.c);
+      document.getElementById('talk-name').textContent = ch.name;
+      document.getElementById('talk-next').style.visibility = 'hidden';
+      if (L.stopBgm) bgm.pause();   // 「フフ……。」から突然BGMを止める
+      talk.full = L.text; talk.typing = true;
+      const tx = document.getElementById('talk-text'); tx.textContent = '';
+      let n = 0; clearInterval(talk.timer);
+      talk.timer = setInterval(() => { n++; tx.textContent = talk.full.slice(0, n); if (n >= talk.full.length) finishTalkLine(); }, 32);
+    }
+    function finishTalkLine() {
+      clearInterval(talk.timer); talk.typing = false;
+      document.getElementById('talk-text').textContent = talk.full;
+      document.getElementById('talk-next').style.visibility = 'visible';
+    }
+    function talkTap() {
+      if (!talk) return;
+      if (talk.typing) { finishTalkLine(); return; }
+      if (talk.i < talk.lines.length - 1) { talk.i++; showTalkLine(); } else endTalk();
+    }
+    function endTalk() {
+      clearInterval(talk.timer);
+      gameState['okino' + (talk.key === 'ev1' ? 'Ev1' : 'Ev2')] = true; saveGameState();   // 最後まで読んだら既読
+      talk = null;
+      document.getElementById('talkOv').style.display = 'none';
+      if (!isMuted) bgm.play().catch(() => {});   // 止めていたBGMを再開
+      setTimeout(scrollToActions, 300);
+    }
+
     // ═══ 📣 初回ガイド ═══
     function countMineAndGuide() {
       gameState.mineCount = (gameState.mineCount || 0) + 1;
@@ -1267,7 +1382,7 @@
     }
     function tryShowRefineryGuide(tries) {
       if (gameState.guideRefinery) return;
-      const busy = ['noMoneyModal', 'firstJewelModal'].some(id => document.getElementById(id).style.display === 'flex')
+      const busy = ['noMoneyModal', 'firstJewelModal', 'talkOv'].some(id => document.getElementById(id).style.display === 'flex')
         || document.getElementById('commonLevelUpModal') || document.getElementById('imgViewer').classList.contains('open')
         || document.getElementById('drillOv').classList.contains('open');
       if (busy) { if (tries < 20) setTimeout(() => tryShowRefineryGuide(tries + 1), 1500); return; }
@@ -1432,6 +1547,11 @@
     updateUI();
     setTimeout(showCameo, 6000 + Math.random() * 4000);
     setupDrillUI();
+    // 南鳥島の来島回数：前回の来島で掘削していれば＋1（再読み込みだけでは増えない）
+    if (spotId === 'okinotori') {
+      if (!gameState.okinoVisits || gameState.okinoDrilled) { gameState.okinoVisits = (gameState.okinoVisits || 0) + 1; gameState.okinoDrilled = false; saveGameState(); }
+      if (gameState.okinoVisits >= 3 && gameState.okinoEv1 && !gameState.okinoEv2) setTimeout(() => tryTalk('ev2', 0), 1200);   // 3回目の来島：到着時に第2回
+    }
     scheduleCameo();
     RE.initCommon(gameState, { page: 'mine' });
   </script>
