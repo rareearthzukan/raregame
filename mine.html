@@ -1303,6 +1303,8 @@
       gameState.okinoDrilled = true; saveGameState();   // 「今回の来島で掘削した」→次に来たとき来島回数が増える
       setTimeout(scrollToActions, 900);
       if ((gameState.okinoVisits || 0) >= 2 && !gameState.okinoEv1) setTimeout(() => tryTalk('ev1', 0), 2400);
+      // 第1回を見たあと、同じ来島中にもう1回掘削したら、つづき（第2回）もここで発生
+      else if (gameState.okinoEv1 && !gameState.okinoEv2) setTimeout(() => tryTalk('ev2', 0), 2400);
     }
     const TALK_CH = {
       Nd: { name: 'ネオジム', box: 'talk-nd', c: '#f87171' },
