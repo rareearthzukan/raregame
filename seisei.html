@@ -280,6 +280,88 @@
       -webkit-text-stroke: .18rem #7a1d2e; paint-order: stroke fill; text-shadow: 0 .15rem 0 #7a1d2e;
     }
     .modal-overlay.with-band { padding-top: 9.8rem; }
+
+    /* ═══ 10倍チャンス：上部バナー（インゴット帯の下の空きスペース） ═══ */
+    #chance-banner { position: fixed; left: 0; right: 0; z-index: 399; display: none; justify-content: center; pointer-events: none; }
+    .cb-inner {
+      position: relative; overflow: hidden; width: min(92%, 30rem); display: flex; align-items: center; justify-content: center; gap: .7rem;
+      padding: .55rem .9rem; border-radius: 1.1rem; border: 3px solid #fff3b0;
+      background: linear-gradient(135deg, #ff9f1a 0%, #ff4d4d 55%, #ff9f1a 100%);
+      box-shadow: 0 0 0 3px #7a1d2e, 0 0 26px rgba(255, 190, 40, .95), 0 6px 16px rgba(0,0,0,.5);
+      animation: cbIn .6s cubic-bezier(.2, 1.6, .4, 1) both, cbGlow 1s ease-in-out .6s infinite alternate;
+    }
+    .cb-inner::after { content: ''; position: absolute; top: 0; bottom: 0; width: 38%; left: -50%;
+      background: linear-gradient(100deg, transparent, rgba(255,255,255,.65), transparent); animation: cbShine 1.7s ease-in-out .7s infinite; }
+    .cb-x10 { font-size: 2.9rem; font-weight: 900; line-height: 1; color: #fff7c2; letter-spacing: -.04em;
+      -webkit-text-stroke: .22rem #7a1d2e; paint-order: stroke fill; text-shadow: 0 .2rem 0 #7a1d2e, 0 0 .9rem #ffe066;
+      animation: cbPulse .55s ease-in-out infinite alternate; }
+    .cb-txt { text-align: left; color: #fff; font-weight: 900; text-shadow: 0 .1rem 0 #7a1d2e, 0 0 6px rgba(122,29,46,.8); }
+    .cb-t1 { font-size: 1.15rem; line-height: 1.2; }
+    .cb-t2 { font-size: .85rem; line-height: 1.35; margin-top: .1rem; }
+    .cb-t2 b { color: #fff3b0; font-size: 1.05rem; }
+    .cb-spark { position: absolute; font-size: 1rem; animation: cbTwinkle 1s ease-in-out infinite alternate; }
+    @keyframes cbIn { 0% { transform: scale(.1) rotate(-8deg); opacity: 0; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+    @keyframes cbGlow { from { box-shadow: 0 0 0 3px #7a1d2e, 0 0 14px rgba(255,190,40,.7), 0 6px 16px rgba(0,0,0,.5); } to { box-shadow: 0 0 0 3px #7a1d2e, 0 0 34px rgba(255,220,80,1), 0 6px 16px rgba(0,0,0,.5); } }
+    @keyframes cbShine { 0% { left: -50%; } 60%, 100% { left: 130%; } }
+    @keyframes cbPulse { from { transform: scale(.94) rotate(-3deg); } to { transform: scale(1.12) rotate(3deg); } }
+    @keyframes cbTwinkle { from { opacity: .3; transform: scale(.7); } to { opacity: 1; transform: scale(1.3); } }
+
+    /* ═══ 10倍チャンス・ハイ＆ロー画面 ═══ */
+    .hl-wrap { position: relative; }
+    .hl-head { display: flex; align-items: center; justify-content: center; gap: .4rem; font-weight: 900; color: #fff; font-size: 1rem; }
+    .hl-x10 { font-size: 2.3rem; line-height: 1; color: #fff7c2; -webkit-text-stroke: .18rem #7a1d2e; paint-order: stroke fill;
+      text-shadow: 0 .16rem 0 #7a1d2e, 0 0 .8rem #ffe066; animation: cbPulse .55s ease-in-out infinite alternate; }
+    .hl-sub { font-size: .9rem; font-weight: bold; color: #ffde59; margin: .1rem 0 .5rem; }
+    .hl-sub b { font-size: 1.05rem; color: #fff; }
+    .hl-duel { display: flex; justify-content: center; align-items: center; gap: .5rem; }
+    .hl-card { position: relative; width: 6.3rem; background: #fff; border: 3px solid #94a3b8; border-radius: .7rem; padding: .3rem .2rem .25rem; color: #0f3460; }
+    .hl-card img { width: 4.2rem; height: 4.2rem; object-fit: contain; display: block; margin: 0 auto; }
+    .hl-tag { font-size: .62rem; font-weight: bold; color: #64748b; }
+    .hl-sym { font-size: 1.15rem; font-weight: 900; line-height: 1.1; }
+    .hl-num { font-size: .8rem; font-weight: 900; color: #e94560; }
+    .hl-base { border-color: #ffde59; animation: chancePulse 1s ease-in-out infinite alternate; box-shadow: 0 0 12px rgba(255, 222, 89, .9); }
+    .hl-mystery { background: linear-gradient(160deg, #3b2a7a, #1b1f4a); border-color: #b794ff; color: #fff; }
+    .hl-mystery .hl-tag { color: #cdb8ff; }
+    .hl-mystery .hl-num { color: #ffde59; }
+    .hl-q { height: 4.2rem; display: flex; align-items: center; justify-content: center; font-size: 3rem; font-weight: 900; color: #ffde59;
+      text-shadow: 0 0 12px #b794ff; animation: hlBob .8s ease-in-out infinite alternate; }
+    .hl-mystery.rolling { border-color: #ffde59; box-shadow: 0 0 16px #ffde59; }
+    .hl-mystery.rolling .hl-q { animation: none; font-size: 1.6rem; }
+    .hl-vs { font-size: 1rem; font-weight: 900; color: #8a8a8a; }
+    @keyframes hlBob { from { transform: translateY(-3px) scale(.95); } to { transform: translateY(3px) scale(1.1); } }
+    .hl-ask { font-size: .9rem; font-weight: bold; color: #fff; margin: .6rem 0 .3rem; }
+    .hl-ask b { color: #ffde59; }
+    .hl-scale { position: relative; height: 2.5rem; margin: .2rem .4rem .35rem; }
+    .hl-bar { position: absolute; left: 0; right: 0; top: .8rem; height: .6rem; border-radius: .3rem; overflow: hidden; display: flex; }
+    .hl-bar i { display: block; height: 100%; }
+    .hl-bar .lo { background: linear-gradient(90deg, #2e86de, #74b9ff); }
+    .hl-bar .hi { background: linear-gradient(90deg, #ff9f43, #e84118); }
+    .hl-pin { position: absolute; top: 0; transform: translateX(-50%); font-size: .62rem; font-weight: 900; color: #0f3460; background: #ffde59;
+      border-radius: .6rem; padding: 0 .4rem; line-height: 1.1rem; height: 1.1rem; box-shadow: 0 0 6px #ffde59; white-space: nowrap; }
+    .hl-pin::after { content: ''; position: absolute; left: 50%; bottom: -.35rem; transform: translateX(-50%); border: .25rem solid transparent; border-top-color: #ffde59; }
+    .hl-end { position: absolute; top: 1.35rem; font-size: .58rem; color: #9aa5bd; font-weight: bold; }
+    .hl-btns { display: flex; gap: .5rem; }
+    .hl-btn { flex: 1; border: none; border-radius: 1rem; padding: .6rem .2rem .5rem; color: #fff; font-family: inherit; font-weight: 900; cursor: pointer;
+      font-size: 1.35rem; line-height: 1.1; touch-action: manipulation; position: relative; z-index: 25; border-bottom: .3rem solid rgba(0,0,0,.3); }
+    .hl-btn small { display: block; font-size: .68rem; font-weight: bold; opacity: .95; margin-top: .15rem; }
+    .hl-btn:active { transform: translateY(.15rem); border-bottom-width: .15rem; }
+    .hl-btn.low  { background: linear-gradient(180deg, #54a0ff, #2e86de); box-shadow: 0 0 12px rgba(84,160,255,.6); }
+    .hl-btn.high { background: linear-gradient(180deg, #ff6b4a, #e84118); box-shadow: 0 0 12px rgba(255,107,74,.6); }
+    .hl-btn:disabled { opacity: .45; filter: grayscale(.4); }
+    .hl-pay { margin-top: .55rem; font-size: .74rem; color: #dcdde1; }
+    .hl-pay b.w { color: #ffde59; } .hl-pay b.l { color: #9aa5bd; }
+    .hl-result { position: relative; }
+    .hl-big { font-size: 2.6rem; font-weight: 900; line-height: 1.1; color: #fff7c2; -webkit-text-stroke: .2rem #7a1d2e; paint-order: stroke fill;
+      text-shadow: 0 .18rem 0 #7a1d2e, 0 0 1rem #ffe066; animation: cbIn .55s cubic-bezier(.2,1.6,.4,1) both; }
+    .hl-big.lose { font-size: 1.7rem; color: #cbd5e1; -webkit-text-stroke: .12rem #334155; text-shadow: 0 .1rem 0 #334155; }
+    .hl-get { display: flex; align-items: center; justify-content: center; gap: .5rem; margin: .3rem 0; font-size: 1.1rem; font-weight: 900; color: #ffde59; }
+    .hl-get img { width: 3.6rem; height: 3.6rem; object-fit: contain; background: #fff; border-radius: .6rem; border: 2px solid #ffde59; }
+    .hl-cmp { display: flex; justify-content: center; align-items: center; gap: .5rem; margin: .4rem 0; font-weight: 900; }
+    .hl-chip { min-width: 3.6rem; padding: .3rem .4rem; border-radius: .5rem; background: #0f3460; border: 2px solid #00fff5; color: #00fff5; }
+    .hl-chip.me { border-color: #ffde59; color: #ffde59; }
+    .hl-chip span { display: block; font-size: .72rem; color: #fff; }
+    .hl-conf { position: absolute; top: -.6rem; font-size: 1.2rem; pointer-events: none; animation: hlFall 1.6s ease-in forwards; }
+    @keyframes hlFall { 0% { transform: translateY(0) rotate(0); opacity: 1; } 100% { transform: translateY(14rem) rotate(360deg); opacity: 0; } }
   </style>
 </head>
 <body>
@@ -297,6 +379,8 @@
   <audio id="se-baikyaku" src="SE_baikyaku.mp3" preload="auto"></audio>
   <audio id="se-hakusyu" src="SE_hakusyu.mp3" preload="auto"></audio>
   <audio id="se-50ren" src="SE_50ren.mp3" preload="auto"></audio>
+  <audio id="se-status" src="SE_status_chiryo.mp3" preload="auto"></audio>   <!-- 5個まとめ：インゴット／粉の演出に重ねる -->
+  <audio id="se-hpabsorb" src="SE_hp_kyushu.mp3" preload="auto"></audio>     <!-- 10個まとめ：インゴット／粉の演出に重ねる -->
 
   <div class="phone">
     <!-- ヘッダー -->
@@ -860,6 +944,8 @@
       const band = document.getElementById('rfx-band'); band.innerHTML = ''; band.style.display = 'block';
       document.getElementById('minigameModal').classList.add('with-band');
       const n = cards.length, gap = n === 5 ? 150 : 85, r = band.getBoundingClientRect(), w = r.width, h = r.height;
+      // 追加の効果音：5個＝ステータス治療1／10個＝HP吸収魔法2（音量は SE_MULTI_VOL で調整）
+      playSeById(n === 5 ? 'se-status' : 'se-hpabsorb', SE_MULTI_VOL);
       const slot = i => ({ x: w * (.5 + (i - (n - 1) / 2) * (n > 5 ? .095 : .15)), y: h * .8 });
       cards.forEach((k, i) => setTimeout(() => {
         const cx = w / 2, cy = h * .36, ox = rfxImg(band, k, 'oxide', 13), asOxide = Math.random() < .5;
@@ -877,7 +963,42 @@
       }, i * gap));
       setTimeout(() => rfxWord(band, w / 2, h * .36, `+${n} 精製!`, true), (n - 1) * gap + 1300);
     }
+    const SE_MULTI_VOL = 0.9;   // 5個・10個まとめ精製の追加効果音の音量（0〜1）
+    function playSeById(id, vol = 1) {
+      const a = document.getElementById(id);
+      if (a) { a.volume = vol; a.currentTime = 0; a.play().catch(() => {}); }
+    }
+    function stopSeById(id) { const a = document.getElementById(id); if (a) { a.pause(); a.currentTime = 0; } }
+
+    // 10倍チャンスの告知バナー：インゴット帯の下〜モーダルの上の空きスペースに表示
+    let chanceBannerTimer = null;
+    function showChanceBanner(cnt, delay) {
+      hideChanceBanner();
+      chanceBannerTimer = setTimeout(() => {
+        const ban = document.getElementById('chance-banner'), band = document.getElementById('rfx-band');
+        const modal = document.getElementById('minigameModal'), box = document.getElementById('modal-content-inner');
+        if (modal.style.display === 'none') return;
+        const bandB = band.style.display === 'block' ? band.getBoundingClientRect().bottom : (parseFloat(getComputedStyle(document.documentElement).fontSize) * .4);
+        const gap = box.getBoundingClientRect().top - bandB;
+        const bh = parseFloat(getComputedStyle(document.documentElement).fontSize) * 5.6;
+        if (gap < bh * .75) { const note = document.getElementById('chance-note'); if (note) note.style.display = ''; return; }   // 空きが足りない画面では、従来の表記を残す
+        ban.innerHTML = `<div class="cb-inner" style="${gap < bh ? 'transform-origin:center;zoom:.85' : ''}">
+          <span class="cb-spark" style="left:.5rem;top:.3rem">✨</span><span class="cb-spark" style="right:.6rem;bottom:.3rem;animation-delay:.4s">⭐</span>
+          <span class="cb-spark" style="right:1.2rem;top:.25rem;animation-delay:.2s">✨</span>
+          <div class="cb-x10">×10</div>
+          <div class="cb-txt"><div class="cb-t1">⭐ 10倍チャンス！</div>
+            <div class="cb-t2">${cnt}枚が ハイ＆ローに挑戦！<br>当てたら <b>1個 → 10個</b>！</div></div>
+        </div>`;
+        ban.style.top = (bandB + Math.max(4, (gap - bh) / 2)) + 'px';
+        ban.style.display = 'flex';
+      }, delay);
+    }
+    function hideChanceBanner() {
+      clearTimeout(chanceBannerTimer);
+      const ban = document.getElementById('chance-banner'); ban.style.display = 'none'; ban.innerHTML = '';
+    }
     function rfxClear() {
+      hideChanceBanner(); stopSeById('se-status'); stopSeById('se-hpabsorb');
       const band = document.getElementById('rfx-band'); band.style.display = 'none'; band.innerHTML = '';
       document.getElementById('minigameModal').classList.remove('with-band');
     }
@@ -903,7 +1024,7 @@
       });
       const summary = Object.keys(counts).map(k => `${elementsMaster[k].name}×${counts[k]}`).join(' ');
       const chanceNote = chanceIdx.length
-        ? `<div style="color:#ffde59; font-weight:bold; margin-top:.3rem;">⭐ ${chanceIdx.length}枚はハイ＆ローで入手数が決まるよ！</div>`
+        ? `<div id="chance-note" style="color:#ffde59; font-weight:bold; margin-top:.3rem; ${n < 50 ? 'display:none;' : ''}">⭐ ${chanceIdx.length}枚はハイ＆ローで入手数が決まるよ！</div>`
         : '';
       const content = document.getElementById('modal-content-inner');
       content.innerHTML = `
@@ -917,6 +1038,11 @@
       content.style.maxHeight = n >= 50 ? '92vh' : '';
       content.style.overflowY = n >= 50 ? 'auto' : '';
       document.getElementById('minigameModal').style.display = 'flex';
+      // 10倍チャンスがあるときは、インゴット／粉の演出が終わるタイミングで上部に大きく告知
+      if (chanceIdx.length && n < 50) {
+        const gapMs = n === 5 ? 150 : 85;
+        showChanceBanner(chanceIdx.length, (n - 1) * gapMs + 1500);
+      }
     }
 
     function showShortageModal(type, n = 1) {
@@ -1363,41 +1489,84 @@
       updateUI();
     }
 
+    // ═══ 10倍チャンス・ハイ＆ロー ═══
+    let hlState = null;
     function showHighLowMinigame(targetKey) {
+      hideChanceBanner();
       const baseElement = elementsMaster[targetKey];
-      let compareCandidates = periodicTableAll.filter(e => e.num !== baseElement.atomicNumber);
-      let secretElement = compareCandidates[Math.floor(Math.random() * compareCandidates.length)];
+      const compareCandidates = periodicTableAll.filter(e => e.num !== baseElement.atomicNumber);
+      const secretElement = compareCandidates[Math.floor(Math.random() * compareCandidates.length)];
+      hlState = { targetKey, baseNum: baseElement.atomicNumber, secret: secretElement, pool: compareCandidates, busy: false };
+
+      const nums = periodicTableAll.map(e => e.num), lo = Math.min(...nums), hi = Math.max(...nums);
+      const pos = Math.min(92, Math.max(8, (baseElement.atomicNumber - lo) / (hi - lo) * 100));
 
       const modal = document.getElementById('minigameModal');
       const content = document.getElementById('modal-content-inner');
-
       content.innerHTML = `
-        <div style="font-size: 1rem; font-weight: bold; color: #ffde59; margin-bottom: 0.4rem;">10倍チャンス・ハイ＆ロー</div>
-        
-        <div style="background: #ffffff; border: 2px solid #ffde59; border-radius: 0.5rem; padding: 0.4rem; margin-bottom: 0.5rem; text-align: center;">
-          <img src="${baseElement.img}" style="width: 4.5rem; height: 4.5rem; object-fit: contain;" alt="${baseElement.name}" onerror="this.src='chara0_Y.png'">
-        </div>
+        <div class="hl-wrap">
+          <div class="hl-head"><span class="hl-x10">×10</span><span>チャンス！</span></div>
+          <div class="hl-sub">当てたら <b>1個 → 10個</b>！</div>
 
-        <div style="font-size: 0.78rem; color: #dcdde1; margin-bottom: 0.5rem; line-height: 1.4;">
-          次に出る元素は<strong>${baseElement.name}</strong>（原子番号：${baseElement.atomicNumber}）より、<br>
-          元素番号が<strong>【高い】</strong>か<strong>【低い】</strong>か？<br><br>
-          <span style="color:#ff4757; font-weight:bold;">※外れたら入手数は0個になります</span>
-        </div>
+          <div class="hl-duel">
+            <div class="hl-card hl-base">
+              <div class="hl-tag">いまの元素</div>
+              <img src="${baseElement.img}" alt="${baseElement.name}" onerror="this.src='chara0_Y.png'">
+              <div class="hl-sym">${baseElement.symbol}</div>
+              <div class="hl-num">No.${baseElement.atomicNumber}</div>
+            </div>
+            <div class="hl-vs">VS</div>
+            <div class="hl-card hl-mystery" id="hl-myst">
+              <div class="hl-tag">次の元素</div>
+              <div class="hl-q" id="hl-q">？</div>
+              <div class="hl-num" id="hl-mnum">No.？</div>
+            </div>
+          </div>
 
-        <div style="display: flex; gap: 0.5rem; margin-top: 0.3rem;">
-          <button class="btn" style="margin-top:0; background:#27ae60;" onclick="evalHighLow('${targetKey}', ${baseElement.atomicNumber}, '${targetKey}', ${secretElement.num}, '${secretElement.name}', '${secretElement.symbol}', 'high')">⬆️ 高い (High)</button>
-          <button class="btn" style="margin-top:0; background:#c0392b;" onclick="evalHighLow('${targetKey}', ${baseElement.atomicNumber}, '${targetKey}', ${secretElement.num}, '${secretElement.name}', '${secretElement.symbol}', 'low')">⬇️ 低い (Low)</button>
+          <div class="hl-ask">次の元素の原子番号は <b>${baseElement.atomicNumber}</b> より…？</div>
+          <div class="hl-scale">
+            <div class="hl-pin" style="left:${pos}%">${baseElement.symbol} ${baseElement.atomicNumber}</div>
+            <div class="hl-bar"><i class="lo" style="width:${pos}%"></i><i class="hi" style="width:${100 - pos}%"></i></div>
+            <span class="hl-end" style="left:0">ちいさい</span><span class="hl-end" style="right:0">おおきい</span>
+          </div>
+
+          <div class="hl-btns">
+            <button class="hl-btn low"  id="hl-low"  onclick="hlPick('low')">⬇ ロー<small>${baseElement.atomicNumber}より小さい</small></button>
+            <button class="hl-btn high" id="hl-high" onclick="hlPick('high')">⬆ ハイ<small>${baseElement.atomicNumber}より大きい</small></button>
+          </div>
+          <div class="hl-pay">あたり <b class="w">×10</b> ／ はずれ <b class="l">0個</b></div>
         </div>
       `;
       modal.style.display = 'flex';
     }
 
-    function evalHighLow(targetKey, baseNum, baseSymbol, secretNum, secretName, secretSymbol, playerGuess) {
-      let isActualHigh = secretNum > baseNum;
-      let playerGuessHigh = (playerGuess === 'high');
-      let isWin = (playerGuessHigh === isActualHigh);
+    // ボタンを押したら、「？」カードの数字がルーレットのように回ってから結果を出す
+    function hlPick(playerGuess) {
+      if (!hlState || hlState.busy) return;
+      hlState.busy = true;
+      document.getElementById('hl-low').disabled = true;
+      document.getElementById('hl-high').disabled = true;
+      const myst = document.getElementById('hl-myst'), q = document.getElementById('hl-q'), mnum = document.getElementById('hl-mnum');
+      myst.classList.add('rolling');
+      const pool = hlState.pool;
+      const iv = setInterval(() => {
+        const e = pool[Math.floor(Math.random() * pool.length)];
+        q.textContent = e.symbol; mnum.textContent = 'No.' + e.num;
+      }, 70);
+      const st = hlState;
+      setTimeout(() => {
+        clearInterval(iv);
+        q.textContent = st.secret.symbol; mnum.textContent = 'No.' + st.secret.num;
+        setTimeout(() => evalHighLow(st.targetKey, st.baseNum, st.targetKey, st.secret.num, st.secret.name, st.secret.symbol, playerGuess), 350);
+      }, 1100);
+    }
 
-      let mult = isWin ? 10 : 0;
+    function evalHighLow(targetKey, baseNum, baseSymbol, secretNum, secretName, secretSymbol, playerGuess) {
+      const isActualHigh = secretNum > baseNum;
+      const playerGuessHigh = (playerGuess === 'high');
+      const isWin = (playerGuessHigh === isActualHigh);
+
+      const mult = isWin ? 10 : 0;
       grantElement(targetKey, mult);
 
       if (isWin) {
@@ -1408,38 +1577,25 @@
         if (fuseikaiSe) { fuseikaiSe.currentTime = 0; fuseikaiSe.play().catch(e => {}); }
       }
 
-      let leftSymbol, leftNum, rightSymbol, rightNum;
-      if (secretNum >= baseNum) {
-        leftSymbol = secretSymbol; leftNum = secretNum;
-        rightSymbol = elementsMaster[baseSymbol].symbol; rightNum = baseNum;
-      } else {
-        leftSymbol = elementsMaster[baseSymbol].symbol; leftNum = baseNum;
-        rightSymbol = secretSymbol; rightNum = secretNum;
-      }
-
+      const base = elementsMaster[baseSymbol];
+      const conf = isWin ? ['🎉', '✨', '⭐', '🎊', '✨', '⭐', '🎉', '✨'].map((c, i) =>
+        `<span class="hl-conf" style="left:${6 + i * 12}%; animation-delay:${(i * .12).toFixed(2)}s">${c}</span>`).join('') : '';
       const content = document.getElementById('modal-content-inner');
       content.innerHTML = `
-        <div style="font-size: 1.6rem;">${isWin ? '🌟' : '💥'}</div>
-        <div style="font-size: 0.85rem; color: #00fff5; margin: 2px 0; font-weight: bold;">
-          ${secretName}が現れました
-        </div>
-        <div style="font-size: 0.9rem; font-weight: bold; color: ${isWin ? '#ffde59' : '#ff4757'}; margin: 2px 0; line-height: 1.3;">
-          ${isWin ? '正解です。10倍獲得です' : '残念ながらハズレです。<br>今回は0個になります'}
-        </div>
-        
-        <div style="display: flex; justify-content: center; align-items: center; gap: 0.6rem; margin: 0.5rem 0;">
-          <div style="width: 4.3rem; height: 4.3rem; background: #0f3460; border: 2px solid #ffde59; border-radius: 0.5rem; display: flex; flex-direction: column; justify-content: center; align-items: center; color: #ffde59; font-weight: bold;">
-            <span style="font-size:1rem;">${leftSymbol}</span>
-            <span style="font-size:0.75rem; color:#fff;">${leftNum}</span>
+        <div class="hl-result">
+          ${conf}
+          <div class="hl-big ${isWin ? '' : 'lose'}">${isWin ? '×10 GET!!' : 'ざんねん…'}</div>
+          <div style="font-size: 0.85rem; color: #00fff5; margin: 4px 0; font-weight: bold;">${secretName}（原子番号 ${secretNum}）が現れました</div>
+          <div class="hl-cmp">
+            <div class="hl-chip me">${base.symbol}<span>${baseNum}</span></div>
+            <div style="font-size:1.3rem; color:${isWin ? '#ffde59' : '#9aa5bd'};">${secretNum > baseNum ? '＜' : '＞'}</div>
+            <div class="hl-chip">${secretSymbol}<span>${secretNum}</span></div>
           </div>
-          <div style="font-size:1rem; color:#8a8a8a; font-weight:bold;">VS</div>
-          <div style="width: 3.2rem; height: 3.2rem; background: #0f3460; border: 1.5px solid #00fff5; border-radius: 0.4rem; display: flex; flex-direction: column; justify-content: center; align-items: center; color: #00fff5; font-weight: bold;">
-            <span style="font-size:0.8rem;">${rightSymbol}</span>
-            <span style="font-size:0.65rem; color:#ddd;">${rightNum}</span>
-          </div>
+          ${isWin
+            ? `<div class="hl-get"><img src="${base.img}" alt="${base.name}" onerror="this.src='chara0_Y.png'"><span>${base.name} ＋10個！</span></div>`
+            : `<div style="font-size:.9rem; font-weight:bold; color:#ff7675; margin:.3rem 0;">今回は0個…。次のチャンスにかけよう！</div>`}
+          <button class="btn" style="margin-top:0.3rem;" onclick="finishEvent()">${pendingEvents.length ? 'つづける ▶' : '閉じる'}</button>
         </div>
-
-        <button class="btn" style="margin-top:0.3rem;" onclick="finishEvent()">${pendingEvents.length ? 'つづける ▶' : '閉じる'}</button>
       `;
     }
 
@@ -1455,6 +1611,7 @@
     RE.initCommon(gameState, { page: 'seisei', busy: seiseiBusy, exclude: SEISEI_OWN_REPORTS, delay: 1200 });
   </script>
   <div id="rfx-band" aria-hidden="true"></div>
+  <div id="chance-banner" aria-hidden="true"></div>
 <script src="stampcard.js"></script>
 <script>window.Stamp&&(Stamp.config.onTicketChange=function(){try{updateRefineButtons();}catch(e){}});</script>
 <script src="tutorial.js"></script>
