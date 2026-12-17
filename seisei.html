@@ -680,6 +680,7 @@
     const SECRET50_MUD_REQ = 300;       // シークレット出現に必要な掘削物の所持数（Lv50以上と合わせて条件）
     const HIGHLOW_RATE_SINGLE = 0.10;   // 単発のハイ＆ロー発生率
     const HIGHLOW_RATE_PER_5  = 0.50;   // 5個ぶんあたりの発生率（単発の×5）。10個なら5個ぶんを2回判定
+    const ER_EVENT_ENABLED = false;     // エルビウムのブロック崩しイベント（false＝出さない。出したいときは true）
     const ER_EVENT_RATE = 0.12;         // カード1枚あたり（Lv15以上）
     const HO_EVENT_RATE = 0.08;         // カード1枚あたり
     const BASE_EXP_PER_ITEM = 150;      // 元素1個あたりの獲得EXP
@@ -888,7 +889,7 @@
     // エルビウム／ホルミウムのイベント抽選（出た枚数が多いほど起きやすい）
     function rollSideEvent(cards) {
       const lv = gameState.level || 1;
-      const erN = lv >= 15 ? cards.filter(k => k === 'Er').length : 0;
+      const erN = (ER_EVENT_ENABLED && lv >= 15) ? cards.filter(k => k === 'Er').length : 0;
       // 50個まとめ精製が解放されたら、ホルミウム・ビリヤードは発生しない
       const hoN = gameState.secret50 ? 0 : cards.filter(k => k === 'Ho').length;
       const erHit = erN > 0 && Math.random() < 1 - Math.pow(1 - ER_EVENT_RATE, erN);
@@ -1137,6 +1138,7 @@
 
       const cfg = REFINE_MODES[n];
       if (!cfg) return;
+      hlFast = (n === 50);
       if (needsTicket(n) && !ticketOK(n)) { showLockedModal(n); return; }
 
       if (gameState.mudStock < cfg.mud) { showShortageModal('mud', n); return; }
@@ -1502,6 +1504,7 @@
 
     // ═══ 10倍チャンス・ハイ＆ロー ═══
     let hlState = null;
+    let hlFast = false;   // 50個まとめ精製のときだけ true：ルーレットをほぼ待たずに止める
     function showHighLowMinigame(targetKey) {
       hideChanceBanner();
       const baseElement = elementsMaster[targetKey];
@@ -1521,20 +1524,20 @@
 
           <div class="hl-duel">
             <div class="hl-card hl-base">
-              <div class="hl-tag">いまの元素</div>
+              <div class="hl-tag">精製した元素</div>
               <img src="${baseElement.img}" alt="${baseElement.name}" onerror="this.src='chara0_Y.png'">
               <div class="hl-sym">${baseElement.symbol}</div>
               <div class="hl-num">No.${baseElement.atomicNumber}</div>
             </div>
             <div class="hl-vs">VS</div>
             <div class="hl-card hl-mystery" id="hl-myst">
-              <div class="hl-tag">次の元素</div>
+              <div class="hl-tag">ナゾの元素</div>
               <div class="hl-q" id="hl-q">？</div>
               <div class="hl-num" id="hl-mnum">No.？</div>
             </div>
           </div>
 
-          <div class="hl-ask">次の元素の原子番号は <b>${baseElement.atomicNumber}</b> より…？</div>
+          <div class="hl-ask">ナゾの元素の原子番号は <b>${baseElement.atomicNumber}</b> より…？</div>
           <div class="hl-scale">
             <div class="hl-pin" style="left:${pos}%">${baseElement.symbol} ${baseElement.atomicNumber}</div>
             <div class="hl-bar"><i class="lo" style="width:${pos}%"></i><i class="hi" style="width:${100 - pos}%"></i></div>
@@ -1563,13 +1566,13 @@
       const iv = setInterval(() => {
         const e = pool[Math.floor(Math.random() * pool.length)];
         q.textContent = e.symbol; mnum.textContent = 'No.' + e.num;
-      }, 70);
+      }, hlFast ? 40 : 70);
       const st = hlState;
       setTimeout(() => {
         clearInterval(iv);
         q.textContent = st.secret.symbol; mnum.textContent = 'No.' + st.secret.num;
-        setTimeout(() => evalHighLow(st.targetKey, st.baseNum, st.targetKey, st.secret.num, st.secret.name, st.secret.symbol, playerGuess), 350);
-      }, 1100);
+        setTimeout(() => evalHighLow(st.targetKey, st.baseNum, st.targetKey, st.secret.num, st.secret.name, st.secret.symbol, playerGuess), hlFast ? 120 : 350);
+      }, hlFast ? 250 : 1100);
     }
 
     function evalHighLow(targetKey, baseNum, baseSymbol, secretNum, secretName, secretSymbol, playerGuess) {
