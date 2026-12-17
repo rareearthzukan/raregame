@@ -490,6 +490,19 @@
     #sellAllList .sa-row { display: flex; justify-content: space-between; gap: .5rem; }
     #sellAllList .sa-total { border-top: 1px dashed #64748b; margin-top: .3rem; padding-top: .3rem; font-weight: bold; color: #ffde59; }
 
+    /* 💭 思い出ボタン（キャラ＋ふきだし）：在庫カード・レシピ行に常時表示 */
+    .mem-mini {
+      display: inline-flex; align-items: center; gap: .15rem; max-width: 100%; min-height: 2.2rem; padding: .1rem .55rem .1rem .3rem;
+      border: 2px solid #f59e0b; border-radius: 999px; background: #fffbeb; color: #b45309; font-family: inherit;
+      font-size: .68rem; font-weight: 800; cursor: pointer; touch-action: manipulation; animation: memPulse 2.6s ease-in-out infinite;
+    }
+    .mem-mini:active { transform: scale(.94); }
+    .mem-mini .mm-charas { display: inline-flex; align-items: center; }
+    .mem-mini .mm-charas img { width: 1.6rem; height: 1.6rem; object-fit: contain; background: #fff; border-radius: 50%; border: 1.5px solid #f59e0b; }
+    .mem-mini .mm-charas img + img { margin-left: -.5rem; }
+    @keyframes memPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(245,158,11,.55); } 50% { box-shadow: 0 0 0 5px rgba(245,158,11,0); } }
+    .stock-card .mem-mini { width: 100%; justify-content: center; }
+
     @media (orientation: landscape) and (min-width: 700px) {
       .stock-bar { grid-column: 1 / -1; }
       .stock-grid { grid-template-columns: repeat(3, 1fr); }
@@ -588,12 +601,12 @@
             <div class="card-title">📦 製造した在庫</div>
             <button type="button" class="btn-sell sellall-btn" onclick="openSellAll(event)">💰 全部まとめて売却</button>
           </div>
-          <div class="stock-hint">画像タップで拡大 ／ 「全部売る」でその製品をまとめて売却</div>
+          <div class="stock-hint">💭思い出ボタンでキャラの思い出が見られるよ ／ 画像タップで拡大</div>
           <div class="stock-grid" id="inventory-summary"></div>
         </div>
 
         <!-- 素材元素の在庫（一番下・折りたたみ） -->
-        <details class="card elem-details" id="elemCard">
+        <details class="card elem-details" id="elemCard" open>
           <summary>🧪 手持ちの素材元素 <span id="elem-total"></span></summary>
           <div class="element-summary" id="element-summary"></div>
         </details>
@@ -983,6 +996,21 @@
       toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
     }
 
+    // 💭 思い出ボタンのHTML（初回完成済みで、思い出イベントがある製品だけ）
+    function memMiniHtml(recipe) {
+      try {
+        const ev = FIRST_CRAFT_EVENTS[recipe.id];
+        if (!ev || !(gameState.craftedProducts && gameState.craftedProducts[recipe.id])) return '';
+        const imgs = memoryCharas(ev).map(sym =>
+          `<img src="${elementsMaster[sym].img}" alt="" onerror="this.style.display='none'">`).join('');
+        return `<button type="button" class="mem-mini" aria-label="${recipe.name}の思い出を見る"><span class="mm-charas">${imgs}</span>💭 思い出</button>`;
+      } catch (e) { return ''; }
+    }
+    function playMemory(recipe) {
+      const ev = FIRST_CRAFT_EVENTS[recipe.id];
+      if (ev && !storyEventOpen) showStoryEvent(ev.title, ev.image, ev.text);
+    }
+
     function sellProductFx(recipeId, ev) {
       if ((gameState.products[recipeId] || 0) > 0) coinBurst(ev);
       sellProduct(recipeId);
@@ -1089,12 +1117,15 @@
         card.className = 'stock-card';
         card.innerHTML = `
           <button type="button" class="stock-thumb" aria-label="${recipe.name}の画像を見る"><img src="${recipe.imgFile}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></button>
+          ${memMiniHtml(recipe)}
           <div class="stock-name">${recipe.icon} ${recipe.name}</div>
           <div class="stock-meta"><b>×${count}</b>　${(count * recipe.reward).toLocaleString()}G</div>
           <button type="button" class="btn-sell stock-sell">💰 全部売る</button>
         `;
         card.querySelector('.stock-thumb').onclick = () => showProductPreview(recipe);
         card.querySelector('.stock-sell').onclick = (ev) => sellAllProduct(recipe.id, ev);
+        const mm = card.querySelector('.mem-mini');
+        if (mm) mm.onclick = () => playMemory(recipe);
         summaryBox.appendChild(card);
       });
       if (stockKinds === 0) {
@@ -1160,12 +1191,15 @@
             </div>
             <div class="recipe-cost">🧩 ${recipe.desc}</div>
             <div>${statusHtml}</div>
+            ${crafted ? `<div style="margin-top:.25rem;">${memMiniHtml(recipe)}</div>` : ''}
           </div>
           <div class="btn-group rc-btns">
             <button class="btn-craft" onclick="startCraftProcess('${recipe.id}')">🔨製造</button>
             <button class="btn-sell ${stock > 0 ? '' : 'dim'}" onclick="sellProductFx('${recipe.id}', event)">💰売却</button>
           </div>
         `;
+        const mmr = item.querySelector('.mem-mini');
+        if (mmr) mmr.onclick = () => playMemory(recipe);
         recipeList.appendChild(item);
       });
 
@@ -1409,7 +1443,7 @@
       if (!ev || !done) { w.style.display = 'none'; w.innerHTML = ''; return; }
       const imgs = memoryCharas(ev).map(sym =>
         `<img class="mem-chara" src="${elementsMaster[sym].img}" alt="${elementsMaster[sym].name}" onerror="this.style.display='none'">`).join('');
-      w.innerHTML = `<button type="button" class="mem-bubble" id="memBubble" data-state="0" >💭 …</button>
+      w.innerHTML = `<button type="button" class="mem-bubble ready" id="memBubble" data-state="1" >📖 思い出を見る</button>
                      <div class="mem-charas">${imgs}</div>`;
       w.onclick = memoryBubbleClick;
       w.style.display = 'flex';
