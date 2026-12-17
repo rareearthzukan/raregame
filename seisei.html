@@ -605,16 +605,27 @@
       'Sc': { name: 'スカンジウム', symbol: 'Sc', img: 'chara0_Sc.png', speech: '軽くて強い、航空宇宙や合金の未来を切り拓くよ', type: 'light', atomicNumber: 21 }
     };
 
-    const periodicTableAll = [
-      { name: '水素', symbol: 'H', num: 1 }, { name: 'ヘリウム', symbol: 'He', num: 2 }, { name: '炭素', symbol: 'C', num: 6 }, 
-      { name: '窒素', symbol: 'N', num: 7 }, { name: '酸素', symbol: 'O', num: 8 }, { name: 'ナトリウム', symbol: 'Na', num: 11 }, 
-      { name: 'マグネシウム', symbol: 'Mg', num: 12 }, { name: 'アルミニウム', symbol: 'Al', num: 13 }, { name: 'ケイ素', symbol: 'Si', num: 14 }, 
-      { name: 'リン', symbol: 'P', num: 15 }, { name: '硫黄', symbol: 'S', num: 16 }, { name: '塩素', symbol: 'Cl', num: 17 }, 
-      { name: 'カリウム', symbol: 'K', num: 19 }, { name: 'カルシウム', symbol: 'Ca', num: 20 }, { name: 'チタン', symbol: 'Ti', num: 22 }, 
-      { name: '鉄', symbol: 'Fe', num: 26 }, { name: '銅', symbol: 'Cu', num: 29 }, { name: '亜鉛', symbol: 'Zn', num: 30 }, 
-      { name: 'ガリウム', symbol: 'Ga', num: 31 }, { name: '銀', symbol: 'Ag', num: 47 }, { name: 'スズ', symbol: 'Sn', num: 50 }, 
-      { name: '金', symbol: 'Au', num: 79 }, { name: '水銀', symbol: 'Hg', num: 80 }, { name: '鉛', symbol: 'Pb', num: 82 }, 
-      { name: 'ウラン', symbol: 'U', num: 92 }, { name: 'プルトニウム', symbol: 'Pu', num: 94 }
+    const periodicTableAll = [   // 全118元素（ハイ＆ローの比較相手）
+      { name: '水素', symbol: 'H', num: 1 }, { name: 'ヘリウム', symbol: 'He', num: 2 }, { name: 'リチウム', symbol: 'Li', num: 3 }, { name: 'ベリリウム', symbol: 'Be', num: 4 }, { name: 'ホウ素', symbol: 'B', num: 5 }, { name: '炭素', symbol: 'C', num: 6 },
+      { name: '窒素', symbol: 'N', num: 7 }, { name: '酸素', symbol: 'O', num: 8 }, { name: 'フッ素', symbol: 'F', num: 9 }, { name: 'ネオン', symbol: 'Ne', num: 10 }, { name: 'ナトリウム', symbol: 'Na', num: 11 }, { name: 'マグネシウム', symbol: 'Mg', num: 12 },
+      { name: 'アルミニウム', symbol: 'Al', num: 13 }, { name: 'ケイ素', symbol: 'Si', num: 14 }, { name: 'リン', symbol: 'P', num: 15 }, { name: '硫黄', symbol: 'S', num: 16 }, { name: '塩素', symbol: 'Cl', num: 17 }, { name: 'アルゴン', symbol: 'Ar', num: 18 },
+      { name: 'カリウム', symbol: 'K', num: 19 }, { name: 'カルシウム', symbol: 'Ca', num: 20 }, { name: 'スカンジウム', symbol: 'Sc', num: 21 }, { name: 'チタン', symbol: 'Ti', num: 22 }, { name: 'バナジウム', symbol: 'V', num: 23 }, { name: 'クロム', symbol: 'Cr', num: 24 },
+      { name: 'マンガン', symbol: 'Mn', num: 25 }, { name: '鉄', symbol: 'Fe', num: 26 }, { name: 'コバルト', symbol: 'Co', num: 27 }, { name: 'ニッケル', symbol: 'Ni', num: 28 }, { name: '銅', symbol: 'Cu', num: 29 }, { name: '亜鉛', symbol: 'Zn', num: 30 },
+      { name: 'ガリウム', symbol: 'Ga', num: 31 }, { name: 'ゲルマニウム', symbol: 'Ge', num: 32 }, { name: 'ヒ素', symbol: 'As', num: 33 }, { name: 'セレン', symbol: 'Se', num: 34 }, { name: '臭素', symbol: 'Br', num: 35 }, { name: 'クリプトン', symbol: 'Kr', num: 36 },
+      { name: 'ルビジウム', symbol: 'Rb', num: 37 }, { name: 'ストロンチウム', symbol: 'Sr', num: 38 }, { name: 'イットリウム', symbol: 'Y', num: 39 }, { name: 'ジルコニウム', symbol: 'Zr', num: 40 }, { name: 'ニオブ', symbol: 'Nb', num: 41 }, { name: 'モリブデン', symbol: 'Mo', num: 42 },
+      { name: 'テクネチウム', symbol: 'Tc', num: 43 }, { name: 'ルテニウム', symbol: 'Ru', num: 44 }, { name: 'ロジウム', symbol: 'Rh', num: 45 }, { name: 'パラジウム', symbol: 'Pd', num: 46 }, { name: '銀', symbol: 'Ag', num: 47 }, { name: 'カドミウム', symbol: 'Cd', num: 48 },
+      { name: 'インジウム', symbol: 'In', num: 49 }, { name: 'スズ', symbol: 'Sn', num: 50 }, { name: 'アンチモン', symbol: 'Sb', num: 51 }, { name: 'テルル', symbol: 'Te', num: 52 }, { name: 'ヨウ素', symbol: 'I', num: 53 }, { name: 'キセノン', symbol: 'Xe', num: 54 },
+      { name: 'セシウム', symbol: 'Cs', num: 55 }, { name: 'バリウム', symbol: 'Ba', num: 56 }, { name: 'ランタン', symbol: 'La', num: 57 }, { name: 'セリウム', symbol: 'Ce', num: 58 }, { name: 'プラセオジム', symbol: 'Pr', num: 59 }, { name: 'ネオジム', symbol: 'Nd', num: 60 },
+      { name: 'プロメチウム', symbol: 'Pm', num: 61 }, { name: 'サマリウム', symbol: 'Sm', num: 62 }, { name: 'ユウロピウム', symbol: 'Eu', num: 63 }, { name: 'ガドリニウム', symbol: 'Gd', num: 64 }, { name: 'テルビウム', symbol: 'Tb', num: 65 }, { name: 'ジスプロシウム', symbol: 'Dy', num: 66 },
+      { name: 'ホルミウム', symbol: 'Ho', num: 67 }, { name: 'エルビウム', symbol: 'Er', num: 68 }, { name: 'ツリウム', symbol: 'Tm', num: 69 }, { name: 'イッテルビウム', symbol: 'Yb', num: 70 }, { name: 'ルテチウム', symbol: 'Lu', num: 71 }, { name: 'ハフニウム', symbol: 'Hf', num: 72 },
+      { name: 'タンタル', symbol: 'Ta', num: 73 }, { name: 'タングステン', symbol: 'W', num: 74 }, { name: 'レニウム', symbol: 'Re', num: 75 }, { name: 'オスミウム', symbol: 'Os', num: 76 }, { name: 'イリジウム', symbol: 'Ir', num: 77 }, { name: '白金', symbol: 'Pt', num: 78 },
+      { name: '金', symbol: 'Au', num: 79 }, { name: '水銀', symbol: 'Hg', num: 80 }, { name: 'タリウム', symbol: 'Tl', num: 81 }, { name: '鉛', symbol: 'Pb', num: 82 }, { name: 'ビスマス', symbol: 'Bi', num: 83 }, { name: 'ポロニウム', symbol: 'Po', num: 84 },
+      { name: 'アスタチン', symbol: 'At', num: 85 }, { name: 'ラドン', symbol: 'Rn', num: 86 }, { name: 'フランシウム', symbol: 'Fr', num: 87 }, { name: 'ラジウム', symbol: 'Ra', num: 88 }, { name: 'アクチニウム', symbol: 'Ac', num: 89 }, { name: 'トリウム', symbol: 'Th', num: 90 },
+      { name: 'プロトアクチニウム', symbol: 'Pa', num: 91 }, { name: 'ウラン', symbol: 'U', num: 92 }, { name: 'ネプツニウム', symbol: 'Np', num: 93 }, { name: 'プルトニウム', symbol: 'Pu', num: 94 }, { name: 'アメリシウム', symbol: 'Am', num: 95 }, { name: 'キュリウム', symbol: 'Cm', num: 96 },
+      { name: 'バークリウム', symbol: 'Bk', num: 97 }, { name: 'カリホルニウム', symbol: 'Cf', num: 98 }, { name: 'アインスタイニウム', symbol: 'Es', num: 99 }, { name: 'フェルミウム', symbol: 'Fm', num: 100 }, { name: 'メンデレビウム', symbol: 'Md', num: 101 }, { name: 'ノーベリウム', symbol: 'No', num: 102 },
+      { name: 'ローレンシウム', symbol: 'Lr', num: 103 }, { name: 'ラザホージウム', symbol: 'Rf', num: 104 }, { name: 'ドブニウム', symbol: 'Db', num: 105 }, { name: 'シーボーギウム', symbol: 'Sg', num: 106 }, { name: 'ボーリウム', symbol: 'Bh', num: 107 }, { name: 'ハッシウム', symbol: 'Hs', num: 108 },
+      { name: 'マイトネリウム', symbol: 'Mt', num: 109 }, { name: 'ダームスタチウム', symbol: 'Ds', num: 110 }, { name: 'レントゲニウム', symbol: 'Rg', num: 111 }, { name: 'コペルニシウム', symbol: 'Cn', num: 112 }, { name: 'ニホニウム', symbol: 'Nh', num: 113 }, { name: 'フレロビウム', symbol: 'Fl', num: 114 },
+      { name: 'モスコビウム', symbol: 'Mc', num: 115 }, { name: 'リバモリウム', symbol: 'Lv', num: 116 }, { name: 'テネシン', symbol: 'Ts', num: 117 }, { name: 'オガネソン', symbol: 'Og', num: 118 }
     ];
 
     function updateUI() {
