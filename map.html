@@ -226,6 +226,152 @@
     @keyframes popup { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
     .spot.recommend { animation: spotPulse 0.9s ease-in-out infinite alternate; border-color: #ffde59; }
     @keyframes spotPulse { from { box-shadow: 0 0 0 0 rgba(255,222,89,0.9); } to { box-shadow: 0 0 14px 5px rgba(255,222,89,0.9); } }
+
+    /* ═══════════ 追加：訪問回数バッジ / ボーナス / パスポート / 飛行演出 ═══════════ */
+    .spot-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem; }
+    .spot-head-text { flex: 1; min-width: 0; }
+    .visit-badge { display: none; flex-shrink: 0; min-width: 6.4rem; max-width: 42%; text-align: right; }
+    .visit-badge.on { display: block; animation: badgePop .4s ease-out; }
+    @keyframes badgePop { 0% { transform: scale(.7); opacity: 0; } 70% { transform: scale(1.08); } 100% { transform: scale(1); opacity: 1; } }
+    .vb-count { font-size: .78rem; font-weight: bold; color: #fff; white-space: nowrap; }
+    .vb-count b { font-size: 1.3rem; color: #ffde59; margin: 0 .1rem; }
+    .vb-rank { display: inline-block; margin-top: .15rem; padding: .05rem .5rem; border-radius: 1rem; font-size: .68rem; font-weight: bold; background: rgba(255,255,255,.08); border: 1px solid currentColor; }
+    .vb-gauge { height: .38rem; background: rgba(255,255,255,.14); border-radius: 1rem; overflow: hidden; margin-top: .3rem; }
+    .vb-gauge i { display: block; height: 100%; background: linear-gradient(90deg, #00fff5, #ffde59); border-radius: 1rem; }
+    .vb-next { font-size: .6rem; color: #94a3b8; margin-top: .12rem; }
+    .visit-badge.new .vb-count { color: #ff7ab6; font-size: .85rem; animation: newBlink .7s infinite alternate; }
+    @keyframes newBlink { from { opacity: 1; text-shadow: 0 0 8px rgba(255,122,182,.9); } to { opacity: .55; text-shadow: none; } }
+
+    .map-tools { display: flex; gap: .4rem; align-items: stretch; margin-bottom: .45rem; }
+    .bonus-strip {
+      flex: 1; min-width: 0; display: flex; align-items: center; gap: .3rem; flex-wrap: wrap; padding: .3rem .5rem;
+      border-radius: .5rem; font-size: .72rem; color: #ffe9a0; cursor: pointer; touch-action: manipulation;
+      background: linear-gradient(90deg, rgba(255,222,89,.2), rgba(255,222,89,.06)); border: 1px solid rgba(255,222,89,.65);
+    }
+    .bonus-strip img { width: 1rem; height: .7rem; object-fit: cover; border-radius: 1px; }
+    .bonus-strip b { color: #fff; }
+    .bs-x { color: #ffde59; font-weight: bold; animation: titleBlink 1.5s infinite alternate; }
+    .pp-btn {
+      flex-shrink: 0; background: rgba(0,0,0,.4); border: 1px solid #00fff5; color: #00fff5; border-radius: .5rem;
+      padding: .25rem .6rem; font-size: .72rem; font-weight: bold; cursor: pointer; font-family: inherit; touch-action: manipulation;
+    }
+    .pp-btn:active { transform: scale(.95); }
+
+    .spot.bonus { border-color: #ffde59; animation: bonusGlow 1s ease-in-out infinite alternate; z-index: 11; }
+    .spot.bonus::after {
+      content: '×1.5'; position: absolute; top: -.6rem; right: -.5rem; background: #ffde59; color: #16213e;
+      font-size: .55rem; font-weight: bold; padding: .05rem .28rem; border-radius: .6rem; box-shadow: 0 0 6px rgba(255,222,89,.9);
+    }
+    .spot.bonus::before { content: '✨'; position: absolute; left: -.55rem; top: -.6rem; font-size: .8rem; animation: twinkle 1.2s ease-in-out infinite; }
+    @keyframes bonusGlow {
+      from { box-shadow: 0 0 0 0 rgba(255,222,89,.9), 0 0 6px rgba(255,222,89,.6); }
+      to   { box-shadow: 0 0 16px 6px rgba(255,222,89,.9), 0 0 24px rgba(255,222,89,.5); }
+    }
+    @keyframes twinkle { 0%,100% { transform: scale(.6) rotate(0); opacity: .4; } 50% { transform: scale(1.2) rotate(25deg); opacity: 1; } }
+
+    /* スタンプ（em基準：font-size で大きさを変える） */
+    .pp-stamp {
+      --c: #d62839; width: 5.4em; height: 5.4em; font-size: 1rem; border-radius: 50%; flex-shrink: 0;
+      border: .18em solid var(--c); box-shadow: inset 0 0 0 .14em #efe3c4, inset 0 0 0 .22em var(--c);
+      color: var(--c); background: rgba(255,255,255,.18); opacity: .92; line-height: 1.1;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1em;
+      transform: rotate(var(--rot, 0deg));
+    }
+    .pp-stamp img { width: 1.7em; height: 1.2em; object-fit: cover; border-radius: .1em; box-shadow: 0 0 0 1px rgba(0,0,0,.2); }
+    .pp-stamp b { font-size: .6em; white-space: nowrap; }
+    .pp-stamp small { font-size: .48em; font-weight: bold; letter-spacing: .04em; opacity: .85; }
+    .pp-stamp.empty { border: .15em dashed #b6a47a; box-shadow: none; color: #b6a47a; background: transparent; opacity: .85; }
+    .pp-stamp.empty span { font-size: 1.8em; font-weight: bold; }
+    .pp-stamp.big { font-size: 1.5rem; }
+    .pp-stamp.drop { animation: stampDrop .55s cubic-bezier(.2,.9,.3,1) both; }
+    @keyframes stampDrop {
+      0%   { transform: scale(3.2) rotate(var(--rot)); opacity: 0; }
+      60%  { transform: scale(.86) rotate(var(--rot)); opacity: 1; }
+      80%  { transform: scale(1.07) rotate(var(--rot)); }
+      100% { transform: scale(1) rotate(var(--rot)); opacity: .95; }
+    }
+
+    .modal-content.pp-content { max-width: 26rem; max-height: 88vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .pp-sub { font-size: .8rem; color: #cbd5e1; margin-bottom: .6rem; }
+    .pp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-bottom: .6rem; }
+    .pp-cell {
+      background: #efe3c4; border: 2px solid #8a6d3b; border-radius: .6rem; padding: .7rem .3rem .45rem;
+      display: flex; flex-direction: column; align-items: center; gap: .35rem;
+    }
+    .pp-meta { font-size: .68rem; color: #5b4a2a; font-weight: bold; line-height: 1.35; }
+    .pp-meta b { font-size: .95rem; color: #2d2412; }
+
+    /* 飛行演出オーバーレイ */
+    #fx-overlay {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 100000; overflow: hidden;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .8rem;
+      padding: calc(.8rem + env(safe-area-inset-top, 0px)) .8rem calc(.8rem + env(safe-area-inset-bottom, 0px));
+      background: linear-gradient(180deg, #071225 0%, #0d2a52 55%, #1c5b8f 100%);
+      opacity: 0; transition: opacity .35s; touch-action: manipulation; font-family: inherit;
+    }
+    #fx-overlay.show { opacity: 1; }
+    #fx-overlay.shake { animation: fxShake .3s; }
+    @keyframes fxShake { 0%,100% { transform: translate(0,0); } 20% { transform: translate(-6px,4px); } 40% { transform: translate(5px,-4px); } 60% { transform: translate(-4px,-3px); } 80% { transform: translate(3px,3px); } }
+    .fx-cloud { position: absolute; left: -20%; font-size: 4.5rem; opacity: .16; animation: cloudDrift linear infinite; pointer-events: none; }
+    @keyframes cloudDrift { from { transform: translateX(0); } to { transform: translateX(160vw); } }
+    .fx-top { text-align: center; z-index: 2; }
+    .fx-sub { font-size: .7rem; letter-spacing: .25em; color: #00fff5; }
+    .fx-dest { font-size: 1.1rem; font-weight: bold; color: #ffde59; margin-top: .2rem; display: flex; align-items: center; justify-content: center; gap: .4rem; flex-wrap: wrap; }
+    .fx-dest img { width: 1.5rem; height: 1rem; object-fit: cover; border-radius: 2px; }
+    .fx-country { font-size: .75rem; color: #a9b8d0; margin-top: .1rem; }
+    .fx-stage { position: relative; border: 2.5px solid #00fff5; border-radius: .7rem; overflow: hidden; box-shadow: 0 0 22px rgba(0,255,245,.45); background: #0b1224; z-index: 2; }
+    .fx-zoom { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: url('world_map_bg.jpeg') center / contain no-repeat #0b1224; }
+    .fx-zoom::after { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(5,15,40,.3); pointer-events: none; }
+    .fx-zoom svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
+    .fx-ring { position: absolute; width: 1.6rem; height: 1.6rem; margin: -.8rem 0 0 -.8rem; border-radius: 50%; border: 2px solid #ffde59; z-index: 1; animation: ringPulse 1s ease-out infinite; }
+    @keyframes ringPulse { from { transform: scale(.4); opacity: 1; } to { transform: scale(2.4); opacity: 0; } }
+    .fx-pin {
+      position: absolute; z-index: 2; transform: translate(-50%, -50%) scale(0); background: #16213e; border: 1.5px solid #ffde59; color: #fff;
+      padding: .2rem .45rem; border-radius: .4rem; font-size: .65rem; font-weight: bold; white-space: nowrap; display: flex; align-items: center; gap: .25rem;
+      box-shadow: 0 0 12px rgba(255,222,89,.8);
+    }
+    .fx-pin img { width: .9rem; height: .65rem; object-fit: cover; }
+    .fx-pin.pop { animation: pinPop .5s cubic-bezier(.2,1.4,.4,1) forwards; }
+    @keyframes pinPop { to { transform: translate(-50%, -50%) scale(1); } }
+    #fx-plane { transition: opacity .3s; }
+    #fx-plane.land { opacity: 0; }
+    .fx-counter { display: flex; gap: .5rem; flex-wrap: wrap; justify-content: center; z-index: 2; }
+    .fx-chip { background: rgba(0,0,0,.45); border: 1px solid #00fff5; border-radius: 1rem; padding: .25rem .7rem; font-size: .8rem; font-weight: bold; color: #fff; }
+    .fx-chip b { color: #ffde59; font-size: 1rem; }
+    .fx-chip.bonus { border-color: #ffde59; color: #ffde59; animation: titleBlink 1s infinite alternate; }
+    .fx-welcome {
+      position: absolute; left: 50%; top: 50%; z-index: 5; transform: translate(-50%, -50%) scale(.5); opacity: 0; pointer-events: none; text-align: center;
+      background: rgba(8,18,40,.86); border: 2px solid #00fff5; border-radius: 1rem; padding: .9rem 1.4rem; box-shadow: 0 0 30px rgba(0,255,245,.5); min-width: 14rem;
+    }
+    .fx-welcome.show { animation: welcomePop .5s cubic-bezier(.2,1.3,.4,1) forwards; }
+    @keyframes welcomePop { to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+    .fx-w1 { font-size: 1.6rem; font-weight: bold; color: #ffde59; letter-spacing: .08em; text-shadow: 0 0 12px rgba(255,222,89,.7); }
+    .fx-w2 { font-size: 1rem; margin-top: .2rem; display: flex; align-items: center; justify-content: center; gap: .4rem; }
+    .fx-w2 img { width: 1.5rem; height: 1rem; object-fit: cover; }
+    .fx-w3 { font-size: .85rem; color: #7dffb0; margin-top: .4rem; font-weight: bold; }
+    .fx-pass {
+      position: absolute; left: 50%; top: 50%; z-index: 6; width: min(86vw, 22rem); margin-left: calc(min(86vw, 22rem) / -2); margin-top: -12rem;
+      background: #efe3c4; color: #4a3b22; border: 3px solid #8a6d3b; border-radius: .9rem; padding: 1rem .8rem; text-align: center;
+      box-shadow: 0 10px 40px rgba(0,0,0,.7); transform: translateY(130vh) rotate(-3deg); transition: transform .55s cubic-bezier(.2,.9,.3,1.15);
+    }
+    .fx-pass.show { transform: translateY(0) rotate(-1deg); }
+    .fx-pass-head { font-size: 1.2rem; font-weight: bold; letter-spacing: .2em; color: #6b4f1d; }
+    .fx-pass-sub { font-size: .8rem; margin: .2rem 0 .6rem; }
+    .fx-pass-slot { display: flex; justify-content: center; align-items: center; height: 9.5rem; }
+    .fx-pass-msg { font-size: .95rem; font-weight: bold; color: #b0301f; min-height: 1.4rem; margin-top: .3rem; }
+    .fx-skip { position: absolute; bottom: calc(.7rem + env(safe-area-inset-bottom, 0px)); right: 1rem; font-size: .7rem; color: rgba(255,255,255,.55); z-index: 7; }
+    .fx-wipe { position: absolute; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; overflow: hidden; z-index: 9; }
+    .fx-wipe i {
+      position: absolute; width: 90vmax; height: 90vmax; margin: -45vmax 0 0 -45vmax; border-radius: 50%; transform: scale(0);
+      background: radial-gradient(circle, #fff 0, #fff 45%, rgba(225,242,255,0) 70%);
+    }
+    #fx-overlay.go .fx-wipe i { animation: cloudIn .55s ease-in forwards; }
+    #fx-overlay.go .fx-wipe i:nth-child(2) { animation-delay: .06s; }
+    #fx-overlay.go .fx-wipe i:nth-child(3) { animation-delay: .12s; }
+    #fx-overlay.go .fx-wipe i:nth-child(4) { animation-delay: .04s; }
+    #fx-overlay.go .fx-wipe i:nth-child(5) { animation-delay: .1s; }
+    #fx-overlay.go .fx-wipe i:nth-child(6) { animation-delay: .08s; }
+    @keyframes cloudIn { to { transform: scale(1); } }
   </style>
 </head>
 <body>
@@ -287,6 +433,10 @@
 
       <div class="card" id="map-card">
         <div class="map-title">🗺️ 採掘エリアを選択してください</div>
+        <div class="map-tools">
+          <div class="bonus-strip" id="bonus-strip"></div>
+          <button class="pp-btn" onclick="FX.openPassport()">🛂 <span id="pp-count">0/8</span></button>
+        </div>
         <div class="map-box">
           <div class="spot" id="spot-greenland" style="top: 22%; left: 34%;" onclick="selectSpot('greenland')"><img src="hata_greenisland.png" alt="GL">グリーンランド</div>
           <div class="spot" id="spot-america" style="top: 36%; left: 18%;" onclick="selectSpot('america')"><img src="hata_us.png" alt="US">マウンテンパス</div>
@@ -300,9 +450,12 @@
       </div>
 
       <div class="card" id="info-card">
-        <div id="spot-name">
-          <span class="spot-country" style="color:#00fff5;">📍 採掘エリアを選ぼう</span>
-          <span class="spot-title is-hint">上の世界地図からピンをタップしよう！</span>
+        <div class="spot-head">
+          <div class="spot-head-text" id="spot-name">
+            <span class="spot-country" style="color:#00fff5;">📍 採掘エリアを選ぼう</span>
+            <span class="spot-title is-hint">上の世界地図からピンをタップしよう！</span>
+          </div>
+          <div class="visit-badge" id="visit-badge"></div>
         </div>
         <div class="spot-desc" id="spot-desc">ピンを選ぶと、それぞれの土地の特徴が表示されます。</div>
         <div class="spot-detail" id="spot-detail">（初期解放：中国・アメリカ）</div>
@@ -321,6 +474,16 @@
         <div id="modalTitle" class="modal-title">解放条件</div>
         <div id="modalDesc" class="modal-desc">説明文</div>
         <button class="btn" style="background: #00fff5; color: #0f3460; margin-top: 0;" onclick="closeModal()">閉じる</button>
+      </div>
+    </div>
+
+    <!-- パスポート -->
+    <div id="pp-modal" class="modal-overlay" style="display: none;" onclick="if(event.target===this)FX.closePassport()">
+      <div class="modal-content pp-content">
+        <div class="modal-title">🛂 レアアース・パスポート</div>
+        <div class="pp-sub" id="pp-sub"></div>
+        <div class="pp-grid" id="pp-grid"></div>
+        <button class="btn" style="background: #00fff5; color: #0f3460; margin-top: 0;" onclick="FX.closePassport()">閉じる</button>
       </div>
     </div>
 
@@ -380,7 +543,7 @@
       isMuted = !isMuted;
       localStorage.setItem('bgmMuted', isMuted);
       updateBgmUI();
-      if (isMuted) { bgm.pause(); } else { bgm.play().catch(() => {}); }
+      if (isMuted) { bgm.pause(); } else { bgm.volume = 0.3; bgm.play().catch(() => {}); }
     }
 
     function unlockAndPlay() {
@@ -446,6 +609,7 @@
         });
       }
       initMapLocks();
+      FX.init();
       // 貿易の解放レベル(areaconfig.js の TRADE_UNLOCK_LEVEL)に達したら「🌐 貿易」を表示
       try {
         if (typeof RE !== 'undefined' && RE.isTradeUnlocked(gameState)) {
@@ -530,18 +694,24 @@
       const currentLv = gameState.level || 1;
 
       if (currentLv < data.minLv) {
+        FX.se.error(); FX.vib(40);
         showModal(`🔒 ${data.title}はロック中`, `このエリアに挑戦するには【 プレイヤーレベル Lv.${data.minLv} 】が必要です！（現在のLv: ${currentLv}）\nレベルを上げてからまた来てね！`);
         return;
       }
 
+      const changed = selectedSpotId !== id;
       selectedSpotId = id;
+      FX.onSelect(id, changed);   // 効果音・バイブ・BGM切替・訪問回数バッジ
+
       document.getElementById('spot-name').innerHTML = `
         <span class="spot-country">${data.country}</span>
         <span class="spot-title">${data.title}</span>
       `;
       document.getElementById('spot-desc').innerText = data.desc;
-      document.getElementById('spot-detail').innerText = `コスト: ${data.cost}G / 獲得マイル: +${data.milesGain}m\n${RE.areaOddsText(id)}`;
-      
+      const bonus = FX.isBonus(id);
+      const gain = bonus ? Math.round(data.milesGain * 1.5) : data.milesGain;
+      document.getElementById('spot-detail').innerText = `コスト: ${data.cost}G / 獲得マイル: +${gain}m${bonus ? '（🎁×1.5ボーナス中！）' : ''}\n${RE.areaOddsText(id)}`;
+
       const btn = document.getElementById('action-btn');
       btn.style.background = data.btnColor;
       btn.style.color = '#0f3460';
@@ -560,39 +730,450 @@
       const c = document.querySelector('.content'), card = document.getElementById('info-card'), z = document.querySelector('.area-image-box');
       if (!c || !card || !z) return;
       const cr = c.getBoundingClientRect(), ir = card.getBoundingClientRect(), zr = z.getBoundingClientRect();
-      if (ir.top >= cr.top && zr.bottom <= cr.bottom) return;   // エリア名〜画像まで全部見えているなら動かさない
-      c.scrollBy({ top: ir.top - cr.top - 6, behavior: 'smooth' });   // エリア名（カード上端）を画面上端にそろえる
+      if (ir.top >= cr.top && zr.bottom <= cr.bottom) return;
+      c.scrollBy({ top: ir.top - cr.top - 6, behavior: 'smooth' });
     }
 
     function goToMine() {
+      if (FX.busy()) return;
       if (!selectedSpotId) {
+        FX.se.error();
         showModal('エリア未選択', '採掘エリアが選択されていません！マップ上のピンを選んでください。');
         return;
       }
-      const data = spotsData[selectedSpotId];
+      const id = selectedSpotId;
+      const data = spotsData[id];
       if ((gameState.money || 0) < data.cost) {
+        FX.se.error(); FX.vib(40);
         showModal('ゴールド不足', `このエリアへの移動には ${data.cost}G 必要です！（所持金: ${(gameState.money || 0).toLocaleString()}G）`);
         return;
       }
+      FX.se.tap(); FX.vib(20);
+
+      const bonus = FX.isBonus(id);
+      const gain = bonus ? Math.round(data.milesGain * 1.5) : data.milesGain;
+      const fromId = localStorage.getItem('currentSelectedSpot');   // 前回の採掘地（出発地点に使う）
 
       gameState.money -= data.cost;
-      gameState.miles = (gameState.miles || 0) + data.milesGain;
-      
+      gameState.miles = (gameState.miles || 0) + gain;
+
+      let leveled = false;
       let currentExp = (gameState.exp || 0) + 10;
       let requiredExp = (gameState.level || 1) * 100;
       if (currentExp >= requiredExp) {
         gameState.level = (gameState.level || 1) + 1;
         gameState.exp = currentExp - requiredExp;
-        showModal('🎉 レベルアップ！', `プレイヤーレベルが Lv.${gameState.level} に上がりました！新しい鉱山やレシピが解放されたかも？`);
+        leveled = true;
       } else {
         gameState.exp = currentExp;
       }
 
-      localStorage.setItem('rareEarthGameState', JSON.stringify(gameState));
-      localStorage.setItem('currentSelectedSpot', selectedSpotId);
+      const visit = FX.recordVisit(id);   // 訪問回数+1・初回ならスタンプ記録
 
-      location.href = 'mine.html';
+      localStorage.setItem('rareEarthGameState', JSON.stringify(gameState));
+      localStorage.setItem('currentSelectedSpot', id);
+
+      // 飛行機演出 → 完了後に mine.html へ
+      FX.startFlight({ id, cost: data.cost, gain, bonus, fromId, leveled, level: gameState.level, first: visit.first });
     }
+
+    /* ═══════════════════════════════════════════════════════
+       FX：訪問回数 / 日替わりボーナス / パスポート / 効果音 / エリア別BGM / 飛行演出
+       ═══════════════════════════════════════════════════════ */
+    const FX = (() => {
+      const $ = id => document.getElementById(id);
+      const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+      const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+      const IDS = () => Object.keys(spotsData);
+      const sleep = ms => new Promise(r => setTimeout(r, ms));
+      const vib = p => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} };   // iPhoneは非対応（何も起きません）
+      const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+
+      /* ─── エリア追加データ（スタンプ表示名・色・傾き） ─── */
+      const EXTRA = {
+        baiyun:    { short: '白雲鄂博',       color: '#d62839', rot: -9 },
+        america:   { short: 'マウンテンパス', color: '#2f5bd6', rot: 7 },
+        mount:     { short: 'ウェルド',       color: '#1c9a55', rot: -5 },
+        myanmar:   { short: 'ミャンマー',     color: '#a62fb0', rot: 11 },
+        africa:    { short: 'アフリカ',       color: '#d9790a', rot: -12 },
+        tahiti:    { short: '南太平洋',       color: '#1b78b8', rot: 6 },
+        greenland: { short: 'グリーンランド', color: '#0f95a6', rot: -7 },
+        okinotori: { short: '南鳥島',         color: '#c81d4f', rot: 10 }
+      };
+
+      /* ─── エリア別BGM（同じフォルダのファイル名）。配列＝選ぶたびに交互 ─── */
+      const DEFAULT_BGM = 'BGM_map.ogg';
+      const BGM_VOL = 0.3;
+      const AREA_BGM = {
+        baiyun:    'BGMcn.mp3',
+        america:   'BGMus.mp3',
+        mount:     'BGMau.mp3',
+        myanmar:   'BGMmm.mp3',
+        africa:    'BGMaf.mp3',
+        tahiti:    'BGMtahichi.mp3',
+        greenland: 'BGMgreen.mp3',
+        okinotori: ['BGM_ramen.ogg', 'BGMjp.mp3']
+      };
+      let curBgm = DEFAULT_BGM, fadeT = null;
+
+      function pickBgm(id) {
+        const v = AREA_BGM[id];
+        if (!v) return DEFAULT_BGM;
+        if (Array.isArray(v)) {
+          let last = parseInt(lsGet('mapAltBgm_' + id), 10);
+          if (isNaN(last)) last = v.length - 1;      // 初回は1曲目から
+          const next = (last + 1) % v.length;
+          lsSet('mapAltBgm_' + id, next);
+          return v[next];
+        }
+        return v;
+      }
+      function fadeVol(to, ms, cb) {
+        clearInterval(fadeT);
+        const from = bgm.volume, steps = Math.max(1, Math.round(ms / 30));
+        let i = 0;
+        fadeT = setInterval(() => {
+          i++;
+          bgm.volume = Math.min(1, Math.max(0, from + (to - from) * i / steps));
+          if (i >= steps) { clearInterval(fadeT); if (cb) cb(); }
+        }, 30);
+      }
+      function switchBgm(file) {
+        if (file === curBgm) return;
+        curBgm = file;
+        const load = () => {
+          bgm.src = file;
+          if (isMuted) { bgm.volume = BGM_VOL; return; }
+          bgm.volume = 0;
+          bgm.play().then(() => { if (curBgm === file) fadeVol(BGM_VOL, 500); })
+                    .catch(() => { bgm.volume = BGM_VOL; });
+        };
+        if (!isMuted && !bgm.paused) fadeVol(0, 250, load); else load();
+      }
+
+      /* ─── 効果音（Web Audioで合成。音声ファイル不要） ─── */
+      let actx = null;
+      function ac() {
+        if (!actx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; actx = new C(); }
+        if (actx.state === 'suspended') actx.resume();
+        return actx;
+      }
+      function tone(freq, dur, o = {}) {
+        if (isMuted) return;
+        const c = ac(); if (!c) return;
+        const t = c.currentTime + (o.delay || 0), osc = c.createOscillator(), g = c.createGain();
+        osc.type = o.type || 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        if (o.slideTo) osc.frequency.exponentialRampToValueAtTime(o.slideTo, t + dur);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(o.vol || 0.15, t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(g); g.connect(c.destination);
+        osc.start(t); osc.stop(t + dur + 0.05);
+      }
+      function noise(dur, o = {}) {
+        if (isMuted) return;
+        const c = ac(); if (!c) return;
+        const t = c.currentTime + (o.delay || 0);
+        const buf = c.createBuffer(1, Math.max(1, Math.floor(c.sampleRate * dur)), c.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        const src = c.createBufferSource(); src.buffer = buf;
+        const f = c.createBiquadFilter(); f.type = o.type || 'bandpass'; f.Q.value = o.q || 1;
+        f.frequency.setValueAtTime(o.f0 || 400, t);
+        f.frequency.exponentialRampToValueAtTime(o.f1 || 4000, t + dur);
+        const g = c.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(o.vol || 0.2, t + Math.min(0.15, dur / 3));
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        src.connect(f); f.connect(g); g.connect(c.destination);
+        src.start(t);
+      }
+      const SE = {
+        tap()     { tone(880, .08, { type: 'triangle', vol: .12 }); },
+        select()  { tone(660, .07, { type: 'triangle', vol: .14 }); tone(990, .1, { type: 'triangle', vol: .12, delay: .06 }); },
+        sparkle() { [1318, 1568, 2093, 2637].forEach((f, i) => tone(f, .18, { vol: .07, delay: i * .07 })); },
+        error()   { tone(180, .18, { type: 'square', vol: .07 }); tone(140, .22, { type: 'square', vol: .07, delay: .12 }); },
+        takeoff() { noise(1.8, { vol: .22, f0: 300, f1: 3500, q: .8 }); tone(110, 1.6, { type: 'sawtooth', vol: .05, slideTo: 420 }); },
+        stamp()   { tone(150, .25, { vol: .35, slideTo: 45 }); noise(.12, { vol: .25, f0: 1800, f1: 300, type: 'lowpass' }); },
+        arrive()  { [784, 988, 1319].forEach((f, i) => tone(f, .45, { vol: .1, delay: i * .12 })); }
+      };
+
+      /* ─── 訪問回数・ランク ─── */
+      const RANKS = [
+        { min: 1,  name: 'ビジター', color: '#9fd8ff' },
+        { min: 5,  name: 'ハンター', color: '#7dffb0' },
+        { min: 20, name: 'マスター', color: '#ffd36e' },
+        { min: 50, name: 'ベテラン', color: '#ff9ff3' }
+      ];
+      const visits = id => ((gameState.areaVisits || {})[id] | 0);
+      const visitedCount = () => IDS().filter(id => visits(id) > 0).length;
+      function rankOf(n) {
+        let r = null, i = -1;
+        RANKS.forEach((x, k) => { if (n >= x.min) { r = x; i = k; } });
+        return { r, next: RANKS[i + 1] || null };
+      }
+      function recordVisit(id) {
+        gameState.areaVisits = gameState.areaVisits || {};
+        gameState.areaFirst = gameState.areaFirst || {};
+        const first = !(gameState.areaVisits[id] > 0);
+        gameState.areaVisits[id] = (gameState.areaVisits[id] | 0) + 1;
+        if (first) gameState.areaFirst[id] = todayStr();
+        return { first, count: gameState.areaVisits[id] };
+      }
+      function renderBadge(id) {
+        const el = $('visit-badge'); if (!el) return;
+        const n = visits(id);
+        el.className = 'visit-badge'; void el.offsetWidth;
+        el.className = 'visit-badge on' + (n === 0 ? ' new' : '');
+        if (n === 0) {
+          el.innerHTML = `<div class="vb-count">🆕 未踏の地</div><div class="vb-next">初上陸でスタンプGET！</div>`;
+          return;
+        }
+        const { r, next } = rankOf(n);
+        const gauge = next
+          ? `<div class="vb-gauge"><i style="width:${Math.round((n - r.min) / (next.min - r.min) * 100)}%"></i></div><div class="vb-next">${next.name}まで あと${next.min - n}回</div>`
+          : `<div class="vb-gauge"><i style="width:100%"></i></div><div class="vb-next">最高ランク達成！</div>`;
+        el.innerHTML = `<div class="vb-count">🛫 訪問<b>${n}</b>回</div><div class="vb-rank" style="color:${r.color}">${r.name}</div>${gauge}`;
+      }
+
+      /* ─── 日替わりボーナス（日付から決定。サーバー不要） ─── */
+      let bonusToday = null;
+      function getBonusId() {
+        if (bonusToday) return bonusToday;
+        const today = todayStr(), lv = gameState.level || 1, ids = IDS();
+        try {
+          const s = JSON.parse(lsGet('mapDailyBonus'));
+          if (s && s.date === today && spotsData[s.id]) return (bonusToday = s.id);
+        } catch (e) {}
+        const [y, m, d] = today.split('-').map(Number);
+        const dayNum = Math.floor(Date.UTC(y, m - 1, d) / 86400000);
+        const start = (Math.imul(dayNum, 2654435761) >>> 16) % ids.length;
+        let pick = ids[0];
+        for (let i = 0; i < ids.length; i++) {            // 未解放エリアは飛ばして次の解放済みエリアへ
+          const id = ids[(start + i) % ids.length];
+          if (lv >= spotsData[id].minLv) { pick = id; break; }
+        }
+        lsSet('mapDailyBonus', JSON.stringify({ date: today, id: pick }));
+        return (bonusToday = pick);
+      }
+      function renderBonus() {
+        const id = getBonusId(), d = spotsData[id], strip = $('bonus-strip');
+        if (strip) {
+          strip.innerHTML = `🎁 今日のボーナス <img src="${d.flag}" alt="" onerror="this.style.display='none'"><b>${EXTRA[id].short}</b> <span class="bs-x">マイル×1.5</span>`;
+          strip.onclick = () => selectSpot(id);
+        }
+        const pin = $('spot-' + id);
+        if (pin) pin.classList.add('bonus');
+      }
+
+      /* ─── パスポート ─── */
+      function stampHTML(id, opt = {}) {
+        const x = EXTRA[id], d = spotsData[id];
+        const date = ((gameState.areaFirst || {})[id] || todayStr()).replace(/-/g, '.');
+        return `<div class="pp-stamp${opt.drop ? ' drop' : ''}${opt.big ? ' big' : ''}" style="--c:${x.color};--rot:${x.rot}deg"><img src="${d.flag}" alt="" onerror="this.style.display='none'"><b>${x.short}</b><small>${date}</small></div>`;
+      }
+      function updatePPBtn() {
+        const el = $('pp-count');
+        if (el) el.textContent = visitedCount() + '/' + IDS().length;
+      }
+      function openPassport() {
+        SE.tap(); vib(10);
+        const ids = IDS(), n = visitedCount(), lv = gameState.level || 1;
+        $('pp-sub').textContent = n >= ids.length ? '🎊 全エリア制覇！コンプリート！' : `集めたスタンプ ${n} / ${ids.length}`;
+        $('pp-grid').innerHTML = ids.map(id => {
+          const d = spotsData[id], c = visits(id);
+          if (c > 0) return `<div class="pp-cell">${stampHTML(id)}<div class="pp-meta">訪問 <b>${c}</b>回<br>${rankOf(c).r.name}</div></div>`;
+          return `<div class="pp-cell"><div class="pp-stamp empty"><span>?</span></div><div class="pp-meta">${lv < d.minLv ? '🔒 Lv.' + d.minLv : '未踏の地'}</div></div>`;
+        }).join('');
+        $('pp-modal').style.display = 'flex';
+      }
+      function closePassport() { $('pp-modal').style.display = 'none'; }
+
+      /* ─── ピン選択時のまとめ処理 ─── */
+      function onSelect(id, changed) {
+        if (FX_busy) return;
+        if (id === getBonusId()) SE.sparkle(); else SE.select();
+        vib(15);
+        renderBadge(id);
+        if (changed) switchBgm(pickBgm(id));    // 同じピンの連打では曲を変えない
+      }
+
+      /* ─── 飛行機演出 ─── */
+      let FX_busy = false, finished = false, ov = null, t0 = 0;
+      const HOME = { x: 0.875, y: 0.36 };   // 出発地点（日本）の目安位置
+      const easeIO = t => (1 - Math.cos(Math.PI * t)) / 2;
+      const PLANE_D = 'M18 0 L6 -3 L-2 -16 L-6 -16 L-3 -3 L-12 -2 L-15 -7 L-18 -7 L-15 0 L-18 7 L-15 7 L-12 2 L-3 3 L-6 16 L-2 16 L6 3 Z';
+
+      function pinPos(id) {
+        const box = document.querySelector('.map-box'), el = $('spot-' + id);
+        if (!box || !el || !box.clientWidth || !box.clientHeight) return null;
+        return { x: el.offsetLeft / box.clientWidth, y: el.offsetTop / box.clientHeight };
+      }
+      function finish() {
+        if (finished) return;
+        finished = true;
+        if (ov) ov.classList.add('go');
+        setTimeout(() => { location.href = 'mine.html'; }, 700);
+      }
+      function fly(dur, onFrame) {
+        return new Promise(res => {
+          const s = performance.now();
+          const step = now => {
+            if (finished) return res();
+            const p = Math.min(1, (now - s) / dur);
+            onFrame(p);
+            p < 1 ? requestAnimationFrame(step) : res();
+          };
+          requestAnimationFrame(step);
+        });
+      }
+
+      function startFlight(o) {
+        FX_busy = true; finished = false;
+        const btn = $('action-btn'); if (btn) btn.disabled = true;
+        setTimeout(() => { if (!finished) finish(); }, 14000);     // 保険：何があっても遷移する
+        runFlight(o).catch(e => { console.warn('飛行演出エラー:', e); finish(); });
+      }
+
+      async function runFlight(o) {
+        const d = spotsData[o.id], x = EXTRA[o.id];
+        const box = document.querySelector('.map-box');
+        const bw = box.clientWidth || 320, bh = box.clientHeight || 200;
+        ov = document.createElement('div');
+        ov.id = 'fx-overlay';
+        const fl = `<img src="${d.flag}" alt="" onerror="this.style.display='none'">`;
+        ov.innerHTML = `
+          <span class="fx-cloud" style="top:6%;animation-duration:28s">☁️</span>
+          <span class="fx-cloud" style="top:48%;animation-duration:36s;animation-delay:-12s">☁️</span>
+          <span class="fx-cloud" style="top:80%;animation-duration:31s;animation-delay:-20s">☁️</span>
+          <div class="fx-top">
+            <div class="fx-sub">✈ NOW FLYING TO ✈</div>
+            <div class="fx-dest">${fl}<span>${d.title}</span></div>
+            <div class="fx-country">${d.country}</div>
+          </div>
+          <div class="fx-stage" id="fx-stage"><div class="fx-zoom" id="fx-zoom">
+            <svg id="fx-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+            <div class="fx-ring" id="fx-ring"></div>
+            <div class="fx-pin" id="fx-pin">${fl}${x.short}</div>
+          </div></div>
+          <div class="fx-counter">
+            <span class="fx-chip">✈️ +<b id="fx-miles">0</b>m</span>
+            <span class="fx-chip">💰 −${o.cost.toLocaleString()}G</span>
+            ${o.bonus ? '<span class="fx-chip bonus">🎁 ×1.5 BONUS!</span>' : ''}
+          </div>
+          <div class="fx-welcome" id="fx-welcome">
+            <div class="fx-w1">WELCOME!</div>
+            <div class="fx-w2">${fl}<span>${x.short}</span></div>
+            ${o.leveled ? `<div class="fx-w3">🎉 Lv.${o.level} にレベルアップ！</div>` : ''}
+          </div>
+          <div class="fx-pass" id="fx-pass">
+            <div class="fx-pass-head">🛂 PASSPORT</div>
+            <div class="fx-pass-sub">はじめての上陸！スタンプを押すよ</div>
+            <div class="fx-pass-slot" id="fx-pass-slot"><div class="pp-stamp empty big"><span>?</span></div></div>
+            <div class="fx-pass-msg" id="fx-pass-msg"></div>
+          </div>
+          <div class="fx-wipe"><i style="left:20%;top:100%"></i><i style="left:80%;top:100%"></i><i style="left:50%;top:70%"></i><i style="left:10%;top:40%"></i><i style="left:90%;top:40%"></i><i style="left:50%;top:10%"></i></div>
+          <div class="fx-skip">タップでスキップ ▶</div>`;
+        document.body.appendChild(ov);
+        t0 = performance.now();
+        ov.addEventListener('click', () => { if (performance.now() - t0 > 600) finish(); });
+
+        // ステージ（世界地図）のサイズ決定
+        const stage = $('fx-stage'), zoom = $('fx-zoom'), svg = $('fx-svg');
+        const ratio = bw / bh;
+        stage.style.width = Math.min(window.innerWidth * 0.94, 720, window.innerHeight * 0.46 * ratio) + 'px';
+        stage.style.aspectRatio = bw + ' / ' + bh;
+        const W = stage.clientWidth || 320, H = stage.clientHeight || 200;
+        svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+        // 出発地：前回の採掘地（違うエリアの時）／なければ日本
+        const dest = pinPos(o.id) || { x: 0.5, y: 0.5 };
+        const fromPos = (o.fromId && o.fromId !== o.id && spotsData[o.fromId]) ? pinPos(o.fromId) : null;
+        const org = fromPos || HOME;
+        const orgLabel = fromPos ? EXTRA[o.fromId].short : '🏠 ホーム';
+        const x0 = org.x * W, y0 = org.y * H, x1 = dest.x * W, y1 = dest.y * H;
+        const dist = Math.hypot(x1 - x0, y1 - y0);
+        const cx = (x0 + x1) / 2, cy = Math.max(-H * 0.05, (y0 + y1) / 2 - Math.max(dist * 0.35, H * 0.2));
+        const pd = `M${x0} ${y0} Q${cx} ${cy} ${x1} ${y1}`;
+        const sw = Math.max(2, W * 0.008), fs = Math.max(9, W * 0.032);
+        svg.innerHTML = `
+          <path d="${pd}" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="${sw * .7}" stroke-linecap="round" stroke-dasharray="1 ${sw * 3}"/>
+          <path id="fx-trail" d="${pd}" fill="none" stroke="#ffde59" stroke-width="${sw}" stroke-linecap="round"/>
+          <circle cx="${x0}" cy="${y0}" r="${W * 0.012}" fill="#00fff5"/>
+          <text x="${x0}" y="${y0 - W * 0.025}" font-size="${fs}" font-weight="bold" fill="#fff" text-anchor="middle" stroke="#0b1224" stroke-width="3" paint-order="stroke" font-family="sans-serif">${orgLabel}</text>
+          <g id="fx-plane"><path d="${PLANE_D}" transform="translate(2 4)" fill="rgba(0,0,0,.4)"/><path d="${PLANE_D}" fill="#fff" stroke="#00fff5" stroke-width="1.2"/></g>`;
+        const trail = $('fx-trail'), plane = $('fx-plane');
+        const len = trail.getTotalLength();
+        trail.style.strokeDasharray = len;
+        trail.style.strokeDashoffset = len;
+        const ring = $('fx-ring'), pin = $('fx-pin');
+        ring.style.left = pin.style.left = (dest.x * 100) + '%';
+        ring.style.top = pin.style.top = (dest.y * 100) + '%';
+        zoom.style.transformOrigin = `${x1}px ${y1}px`;
+        const baseScale = W * 0.1 / 36;
+        const miles = $('fx-miles');
+
+        requestAnimationFrame(() => ov.classList.add('show'));
+        await sleep(450); if (finished) return;
+
+        // 離陸〜飛行
+        SE.takeoff(); vib([30, 50, 30]);
+        await fly(2600, p => {
+          const e = easeIO(p);
+          const a = e < 0.99 ? e : 0.98, b = a + 0.01;
+          const pa = trail.getPointAtLength(len * a), pb = trail.getPointAtLength(len * b);
+          const pt = trail.getPointAtLength(len * e);
+          const ang = Math.atan2(pb.y - pa.y, pb.x - pa.x) * 180 / Math.PI;
+          const sc = baseScale * (1 + 0.4 * Math.sin(Math.PI * p));
+          plane.setAttribute('transform', `translate(${pt.x} ${pt.y}) rotate(${ang}) scale(${sc})`);
+          trail.style.strokeDashoffset = len * (1 - e);
+          miles.textContent = Math.round(o.gain * e).toLocaleString();
+          const z = Math.max(0, (p - 0.55) / 0.45);
+          zoom.style.transform = `scale(${1 + 0.8 * z * z * (3 - 2 * z)})`;
+        });
+        if (finished) return;
+
+        // 到着
+        miles.textContent = o.gain.toLocaleString();
+        plane.classList.add('land');
+        pin.classList.add('pop');
+        SE.arrive(); vib([40, 40, 80]);
+        $('fx-welcome').classList.add('show');
+        await sleep(1100); if (finished) return;
+
+        // 初回だけパスポートにスタンプ
+        if (o.first) {
+          $('fx-welcome').classList.remove('show');
+          $('fx-pass').classList.add('show');
+          await sleep(700); if (finished) return;
+          $('fx-pass-slot').innerHTML = stampHTML(o.id, { drop: true, big: true });
+          SE.stamp(); vib([60, 30, 90]);
+          ov.classList.add('shake');
+          await sleep(550); if (finished) return;
+          const n = visitedCount(), total = IDS().length;
+          $('fx-pass-msg').textContent = n >= total ? '🎊 コンプリート！' : `スタンプGET！ ${n} / ${total}`;
+          SE.sparkle();
+          await sleep(1400); if (finished) return;
+        }
+        finish();
+      }
+
+      function init() {
+        updatePPBtn();
+        renderBonus();
+        bgm.addEventListener('error', () => {      // 曲ファイルが無い／読めない時はデフォルトBGMに戻す
+          if (curBgm !== DEFAULT_BGM) { console.warn('BGMを読み込めません:', curBgm); switchBgm(DEFAULT_BGM); }
+        });
+        window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });   // 戻るボタンで演出画面が残るのを防ぐ
+      }
+
+      return {
+        init, se: SE, vib, onSelect, recordVisit, startFlight, openPassport, closePassport,
+        busy: () => FX_busy, isBonus: id => id === getBonusId()
+      };
+    })();
+    window.FX = FX;
   </script>
 <script src="stampcard.js"></script>
 <script src="tutorial.js"></script>
