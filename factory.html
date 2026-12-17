@@ -406,6 +406,12 @@
     /* 製造演出ボックスをコンパクトに（横並び） */
     .factory-display-box { position: sticky; top: var(--bar-h, 0px); z-index: 9; }
     .factory-display-box { flex-direction: row; text-align: left; gap: .65rem; padding: .3rem .7rem; min-height: 3rem; box-shadow: 0 4px 10px rgba(0,0,0,.4); }
+    .crate { position: relative; flex-shrink: 0; width: 2.9rem; height: 2.9rem; margin: -.1rem 0 -.1rem .2rem; transform-origin: 50% 90%; }
+    .crate-badge {
+      position: absolute; top: -.35rem; right: -.45rem; min-width: 1.6rem; height: 1.6rem; padding: 0 .3rem; border-radius: 999px;
+      background: #e94560; color: #fff; font-size: .78rem; font-weight: 800; line-height: 1.6rem; text-align: center;
+      border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.35); opacity: 0; pointer-events: none;
+    }
     .factory-display-icon { font-size: 1.6rem; margin: 0; flex-shrink: 0; }
     .factory-display-text { min-width: 0; flex: 1; }
     .factory-display-title { font-size: .86rem; }
@@ -581,6 +587,18 @@
           <div class="factory-display-text">
             <div class="factory-display-title" id="display-title">工場稼働スタンバイ中</div>
             <div class="factory-display-desc" id="display-desc">大量の素材を消費して製品を製造・小口売却しよう！</div>
+          </div>
+          <div class="crate" id="crate" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="100%" height="100%" fill="none" stroke="#0f3460" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M8 28 L2 14 L21 10 L15 22 Z" fill="#fde7b0"/>
+              <path d="M56 28 L62 14 L43 10 L49 22 Z" fill="#fde7b0"/>
+              <path d="M8 28 L15 21 H49 L56 28 Z" fill="#b9792f"/>
+              <path d="M8 28 H56 V58 H8 Z" fill="#fff3d1"/>
+              <path d="M32 28 V37"/>
+              <rect x="24" y="40" width="16" height="6" rx="3" fill="#fde7b0"/>
+              <path d="M13 53 H51" stroke-width="1.6" stroke-dasharray="2 4"/>
+            </svg>
+            <span class="crate-badge" id="crateBadge"></span>
           </div>
         </div>
 
@@ -1311,6 +1329,7 @@
     function clearMinis() {
       miniTimers.forEach(clearTimeout); miniTimers = [];
       document.querySelectorAll('.cc-mini, .cc-layer').forEach(el => el.remove());
+      const bd = document.getElementById('crateBadge'); if (bd) bd.style.opacity = '0';
     }
     function queueCraftCelebration(recipe, count, big, god, deferred) {
       if (deferred) { pendingCelebration = [recipe, count, big, god]; return; }
@@ -1381,39 +1400,37 @@
       }
       await wait(520 + (count - 1) * 110 + (big ? 600 : 420));
 
-      // ② 収縮して表示エリアへ
+      // ② 箱へ吸い込まれる
       if (r0.top < 0 || r0.bottom > innerHeight) await wait(350);
-      const r = box.getBoundingClientRect();
+      const crate = document.getElementById('crate'), badge = document.getElementById('crateBadge');
+      const cr = crate.getBoundingClientRect();
+      const tx = cr.left + cr.width / 2, ty = cr.top + cr.height * 0.34;   // 箱の口
       const MINI = 34;
+      let got = 0;
+      crate.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18) rotate(-4deg)' }, { transform: 'scale(1)' }], { duration: 380, easing: 'ease-out' });
       const flights = imgs.map((img, i) => {
         const ir = img.getBoundingClientRect();
-        const tx = r.left + r.width * (i + 1) / (count + 1);
-        const ty = r.top - 4 + 7 * 96 / 25.4;   // 浮遊位置（約7mm下げ）
         const dx = tx - (ir.left + ir.width / 2), dy = ty - (ir.top + ir.height / 2);
+        const k = MINI / size, tilt = i % 2 ? 14 : -14;
         const a = img.animate([
-          { transform: 'translate(0,0) scale(1)', opacity: 1 },
-          { transform: `translate(${dx * 0.6}px, ${dy * 0.6 - 40}px) scale(${(MINI / size) * 1.8})`, opacity: 1, offset: .6 },
-          { transform: `translate(${dx}px, ${dy}px) scale(${MINI / size})`, opacity: 1 }
-        ], { duration: 650, delay: i * 70, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' });
-        return a.finished.catch(() => {});
+          { transform: 'translate(0,0) scale(1) rotate(0deg)', opacity: 1 },
+          { transform: `translate(${dx * 0.55}px, ${dy * 0.55 - 50}px) scale(${k * 2.2}) rotate(${tilt}deg)`, opacity: 1, offset: .5 },
+          { transform: `translate(${dx}px, ${dy - 6}px) scale(${k * 0.7}) rotate(0deg)`, opacity: 1, offset: .88 },
+          { transform: `translate(${dx}px, ${dy + 6}px) scale(${k * 0.2}) rotate(0deg)`, opacity: 0 }
+        ], { duration: 780, delay: i * 170, easing: 'cubic-bezier(.45,0,.3,1)', fill: 'forwards' });
+        return a.finished.then(() => {
+          got++;
+          crate.animate([{ transform: 'scale(1,1)' }, { transform: 'scale(1.2,.84)' }, { transform: 'scale(.94,1.1)' }, { transform: 'scale(1,1)' }], { duration: 320, easing: 'ease-out' });
+          badge.textContent = '+' + got;
+          badge.style.opacity = '1';
+          badge.animate([{ transform: 'scale(.4)' }, { transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { duration: 260 });
+        }).catch(() => {});
       });
       await Promise.all(flights);
       layer.remove();
-
-      // ③ 表示エリアの上で小さく浮遊
-      for (let i = 0; i < count; i++) {
-        const m = document.createElement('img');
-        m.className = 'cc-mini';
-        m.src = recipe.imgFile;
-        m.style.left = ((i + 1) / (count + 1) * 100) + '%';
-        m.style.animationDelay = (-i * 0.35) + 's';
-        box.appendChild(m);
-        m.animate([{ opacity: 0, transform: 'translate(-50%,0) scale(1.5)' }, { opacity: 1, transform: 'translate(-50%,0) scale(1)' }], { duration: 160 });
-      }
       miniTimers.push(setTimeout(() => {
-        document.querySelectorAll('.cc-mini').forEach(m => { m.style.opacity = '0'; });
-        miniTimers.push(setTimeout(() => document.querySelectorAll('.cc-mini').forEach(m => m.remove()), 600));
-      }, 4500));
+        badge.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450 }).onfinish = () => { badge.style.opacity = '0'; };
+      }, 1800));
     }
 
     let currentPreviewRecipe = null;
