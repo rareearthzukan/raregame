@@ -132,6 +132,12 @@
       display: flex; align-items: center; justify-content: center; gap: .3rem; transition: all 0.2s; touch-action: manipulation; font-family: inherit; position: relative; z-index: 25;
     }
     .btn-recycle-shortcut:active { background: rgba(0, 255, 245, 0.3); transform: scale(0.97); }
+    /* お金が足りなくて精製できないとき：リサイクル工場ボタンを光らせて誘導 */
+    .btn-recycle-shortcut.guide-glow {
+      background: linear-gradient(135deg, #00fff5, #3b82f6); color: #0f3460; border: 2px solid #fff; font-size: .92rem;
+      animation: recycleGlow 1s ease-in-out infinite alternate;
+    }
+    @keyframes recycleGlow { from { box-shadow: 0 0 6px #00fff5; transform: scale(1); } to { box-shadow: 0 0 26px #00fff5, 0 0 8px #fff; transform: scale(1.04); } }
     .action-stack { display: flex; flex-direction: column; gap: .5rem; width: 100%; margin-top: auto; }
 
     .inventory-list {
@@ -349,6 +355,9 @@
     .hl-btn.high { background: linear-gradient(180deg, #ff6b4a, #e84118); box-shadow: 0 0 12px rgba(255,107,74,.6); }
     .hl-btn:disabled { opacity: .45; filter: grayscale(.4); }
     .hl-pay { margin-top: .55rem; font-size: .74rem; color: #dcdde1; }
+    .hl-auto { margin-top: .5rem; background: transparent; border: 1px solid rgba(220,221,225,.45); color: #cbd5e1; border-radius: 1rem; padding: .2rem .8rem;
+      font-size: .7rem; font-weight: bold; font-family: inherit; cursor: pointer; touch-action: manipulation; position: relative; z-index: 25; }
+    .hl-auto:active { background: rgba(255,255,255,.12); } .hl-auto:disabled { opacity: .35; }
     .hl-pay b.w { color: #ffde59; } .hl-pay b.l { color: #9aa5bd; }
     .hl-result { position: relative; }
     .hl-big { font-size: 2.6rem; font-weight: 900; line-height: 1.1; color: #fff7c2; -webkit-text-stroke: .2rem #7a1d2e; paint-order: stroke fill;
@@ -461,7 +470,7 @@
 
         <div class="action-stack">
           <button class="btn-next-step" onclick="goToFactory()">🏭 製造工場にすすむ</button>
-          <button class="btn-recycle-shortcut" onclick="goToRecycle()">♻️ お金が足りない場合はリサイクル工場で働く</button>
+          <button class="btn-recycle-shortcut" id="recycle-btn" onclick="goToRecycle()"><span id="recycle-btn-text">♻️ お金が足りない場合はリサイクル工場で働く</span></button>
         </div>
       </div>
 
@@ -636,6 +645,7 @@
 
       updateRefineButtons();
       updateMudMix();
+      try { checkMoneyGuide(false); } catch (e) {}   // ボタンの光り方だけ更新（スクロールはしない）
 
       const invBox = document.getElementById('inventory-box');
       invBox.innerHTML = '';
@@ -1199,6 +1209,7 @@
     }
 
     window.addEventListener('load', () => setTimeout(checkFactoryReports, 400));
+    window.addEventListener('load', () => setTimeout(checkMoneyGuide, 900));
 
     // ═══ シークレット解放のお知らせ（一度だけ。他のモーダルやミニゲーム中は出さず、閉じたあとに出す）═══
     function checkSecret50Notice() {
@@ -1549,6 +1560,7 @@
             <button class="hl-btn high" id="hl-high" onclick="hlPick('high')">⬆ ハイ<small>${baseElement.atomicNumber}より大きい</small></button>
           </div>
           <div class="hl-pay">あたり <b class="w">×10</b> ／ はずれ <b class="l">0個</b></div>
+          ${hlFast ? '<button class="hl-auto" id="hl-auto" onclick="hlAuto()">🎲 おまかせ判定</button>' : ''}
         </div>
       `;
       modal.style.display = 'flex';
@@ -1560,6 +1572,7 @@
       hlState.busy = true;
       document.getElementById('hl-low').disabled = true;
       document.getElementById('hl-high').disabled = true;
+      const au = document.getElementById('hl-auto'); if (au) au.disabled = true;
       const myst = document.getElementById('hl-myst'), q = document.getElementById('hl-q'), mnum = document.getElementById('hl-mnum');
       myst.classList.add('rolling');
       const pool = hlState.pool;
@@ -1573,6 +1586,12 @@
         q.textContent = st.secret.symbol; mnum.textContent = 'No.' + st.secret.num;
         setTimeout(() => evalHighLow(st.targetKey, st.baseNum, st.targetKey, st.secret.num, st.secret.name, st.secret.symbol, playerGuess), hlFast ? 120 : 350);
       }, hlFast ? 250 : 1100);
+    }
+
+    // おまかせ判定（50個まとめのみ）：ハイ／ローをランダムで選んで、そのまま結果へ
+    function hlAuto() {
+      if (!hlState || hlState.busy) return;
+      hlPick(Math.random() < 0.5 ? 'high' : 'low');
     }
 
     function evalHighLow(targetKey, baseNum, baseSymbol, secretNum, secretName, secretSymbol, playerGuess) {
@@ -1613,8 +1632,24 @@
       `;
     }
 
+    // 1個も精製できないほどお金がなくなったら、いちばん下までスクロールして、リサイクル工場ボタンを光らせる
+    function checkMoneyGuide(scroll = true) {
+      const btn = document.getElementById('recycle-btn'), txt = document.getElementById('recycle-btn-text');
+      if (!btn) return;
+      const broke = gameState.money < REFINE_MODES[1].cost;
+      btn.classList.toggle('guide-glow', broke);
+      txt.textContent = broke ? '♻️ お金がたりない！リサイクル工場で稼ごう！' : '♻️ お金が足りない場合はリサイクル工場で働く';
+      if (!broke || !scroll) return;
+      const idle = document.getElementById('minigameModal').style.display === 'none'
+        && document.getElementById('refineryMain').style.display !== 'none' && pendingEvents.length === 0;
+      if (!idle) return;
+      const c = document.querySelector('.content');
+      if (c) c.scrollTo({ top: c.scrollHeight, behavior: 'smooth' });
+    }
+
     function closeMinigameModal() {
       document.getElementById('minigameModal').style.display = 'none';
+      setTimeout(checkMoneyGuide, 500);
       const inner = document.getElementById('modal-content-inner');
       inner.style.maxWidth = ''; inner.style.maxHeight = ''; inner.style.overflowY = '';
       setTimeout(checkSecret50Notice, 300);
