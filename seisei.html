@@ -1560,7 +1560,7 @@
             <button class="hl-btn high" id="hl-high" onclick="hlPick('high')">⬆ ハイ<small>${baseElement.atomicNumber}より大きい</small></button>
           </div>
           <div class="hl-pay">あたり <b class="w">×10</b> ／ はずれ <b class="l">0個</b></div>
-          ${hlFast ? '<button class="hl-auto" id="hl-auto" onclick="hlAuto()">🎲 おまかせ判定</button>' : ''}
+          ${hlFast ? `<button class="hl-auto" id="hl-auto" onclick="hlAuto()">🎲 おまかせ（残り${1 + pendingEvents.filter(e => e.type === 'highlow').length}回ぶんをまとめて判定）</button>` : ''}
         </div>
       `;
       modal.style.display = 'flex';
@@ -1588,10 +1588,52 @@
       }, hlFast ? 250 : 1100);
     }
 
-    // おまかせ判定（50個まとめのみ）：ハイ／ローをランダムで選んで、そのまま結果へ
+    // おまかせ（50個まとめのみ）：いま表示中のものと、残りのハイ＆ローをすべてランダムで判定して、結果だけまとめて表示
     function hlAuto() {
       if (!hlState || hlState.busy) return;
-      hlPick(Math.random() < 0.5 ? 'high' : 'low');
+      hlState.busy = true;
+      const jobs = [{ key: hlState.targetKey, area: hlArea }];
+      pendingEvents = pendingEvents.filter(ev => {
+        if (ev.type !== 'highlow') return true;
+        jobs.push({ key: ev.key, area: ev.area }); return false;
+      });
+      const pool = periodicTableAll, wins = {}, losses = {};
+      let winN = 0, loseN = 0;
+      jobs.forEach(j => {
+        const base = elementsMaster[j.key].atomicNumber;
+        const cand = pool.filter(e => e.num !== base);
+        const secret = cand[Math.floor(Math.random() * cand.length)];
+        const guessHigh = Math.random() < 0.5;
+        if (guessHigh === (secret.num > base)) {
+          gameState.elements[j.key] = (gameState.elements[j.key] || 0) + 10;
+          wins[j.key] = (wins[j.key] || 0) + 1; winN++;
+        } else { losses[j.key] = (losses[j.key] || 0) + 1; loseN++; }
+      });
+      hlArea = null;
+      localStorage.setItem('rareEarthGameState', JSON.stringify(gameState));
+      updateUI();
+
+      playSeById(winN ? 'se-itemget' : 'se-fuseikai');
+      const row = (map, mark) => Object.keys(map).map(k => {
+        const m = elementsMaster[k];
+        return `<div style="display:flex; align-items:center; gap:.4rem; background:rgba(255,255,255,.07); border-radius:.5rem; padding:.2rem .4rem;">
+          <img src="${m.img}" alt="" style="width:2rem; height:2rem; object-fit:contain; background:#fff; border-radius:.35rem;" onerror="this.style.visibility='hidden'">
+          <span style="flex:1; text-align:left; font-size:.8rem; font-weight:bold;">${m.name}</span>
+          <span style="font-weight:900; color:${mark === 'w' ? '#ffde59' : '#9aa5bd'};">${mark === 'w' ? '×10' : '0個'}（${map[k]}回）</span></div>`;
+      }).join('');
+      const content = document.getElementById('modal-content-inner');
+      content.style.maxHeight = '88vh'; content.style.overflowY = 'auto';
+      content.innerHTML = `
+        <div class="hl-result">
+          <div style="font-size:1rem; font-weight:bold; color:#ffde59;">🎲 おまかせ判定 完了！（${jobs.length}回）</div>
+          <div class="hl-big ${winN ? '' : 'lose'}" style="margin:.2rem 0;">${winN ? `×10 GET！ ${winN}回` : 'ぜんぶ ハズレ…'}</div>
+          ${winN ? `<div style="font-size:.95rem; font-weight:900; color:#ffde59;">合計 ＋${winN * 10}個！</div>` : ''}
+          <div style="display:flex; flex-direction:column; gap:.25rem; margin:.5rem 0; color:#fff;">
+            ${winN ? `<div style="font-size:.75rem; color:#ffde59; text-align:left; font-weight:bold;">🌟 10倍ゲット（${winN}回）</div>${row(wins, 'w')}` : ''}
+            ${loseN ? `<div style="font-size:.75rem; color:#9aa5bd; text-align:left; font-weight:bold; margin-top:.2rem;">💨 ゼロ（${loseN}回）</div>${row(losses, 'l')}` : ''}
+          </div>
+          <button class="btn" style="margin-top:.2rem;" onclick="finishEvent()">${pendingEvents.length ? 'つづける ▶' : '閉じる'}</button>
+        </div>`;
     }
 
     function evalHighLow(targetKey, baseNum, baseSymbol, secretNum, secretName, secretSymbol, playerGuess) {
