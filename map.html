@@ -419,7 +419,7 @@
       <div class="top-display-slot">
         <!-- フキダシ表示エリア -->
         <div class="chara-guide" id="chara-guide-box">
-          <img src="navtb.png" alt="テルビウム" class="chara-icon" onerror="this.src='hata_cn.png'">
+          <img id="navi-img" src="chara0_Y.png" alt="ナビキャラ" class="navi-img">
           <div class="speech-bubble" id="guide-text">
             世界地図から気になるエリアをポチッと選んでね！どんなレアアースが眠っているかワクワクしちゃうね✨
           </div>
@@ -573,15 +573,18 @@
         im.src = src;
       }))).then(results => {
         const images = results.filter(Boolean);
-        if (images.length === 0) return; // 1枚も無ければフキダシのままにする
+        if (images.length === 0) { setInterval(() => Navi.next(), 9000); return; } // 1枚も無ければフキダシのまま（セリフだけ回す）
 
         let showBanner = false;
         let lastIdx = -1;
+        let guideSeen = false;
 
         function updateDisplay() {
           if (!showBanner) {
             guideBox.style.display = 'flex';
             bannerBox.style.display = 'none';
+            if (guideSeen) Navi.next();   // フキダシに戻るたびに次のセリフ
+            guideSeen = true;
           } else {
             let idx;
             do { idx = Math.floor(Math.random() * images.length); }
@@ -619,10 +622,8 @@
       applyElementRecommendation();
       updateHeader();
       fitMapBox();
+      Navi.attach({ box: 'chara-guide-box', img: 'navi-img', bubble: 'guide-text' });
       initBannerRotation();
-      if ((gameState.level || 1) >= 3) {
-        document.getElementById('guide-text').innerText = 'ゲームは基本的に自動保存されるけれど、心配な時は念のためホーム🏠からデータセーブをしておいてね！';
-      }
     });
 
     function fitMapBox() {
@@ -679,8 +680,8 @@
         if (el) el.classList.add('recommend');
         return `${sp.title.split('（')[0]}（約${Math.round(r.pct)}%${lv < sp.minLv ? '・Lv' + sp.minLv + 'で解放' : ''}）`;
       });
-      document.getElementById('guide-text').innerText =
-        `「${RE.ELEMENT_NAMES[key]}」を集めるなら、光っているエリアがおすすめ！出やすさは ${parts.join('、')} だよ。`;
+      Navi.addLine({ id: 'recommend', priority: true, mood: 'cheer',
+        text: `「${RE.ELEMENT_NAMES[key]}」を集めるなら、光っているエリアがおすすめ！出やすさは ${parts.join('、')} だよ。` });
     }
 
     function updateHeader() {
@@ -965,6 +966,7 @@
         }
         const pin = $('spot-' + id);
         if (pin) pin.classList.add('bonus');
+        Navi.addLine({ id: 'bonus', priority: true, mood: 'cheer', text: `今日のボーナスは「${EXTRA[id].short}」！獲得マイルが1.5倍だよ🎁` });
       }
 
       /* ─── パスポート ─── */
@@ -1162,6 +1164,7 @@
       function init() {
         updatePPBtn();
         renderBonus();
+        if (visitedCount() < IDS().length) Navi.addLine({ id: 'passport', mood: 'normal', text: 'まだ行ったことのないエリアがあるよ。🛂パスポートのスタンプを全部集めてみよう！' });
         bgm.addEventListener('error', () => {      // 曲ファイルが無い／読めない時はデフォルトBGMに戻す
           if (curBgm !== DEFAULT_BGM) { console.warn('BGMを読み込めません:', curBgm); switchBgm(DEFAULT_BGM); }
         });
@@ -1176,6 +1179,8 @@
     window.FX = FX;
   </script>
 <script src="stampcard.js"></script>
+<script src="navi.js"></script>
+<script>window.Navi = window.Navi || { attach() {}, next() {}, addLine() {} };</script>
 <script src="tutorial.js"></script>
 </body>
 </html>
