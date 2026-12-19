@@ -45,7 +45,7 @@
     Eu: ['行ったことのないエリアには「未踏の地」って出るよ。ボク、ワクワクしちゃう！'],
     Gd: ['ピンをタップすると、出やすい元素の目安が確認できますよ。出発の前にチェックしましょう。'],
     Tb: ['鍵のかかったエリアは、レベルを上げれば開く。あせらず進むがよい。'],
-    Dy: ['べ、別に教えてあげたいわけじゃないけど…金色のピンは今日マイル1.5倍なんだから！'],
+    Dy: ['…金色のピンは、今日のボーナスだ。マイルが1.5倍になる。行くなら今日だな。'],
     Ho: ['エリアによって流れる音楽が違うんだ。お気に入りの曲を見つけてね。'],
     Er: ['🛂ボタンから、集めたスタンプが見られるわよ！ぜんぶ集めたらコンプリートね！'],
     Tm: ['行ったことのないエリアには…「未踏の地」って出ます…。いっしょに行ってみませんか…。'],
@@ -73,16 +73,30 @@
 
   /* ─────────── ヒント（メインのナビが話す） ─────────── */
   const SAVE_LINES = [
-    { id: 'save1', mood: 'smile',    text: 'ゲームは基本的に自動保存されるけど、心配な時は念のため、ホーム🏠からデータセーブをしておいてね！' },
-    { id: 'save2', mood: 'surprise', text: '機種変更やブラウザのデータを消す前には、ホーム🏠からデータセーブを忘れずにね！' }
+    { id: 'save1', mood: 'smile',    text: 'ゲームは基本的に自動保存されるけど、心配な時は念のため、ホーム🏠からデータセーブをしておいてね。' },
+    { id: 'save2', mood: 'surprise', text: '機種変更やブラウザのデータを消す前には、ホーム🏠からデータセーブを忘れずにね。' }
   ];
+  // sym を指定したセリフはそのキャラが話す（図鑑関連はツリウム）。cheer(歓喜)は表示時に半分ほど通常顔へ置き換わる
   const TIPS = [
-    { id: 'furniture', mood: 'cheer',  text: '貯まったマイルで、お部屋の家具が買えるよ🛋️ 好きな家具で自分だけの空間をつくってね！' },
-    { id: 'volume',    mood: 'smile', text: 'ホームの「音楽」タブで、ゲーム全体の音量を調節できるよ🎵 聴きやすい音量にしてね！' },
-    { id: 'factory',   mood: 'cheer',  text: '工場ではじめて製品づくりに成功すると、エピソードイベントが見られるよ📖 楽しみにしててね！' },
-    { id: 'zukan',     mood: 'cheer',  text: '発見したきれいな鉱物は図鑑に収録されるよ✨ コンプリートを目指してみてね！' },
-    { id: 'secret',    mood: 'think',  text: '実は…掘削では手に入らない「きれいな鉱物」もあるみたい。どこかで出会えるかも？' }
+    { id: 'furniture', mood: 'normal', text: '貯まったマイルで、お部屋の家具が買えるよ🛋️ 好きな家具で、自分だけの空間をつくってね。' },
+    { id: 'volume',    mood: 'smile',  text: 'ホームの「音楽」タブで、ゲーム全体の音量を調節できるよ🎵 聴きやすい音量にしてね。' },
+    { id: 'factory',   mood: 'cheer',  text: '工場ではじめて製品づくりに成功すると、エピソードイベントが見られるよ📖 楽しみにしていてね。' },
+    { id: 'zukan',     mood: 'normal', sym: 'Tm', text: '見つけたきれいな鉱物は、図鑑に収録されます…。コンプリートを目指してみてください…。' },
+    { id: 'secret',    mood: 'normal', sym: 'Tm', text: '実は…掘削では手に入らない「きれいな鉱物」も、あるみたいなんです…。どこかで出会えるかも…。' }
   ];
+
+  /* ─────────── レベル50の予告（50未満の人にだけ出る。中身はぼかして好奇心をあおる） ─────────── */
+  const getLevel = () => { try { return (JSON.parse(localStorage.getItem('rareEarthGameState')) || {}).level || 1; } catch (e) { return 1; } };
+  function tipsNow() {
+    const lv = getLevel(), r = TIPS.slice();
+    if (lv < 50) {
+      r.push({ id: 'lv50a', mood: 'think', text: 'このゲームはレベル50になると、色んなことが起きるそうなんだよ…。何が起きるかは、ひみつ。' });
+      r.push({ id: 'lv50b', mood: 'think', text: 'レベル50になると、遠い海の上で、なにかが動き出すとか…。ぼくも気になるんだ…。' });
+      r.push({ id: 'lv50c', mood: 'think', text: 'レベル50になると、世界のいろんな国と、やりとりができるようになるらしいよ…。' });
+      if (lv >= 40) r.push({ id: 'lv50near', mood: 'think', text: `レベル50まで、あと${50 - lv}…。そのとき、色んなことが起きるそうなんだよ…。` });
+    }
+    return r;
+  }
 
   /* ─────────── 内部状態 ─────────── */
   let els = null, queue = [], pending = [], extra = [], bag = [], built = false;
@@ -129,7 +143,7 @@
     const label = annivLabel(d);
     const date = `${d.getMonth() + 1}月${d.getDate()}日`;
     const text = label ? `${hello}！今日は${date}、${label}だよ！` : `${hello}！今日は${date}。今日もいっしょにレアアースを探そう！`;
-    return { id: 'daily', sym, mood: sym === CFG.MAIN ? 'cheer' : 'normal', text, tag: '今日の案内役：' + NAME[sym] };
+    return { id: 'daily', sym, mood: 'normal', text, tag: '今日の案内役：' + NAME[sym] };
   }
   function factLine(sym) { return { id: 'fact_' + sym, sym, mood: 'normal', text: rand(MAPLINES[sym]), tag: (sym === CFG.MAIN ? '' : 'ゲスト：') + NAME[sym] }; }
   function saveLine(s) { return Object.assign({ sym: CFG.MAIN }, SAVE_LINES[(s.saveCount | 0) % SAVE_LINES.length]); }
@@ -143,6 +157,8 @@
       queue.push(dailyLine(dailySym));
     }
     if ((s.saveCount | 0) < CFG.SAVE_EARLY_COUNT || s.saveDate !== t) queue.push(saveLine(s));   // セーブ案内
+    const lv = getLevel();
+    if (lv >= 50 && lv <= 55 && !s.lv50) queue.push({ id: 'lv50done', sym: CFG.MAIN, mood: 'cheer', text: 'レベル50、おめでとう。ここから、色んなことが動き出すよ。' });
     if (dailySym && MAPLINES[dailySym]) queue.push(factLine(dailySym));   // 今日の案内役のひとこと
     queue.push(...pending); pending = [];
   }
@@ -156,7 +172,7 @@
       }
     }
     if (!bag.length) {
-      bag = shuffle(TIPS.concat(extra).map(x => Object.assign({ sym: CFG.MAIN }, x)));
+      bag = shuffle(tipsNow().concat(extra).map(x => Object.assign({ sym: CFG.MAIN }, x)));
       if (bag.length > 1 && bag[0].id === lastId) bag.push(bag.shift());
     }
     return bag.shift();
@@ -187,10 +203,14 @@
     lastId = line.id || '';
     const s = getSt();
     if (/^save/.test(line.id || '')) { s.saveCount = (s.saveCount | 0) + 1; s.saveDate = ymd(); putSt(s); }
+    if (line.id === 'lv50done') { s.lv50 = 1; putSt(s); }
     if (line.guest) { s.guests = s.guests || {}; s.guests[line.sym] = (s.guests[line.sym] | 0) + 1; putSt(s); }
 
     const parts = ensureBubble();
     const nm = NAME[line.sym] || '';
+    let mood = line.mood;
+    if (mood === 'cheer' && line.sym === CFG.MAIN && Math.random() < 0.5) mood = 'normal';   // 歓喜はたまに
+    line = Object.assign({}, line, { mood, text: line.text.replace(/白雲鄂博(?!（バイユンオボ)/g, '白雲鄂博（バイユンオボ）') });
     parts.name.textContent = line.tag !== undefined ? line.tag : (line.guest ? 'ゲスト：' + nm : nm);
     parts.name.classList.toggle('guest', !!line.guest || (line.sym !== CFG.MAIN));
     const len = Array.from(line.text).length;

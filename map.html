@@ -678,10 +678,10 @@
         const sp = spotsData[r.id];
         const el = document.getElementById('spot-' + r.id);
         if (el) el.classList.add('recommend');
-        return `${sp.title.split('（')[0]}（約${Math.round(r.pct)}%${lv < sp.minLv ? '・Lv' + sp.minLv + 'で解放' : ''}）`;
+        return `${sp.title.split('（')[0]}：約${Math.round(r.pct)}%${lv < sp.minLv ? '（Lv' + sp.minLv + 'で解放）' : ''}`;
       });
-      Navi.addLine({ id: 'recommend', priority: true, mood: 'cheer',
-        text: `「${RE.ELEMENT_NAMES[key]}」を集めるなら、光っているエリアがおすすめ！出やすさは ${parts.join('、')} だよ。` });
+      Navi.addLine({ id: 'recommend', priority: true, mood: 'normal',
+        text: `「${RE.ELEMENT_NAMES[key]}」を集めるなら、光っているエリアがおすすめだよ。出やすさは ${parts.join('、')}。` });
     }
 
     function updateHeader() {
@@ -966,7 +966,7 @@
         }
         const pin = $('spot-' + id);
         if (pin) pin.classList.add('bonus');
-        Navi.addLine({ id: 'bonus', priority: true, mood: 'cheer', text: `今日のボーナスは「${EXTRA[id].short}」！獲得マイルが1.5倍だよ🎁` });
+        Navi.addLine({ id: 'bonus', priority: true, mood: 'cheer', text: `今日のボーナスは「${EXTRA[id].short}」。獲得マイルが1.5倍だよ🎁` });
       }
 
       /* ─── パスポート ─── */
@@ -1164,7 +1164,7 @@
       function init() {
         updatePPBtn();
         renderBonus();
-        if (visitedCount() < IDS().length) Navi.addLine({ id: 'passport', mood: 'normal', text: 'まだ行ったことのないエリアがあるよ。🛂パスポートのスタンプを全部集めてみよう！' });
+        if (visitedCount() < IDS().length) Navi.addLine({ id: 'passport', mood: 'normal', text: 'まだ行ったことのないエリアがあるよ。🛂パスポートのスタンプを全部集めてみよう。' });
         bgm.addEventListener('error', () => {      // 曲ファイルが無い／読めない時はデフォルトBGMに戻す
           if (curBgm !== DEFAULT_BGM) { console.warn('BGMを読み込めません:', curBgm); switchBgm(DEFAULT_BGM); }
         });
