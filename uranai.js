@@ -3,6 +3,12 @@
    使い方: メインのHTMLの </script> のあと（</body>の直前）に
            <script src="uranai.js"></script>
    を1行追加するだけ。旧 openGameUranai / calcGameUranai は上書きされます。
+
+   【修正版】計算方法を公式サイト（①）の診断と完全に同じにしました。
+   ・軸スコアは3問の「合計」（-6〜+6）
+   ・類似度は 1 / (1 + 距離の2乗)
+   ・レアキャラ補正（プロメチウム・ツリウム・ルテチウム・ホルミウム）あり
+   ・適合度%も①と同じ式
    ============================================================ */
 (function(){
 const css = `
@@ -110,12 +116,31 @@ function draw(){
 }
 
 function result(){
-  const u={}; 
-  Object.keys(AX).forEach(k=>{ const a=QS.map((q,i)=>q[0]===k?ans[i]:null).filter(v=>v!==null); u[k]=a.reduce((s,v)=>s+v,0)/a.length; });
-  const r=EL.map(e=>{ const d=Math.sqrt(['E','A','S','C'].reduce((s,k,i)=>s+Math.pow(u[k]-e[7+i],2),0)); return {e,d}; }).sort((a,b)=>a.d-b.d);
-  const top=r[0].e, pct=Math.round(Math.max(60,Math.min(99,100-r[0].d*7)));
+  /* ① 軸スコアは3問の「合計」（-6〜+6）。公式サイト（①）と同じ */
+  const u={};
+  Object.keys(AX).forEach(k=>{
+    u[k]=QS.reduce((s,q,i)=>q[0]===k?s+ans[i]:s,0);
+  });
+
+  /* ② 類似度＝ 1 / (1 + 距離の2乗)。公式サイト（①）と同じ */
+  const r=EL.map(e=>{
+    const diff=['E','A','S','C'].reduce((s,k,i)=>s+Math.pow(u[k]-e[7+i],2),0);
+    return {e, v:1/(1+diff)};
+  });
+
+  /* ③ レアキャラ補正。公式サイト（①）と同じ（1位の95%以上の僅差のときだけ上乗せ） */
+  const RARE={'プロメチウム':1.05,'ツリウム':1.03,'ルテチウム':1.03,'ホルミウム':1.03};
+  const best=Math.max(...r.map(x=>x.v));
+  r.forEach(x=>{ const b=RARE[x.e[0]]; if(b && x.v/best>0.95) x.v*=b; });
+  r.sort((a,b)=>b.v-a.v);
+
+  const top=r[0].e;
+  /* 適合度％も公式サイト（①）と同じ式 */
+  const pct=Math.max(85,Math.min(98,Math.round(r[0].v*100)+20));
   try{ gameState.uranaiResult=top[1]; save(); }catch(e){}
-  const bars=Object.keys(AX).map(k=>{ const p=Math.max(5,Math.min(100,(u[k]+2)/4*100)); return `<div class="r"><span class="n">${AX[k][0]}</span><div class="bar"><i style="width:${p}%;background:${AX[k][1]}"></i></div></div>`; }).join('');
+
+  /* レーダーバー：合計値（-6〜+6）を 0〜100% に変換 */
+  const bars=Object.keys(AX).map(k=>{ const p=Math.max(5,Math.min(100,(u[k]+6)/12*100)); return `<div class="r"><span class="n">${AX[k][0]}</span><div class="bar"><i style="width:${p}%;background:${AX[k][1]}"></i></div></div>`; }).join('');
   const h=`<div style="text-align:center;font-weight:bold;margin-bottom:.5rem">🎉 診断結果発表！</div>
     <div class="ur-card"><span class="lbl">あなたに最も近いレアアース</span>
       <h3>${top[2]} ${top[0]}（${top[1]}）</h3>
