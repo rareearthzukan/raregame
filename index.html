@@ -124,7 +124,7 @@ footer a{color:var(--cyan)}footer p{margin:.2rem 0}
 .tbox.light .bgs span{color:hsl(var(--h) 50% 36% / .08)}
 @keyframes drift{from{transform:translate(0,0) rotate(var(--r0))}to{transform:translate(var(--dx),var(--dy)) rotate(var(--r1))}}
 /* タイトルロゴ：ポンッと登場→光がすっと走る＋ゆらめく光彩 */
-.tlogo{position:relative;display:inline-block;width:min(66vw,17rem);vertical-align:top;animation:logoin .9s cubic-bezier(.2,1.4,.4,1) both}
+.tlogo{position:relative;display:inline-block;width:min(74vw,19rem);margin-top:5mm;vertical-align:top;animation:logoin .9s cubic-bezier(.2,1.4,.4,1) both}
 .tlogo img.lg{display:block;width:100%;height:auto;animation:logoglow 2.6s ease-in-out .9s infinite}
 img.sh{filter:brightness(0) invert(1);opacity:.9;pointer-events:none;-webkit-mask-image:linear-gradient(105deg,transparent 42%,#000 50%,transparent 58%);mask-image:linear-gradient(105deg,transparent 42%,#000 50%,transparent 58%);-webkit-mask-size:300% 100%;mask-size:300% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;animation:sheen 3.2s ease-in-out 1.1s infinite}
 .tlogo img.sh,.logo img.sh{position:absolute;left:0;top:0;width:100%;height:auto}
@@ -139,6 +139,8 @@ img.sh{filter:brightness(0) invert(1);opacity:.9;pointer-events:none;-webkit-mas
 .gtext{display:inline-block;font-weight:900;font-size:1.9rem;line-height:1.3;background:linear-gradient(90deg,#fff,#ffde59,#00fff5,#fff);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:gslide 3s linear infinite}
 @keyframes gslide{to{background-position:-250% 0}}
 /* 冒頭：イットリウムを大きく、土星の環のようにキャラが周回 */
+.stage{isolation:isolate;z-index:0}
+.guide{position:relative;z-index:1}
 .stage.hs{--Y:min(62vw,15rem,38vh)}
 .orbit{position:relative;display:flex;justify-content:center;align-items:flex-start;width:min(calc(100% + 2rem),28rem);padding-bottom:2.8rem;flex:none}
 .orbit .glow{left:50%;top:calc(var(--Y)*.5);width:calc(var(--Y)*1.35);translate:-50% -50%}
@@ -284,10 +286,10 @@ const SLIDES=[
   face:'Y2',stk:['⛏️','💎','🪨','🚚','⭐','✨'],pops:['ザクッ！','+1 ゲット！','💎 レア発見！','ザクザク♪','いい感じ！'],hud:{ic:'⛏️',lb:'ほりだした',n0:0,step:1,unit:'こ'},
   t:'好きな場所を選んで出発！何が眠ってるかは、掘ってからのお楽しみ✨'},
  {k:'元素を取り出そう',w:'2. 精製・素材',e:'🧪',shot:'shot_refine.webp',cap:'精製画面',g:'linear-gradient(160deg,#0d2b5e,#1b6fb5 70%,#00c2d6)',
-  face:'Y1',face2:'Y3',face2at:1900,stk:['🧪','⚗️','🔬','💧','⭐','✨'],pops:RE.map(r=>'NEW! '+r[0]+' '+r[1]),hud:{ic:'📖',lb:'図鑑',n0:0,step:1,max:17,unit:'/17'},
+  face:'Y1',face2:'Y3',face2at:1900,stk:['🧪','⚗️','🔬','💧','⭐','✨'],pops:RE.map(r=>r[0]+' '+r[1]),hud:{ic:'📖',lb:'図鑑',n0:0,step:1,max:17,unit:'/17'},
   t:'掘ったものから元素が登場！何が出るかな？'},
  {k:'つくって、売って成長',w:'3. 製造・出荷',e:'🏭',shot:'shot_factory.webp',cap:'工場画面',g:'linear-gradient(160deg,#143a2f,#1f8a6a 70%,#e9c43a)',
-  face:'Y4',stk:['💰','🪙','📦','🏭','⭐','✨'],pops:['+120G','+EXP！','売れた！','+240G','ありがとう♪','大ヒット！'],hud:{ic:'💰',lb:'',n0:1200,step:120,unit:' G',bar:25},
+  face:'Y4',prod:1,stk:['💰','🪙','📦','🏭','⭐','✨'],pops:['+120G','+EXP！','売れた！','+240G','ありがとう♪','大ヒット！'],hud:{ic:'💰',lb:'',n0:1200,step:120,unit:' G',bar:25},
   t:'元素からアイテムをクラフト！売ってゴールドとEXPをゲット💰'},
  {k:'お部屋づくり💓',w:'もっと楽しむ',e:'🏠',shot:'shot_room.webp',cap:'ホーム画面',shot2:'shot_room2.webp',cap2:'雰囲気も変えられる',g:'linear-gradient(160deg,#ffd6e4,#f7a8c4 70%,#ffcf9e)',light:1,
   face:'Y2',furn:1,
@@ -371,8 +373,7 @@ const HY_ORDER=['Y2','Y3','Y4','Y1','Y0'];
 function cycleFace(y){const av=HY_ORDER.filter(k=>k==='Y0'||faceUrl[k]);hyI=(hyI+1)%av.length;setFace(y,av[hyI])}
 
 // ---- 周回する17キャラの画像（★ファイル名の規則はここで変更できます。見つからないキャラは元素記号バッジで代用）
-const ORB_BASE='https://17rareearth.github.io/17character/';
-const ORB_SRC=sym=>[`${ORB_BASE}${sym}0.png`];   // 例: .../Pm0.png（イットリウム以外の16種）
+const ORB_SRC=sym=>[`chara0_${sym}.png`];   // ゲームと同じフォルダの chara0_Tm.png など（イットリウム以外の16種）
 const orbCache={};
 function orbBadge(sym){const b=document.createElement('b');b.className='sym';b.textContent=sym;return b}
 function orbImg(sym){
@@ -406,12 +407,18 @@ function heroStage(){
   return `<div class="orbit"><div class="glow"></div><svg class="rsvg b" aria-hidden="true"></svg><img id="hy" class="chr herochr" src="nav_y.webp" alt="イットリウム" onerror="this.remove()">${orbs}<svg class="rsvg f" aria-hidden="true"></svg>${tw}</div><div class="pops" aria-hidden="true"></div>`;
 }
 const SLOTS=['left:1%;top:5%','right:2%;top:3%','left:3%;top:42%','right:1%;top:40%','left:0;top:74%','right:3%;top:73%'];
-const FURN=['kagu_okashi2','kagu_asia_table_set_table','kagu_microscope_lab','kagu_mm_pavilion','kagu_pac_hammock','kagu_syokubutsu_natural'].map(n=>[n+'.png','https://raw.githubusercontent.com/rareearthzukan/raregame/main/'+n+'.png']);
-function furNext(im){const l=FURN[+im.dataset.k],i=+im.dataset.i+1;if(i<l.length){im.dataset.i=i;im.src=l[i]}else im.remove()}
+const RAW='https://raw.githubusercontent.com/rareearthzukan/raregame/main/';
+const mkSet=a=>a.map(n=>[n+'.png',RAW+n+'.png']);
+const FURN=mkSet(['kagu_okashi2','kagu_asia_table_set_table','kagu_microscope_lab','kagu_mm_pavilion','kagu_pac_hammock','kagu_syokubutsu_natural']),PROD=mkSet(['seihin_ganzand','seihin_keburu','seihin_pasokon','seihin_toryo','seihin_reza','seihin_hikoki']),IMGSET={F:FURN,P:PROD};
+function furNext(im){const l=IMGSET[im.dataset.l][+im.dataset.k],i=+im.dataset.i+1;if(i<l.length){im.dataset.i=i;im.src=l[i]}else im.remove()}
 function phoneStage(s){
-  const ord=[4,0,2,5,1,3];   // 左右の並び（ハンモック・お菓子ソファ・顕微鏡…）
-  const stk=s.furn
-    ?ord.map((k,i)=>`<img class="st fur" data-k="${k}" data-i="0" src="${FURN[k][0]}" alt="" draggable="false" onerror="furNext(this)" style="${SLOTS[i]};--i:${i};--dl:${(-i*.7).toFixed(1)}s;--fw:${(4.6+(i%3)*.5).toFixed(1)}rem;--r:${(i%2?1:-1)*(2+i)}deg">`).join('')
+  // お部屋の家具は画面キャプチャに隠れないよう外側へ約7mm、右下の見張り台はさらに約7mm下へ
+  const O='max(-1.1rem,calc(';
+  const ROOM=[`left:${O}1% - 7mm));top:5%`,`right:${O}2% - 7mm));top:3%`,`left:${O}3% - 7mm));top:42%`,`right:${O}1% - 7mm));top:40%`,`left:${O}0% - 7mm));top:74%`,`right:${O}3% - 7mm));top:calc(73% + 7mm)`];
+  const set=s.furn?'F':s.prod?'P':'';
+  const ord=s.furn?[4,0,2,5,1,3]:[0,1,2,3,4,5],slots=s.furn?ROOM:SLOTS;
+  const stk=set
+    ?ord.map((k,i)=>`<img class="st fur" data-l="${set}" data-k="${k}" data-i="0" src="${IMGSET[set][k][0]}" alt="" draggable="false" onerror="furNext(this)" style="${slots[i]};--i:${i};--dl:${(-i*.7).toFixed(1)}s;--fw:${(4.6+(i%3)*.5).toFixed(1)}rem;--r:${(i%2?1:-1)*(2+i)}deg">`).join('')
     :(s.stk||[]).map((e,i)=>`<i class="st" style="${SLOTS[i]};--i:${i};--dl:${(-i*.7).toFixed(1)}s;--sz:${(2+((i*7)%3)*.45).toFixed(2)}rem;--r:${(i%2?1:-1)*(8+i*3)}deg">${e}</i>`).join('');
   return `<div class="rays"></div><div class="stk" aria-hidden="true">${stk}</div><div class="phone" data-e="${s.e}"><span class="cap">${s.cap}</span><img src="${s.shot}" alt="${s.cap}" onerror="this.parentNode.classList.add('miss')">${s.shot2?`<div class="mini"><img src="${s.shot2}" alt=""><span>${s.cap2}</span></div>`:''}</div><div class="pops" aria-hidden="true"></div>`;
 }
@@ -482,7 +489,8 @@ function render(){
   T('guide').classList.toggle('solo',!!s.hero);
   const g=T('chr');setFace(g,s.face||'Y0');
   typeText(s.t);hop();
-  if(s.hero){const y=T('hy');hop(y);ftm=setTimeout(()=>{const y2=T('hy');if(y2&&faceUrl.Y2){setFace(y2,'Y2');hyI=0;hop(y2)}},1400)}
+  if(s.hero){const y=T('hy');setFace(y,'Y3');hop(y);   // びっくり→通常版（通常の表情をいちばん見せたいので、最後は通常版で落ち着く）
+    ftm=setTimeout(()=>{const y2=T('hy');if(y2){setFace(y2,'Y0');hyI=HY_ORDER.filter(k=>k==='Y0'||faceUrl[k]).length-1;hop(y2)}},1400)}
   else if(s.face2){ftm=setTimeout(()=>{const g2=T('chr');if(g2){setFace(g2,s.face2);hop(g2)}},s.face2at||1800)}
   T('tprev').style.visibility=idx?'visible':'hidden';
   T('tnext').textContent=idx===SLIDES.length-1?'マップへ出発！':'つぎへ';
