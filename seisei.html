@@ -447,7 +447,7 @@
           </div>
 
           <div class="mud-mix" id="mud-mix"></div>
-          <button class="btn" onclick="refineElement(1)"><span id="refineBtnText">✨ 精製する (コスト: 50G / 掘削物1個)</span></button>
+          <button class="btn" id="refine1Btn" onclick="refineElement(1)"><span id="refineBtnText">✨ 精製する (コスト: 50G / 掘削物1個)</span></button>
           <div class="refine-row">
             <button class="btn" id="refine5Btn" onclick="refineElement(5)"><span id="refine5Text"></span></button>
             <button class="btn" id="refine10Btn" onclick="refineElement(10)"><span id="refine10Text"></span></button>
@@ -462,7 +462,7 @@
         </div>
 
         <div class="tb-guide-card">
-          <img src="navtb.png" alt="テルビウム" class="tb-avatar-circle" onerror="this.src='chara0_Tb.png'">
+          <img src="chara0_Tb.png" alt="テルビウム" class="tb-avatar-circle" onerror="this.src='chara0_Tb.png'">
           <div class="tb-speech-bubble">
             掘削物を精製して<span class="highlight-material">レアアースの素材</span>を作ったら、次はそれらを材料に<span class="highlight-product">工業製品</span>をつくってみよう
           </div>
@@ -760,6 +760,21 @@
           document.getElementById('refine50Text').innerHTML = `🌟 50個まとめて精製<br>${REFINE_MODES[50].cost.toLocaleString()}G / 掘削物${REFINE_MODES[50].mud}個`;
         } else if (trial) {
           document.getElementById('refine50Text').innerHTML = `🎫 50個まとめて(おためし券)<br>${REFINE_MODES[50].cost.toLocaleString()}G / 掘削物${REFINE_MODES[50].mud}個`;
+        }
+
+        // 50個まとめ精製が解放済みなら、いちばん上に表示（1個精製は下へ）。解放前は 1個→5・10個→50個 の元の並び
+        const btn1 = document.getElementById('refine1Btn'), row = document.querySelector('.refine-row');
+        if (btn1 && row && row.parentNode) {
+          const par = row.parentNode;
+          if (show) {
+            if (btn50.nextElementSibling !== row || row.nextElementSibling !== btn1) {
+              par.insertBefore(btn50, row);
+              par.insertBefore(btn1, row.nextSibling);
+            }
+          } else if (btn1.nextElementSibling !== row) {
+            par.insertBefore(btn1, row);
+            par.insertBefore(btn50, row.nextSibling);
+          }
         }
       }
     }
@@ -1076,7 +1091,7 @@
 
       const isMudOnlyShortage = (gameState.mudStock < requiredMud && gameState.money >= requiredMoney);
 
-      let navImg = "navtb.png";
+      let navImg = "chara0_Tb.png";
       let navName = "テルビウム";
 
       let bubbleText = "";
@@ -1225,13 +1240,13 @@
         <div style="font-size: 1.8rem;">🌟</div>
         <div style="font-size: 1rem; font-weight: bold; color: #ffde59; margin: 0.2rem 0 0.5rem;">シークレット機能が解放されました！</div>
         <div style="display:flex; align-items:center; gap:.6rem; background:rgba(22,33,62,0.95); border:1px solid #00fff5; border-radius:.7rem; padding:.5rem; margin-bottom:.6rem; text-align:left;">
-          <img src="navtb.png" alt="テルビウム" style="width:3rem; height:3rem; border-radius:50%; border:2px solid #00fff5; object-fit:cover; flex-shrink:0;" onerror="this.src='chara0_Tb.png'">
+          <img src="chara0_Tb.png" alt="テルビウム" style="width:3rem; height:3rem; border-radius:50%; border:2px solid #00fff5; object-fit:cover; flex-shrink:0;" onerror="this.src='chara0_Tb.png'">
           <div style="background:#f8f9fa; border:1px solid #00fff5; border-radius:.6rem; padding:.4rem .55rem; font-size:.8rem; color:#1a1a2e; font-weight:bold; flex:1; line-height:1.4;">
             掘削物がたくさん溜まったね！<br>これからは<span style="color:#d35400;">「50個まとめて精製」</span>が使えるよ。
           </div>
         </div>
         <div style="font-size:.78rem; color:#dcdde1; line-height:1.5; margin-bottom:.7rem;">
-          精製ボタンの下に追加されました（1,500G / 掘削物50個）。<br>
+          精製ボタンの一番上に追加されました（1,500G / 掘削物50個）。<br>
           <span style="color:#ffde59;">※ホルミウム・ビリヤードは、今後発生しなくなります。</span>
         </div>
         <button class="btn" style="margin-top:0; background:#00fff5; color:#0f3460;" onclick="closeMinigameModal()">OK</button>
