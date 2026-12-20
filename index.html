@@ -13,6 +13,10 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"VideoGame","name":"ぼくたちレアアース","alternateName":["ぼくレア","Bokutachi Rare Earth"],"description":"「ぼくたちレアアース」（ぼくレア）は、スマホ、電気自動車、最新の医療機器……。現代の産業や医療に欠かせないレアアースの「唯一無二の力」を、掘って・精製して・つくって・届けながら体験するゲーム。レアアース17元素キャラ図鑑のキャラクターたちと遊べます。","inLanguage":"ja","genre":["シミュレーションゲーム","教育ゲーム"],"keywords":"ぼくたちレアアース,ぼくレア,レアアース,元素,17元素","applicationCategory":"Game","operatingSystem":"Web browser","isPartOf":{"@type":"CreativeWork","name":"レアアース17元素キャラ図鑑 - 未来をつくる元素たち -"},"illustrator":{"@type":"Person","name":"バルバロッサ上田"}}
 </script>
+<link rel="icon" type="image/png" href="chara0_Nd.png">
+<link rel="apple-touch-icon" href="chara0_Nd.png">
+<meta name="apple-mobile-web-app-title" content="ぼくレア">
+<meta name="theme-color" content="#1b2a6b">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
@@ -263,6 +267,23 @@ const set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const del=k=>{try{localStorage.removeItem(k)}catch(e){}};
 const go=()=>{location.href='map.html'};
 
+// ===== 効果音（ゲームと同じフォルダの mp3。見つからなければ GitHub 上の同名ファイルを使う） =====
+const SE_RAW='https://raw.githubusercontent.com/rareearthzukan/raregame/main/';
+const SFX={};
+['SE_pappa','SE_newstittle','SE_peta'].forEach(n=>{try{const a=new Audio();a.preload='auto';let t=0;a.addEventListener('error',()=>{if(!t++)a.src=SE_RAW+n+'.mp3'});a.src=n+'.mp3';SFX[n]=a}catch(e){}});
+const sfx=n=>{const a=SFX[n];if(!a)return null;try{a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}return a};
+// 画面移動の前に、効果音を最後まで（最長 max ミリ秒）鳴らしてから実行する
+function sfxThen(n,fn,max){const a=sfx(n);let done=false;const f=()=>{if(!done){done=true;fn()}};
+  if(!a||a.error){f();return}a.addEventListener('ended',f,{once:true});setTimeout(f,max||900)}
+
+// ===== ホーム画面に追加したときのアイコン（chara0_Nd.png を紫～紺の背景にのせて作る。失敗したら chara0_Nd.png のまま） =====
+(()=>{const ICON='chara0_Nd.png',im=new Image();
+  im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');
+    const g=x.createLinearGradient(0,0,180,180);g.addColorStop(0,'#6a3a9c');g.addColorStop(1,'#1b2a6b');x.fillStyle=g;x.fillRect(0,0,180,180);
+    const r=Math.min(150/im.width,150/im.height),w=im.width*r,h=im.height*r;x.drawImage(im,(180-w)/2,(180-h)/2+2,w,h);
+    const u=c.toDataURL('image/png');document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]').forEach(l=>l.href=u)}catch(e){}};
+  im.src=ICON})();
+
 // ページ下部の工程ライン（ゲーム上部の 1.採掘〜6.出荷 と同じ並び）
 const STEPS=[
  {n:1,k:'採掘',e:'⛏️',d:'世界各地の鉱山やイオン吸着鉱床、深海底などから資源を採取する'},
@@ -308,22 +329,24 @@ if(hasSave||inProg){
   st.innerHTML=hasSave
     ?`<span>Lv.<b>${save.level||1}</b></span><span><b>${(save.money??0).toLocaleString()}</b> G</span><span><b>${save.miles??0}</b> m</span>`
     :'ゲーム内チュートリアルの途中です。';
-  btn('つづきから','',go);
-  btn('しくみを見る','sub',()=>openTut('replay'));
+  btn('つづきから','',()=>sfxThen('SE_pappa',go,900));
+  btn('しくみを見る','sub',()=>{sfx('SE_pappa');openTut('replay')});
   btn('はじめからやり直す','ghost',()=>{
+    const se=sfx('SE_newstittle');
     if(confirm('保存されているデータを消して、はじめからやり直します。よろしいですか？')){
       // ゲームの進行に関わる保存データを、ぜんぶ消す（スタンプカード rareEarthStampCard など、'rareEarth' で始まるものも含む）。音量・BGMのオン/オフの好みは残す
       [KEY,'currentSelectedSpot','recommendElement',TUT,STEP].forEach(del);
       try{Object.keys(localStorage).filter(k=>/^rareEarth/.test(k)).forEach(del)}catch(e){}
-      location.reload();
+      const rl=(()=>{let d=0;return()=>{if(!d){d=1;location.reload()}}})();
+      if(se&&!se.paused&&!se.ended){se.addEventListener('ended',rl,{once:true});setTimeout(rl,2200)}else rl();
     }});
 }else if(!done){
   st.textContent='はじめての方は、しくみの紹介のあと、ゲーム内のチュートリアルが始まります。';
-  btn('はじめる','',()=>openTut('first'));
+  btn('はじめる','',()=>{sfx('SE_pappa');openTut('first')});
 }else{
   st.textContent='準備ができたら出発しよう。';
-  btn('あそぶ','',go);
-  btn('しくみを見る','sub',()=>openTut('replay'));
+  btn('あそぶ','',()=>sfxThen('SE_pappa',go,900));
+  btn('しくみを見る','sub',()=>{sfx('SE_pappa');openTut('replay')});
 }
 
 // 下へスクロールしたら、画面下に「はじめる」バーを追従表示
@@ -415,8 +438,11 @@ function phoneStage(s){
   // お部屋の家具は画面キャプチャに隠れないよう外側へ約7mm、右下の見張り台はさらに約7mm下へ
   const O='max(-1.1rem,calc(';
   const ROOM=[`left:${O}1% - 7mm));top:5%`,`right:${O}2% - 7mm));top:3%`,`left:${O}3% - 7mm));top:42%`,`right:${O}1% - 7mm));top:40%`,`left:${O}0% - 7mm));top:74%`,`right:${O}3% - 7mm));top:calc(73% + 7mm)`];
+  // 製品グラフィックは画面キャプチャから外側へ約8mm、ノートPCはさらに約7mm左、飛行機はさらに約7mm下（画面の端で切れない範囲で）
+  const P='max(-1rem,calc(';
+  const PRODS=[`left:${P}1% - 8mm));top:5%`,`right:${P}2% - 8mm));top:3%`,`left:${P}3% - 15mm));top:42%`,`right:${P}1% - 8mm));top:40%`,`left:${P}0% - 8mm));top:74%`,`right:${P}3% - 8mm));top:calc(73% + 7mm)`];
   const set=s.furn?'F':s.prod?'P':'';
-  const ord=s.furn?[4,0,2,5,1,3]:[0,1,2,3,4,5],slots=s.furn?ROOM:SLOTS;
+  const ord=s.furn?[4,0,2,5,1,3]:[0,1,2,3,4,5],slots=s.furn?ROOM:s.prod?PRODS:SLOTS;
   const stk=set
     ?ord.map((k,i)=>`<img class="st fur" data-l="${set}" data-k="${k}" data-i="0" src="${IMGSET[set][k][0]}" alt="" draggable="false" onerror="furNext(this)" style="${slots[i]};--i:${i};--dl:${(-i*.7).toFixed(1)}s;--fw:${(4.6+(i%3)*.5).toFixed(1)}rem;--r:${(i%2?1:-1)*(2+i)}deg">`).join('')
     :(s.stk||[]).map((e,i)=>`<i class="st" style="${SLOTS[i]};--i:${i};--dl:${(-i*.7).toFixed(1)}s;--sz:${(2+((i*7)%3)*.45).toFixed(2)}rem;--r:${(i%2?1:-1)*(8+i*3)}deg">${e}</i>`).join('');
@@ -500,7 +526,7 @@ function openTut(m){mode=m;idx=0;T('tskip').textContent=m==='first'?'紹介を�
 function closeTut(){clearInterval(typer);stopFx();T('tut').classList.remove('open');document.body.style.overflow=''}
 // 初回は、ゲーム内チュートリアル(tutorial.js)を開始状態(0)にしてマップへ。完了の記録は tutorial.js 側が行う
 function finish(){if(mode==='first'&&get(STEP)===null)set(STEP,'0');go()}
-function next(){idx<SLIDES.length-1?(idx++,render()):finish()}
+function next(){if(idx<SLIDES.length-1){sfx('SE_peta');idx++;render()}else sfxThen('SE_peta',finish,700)}
 function prev(){if(idx>0){idx--;render()}}
 T('tnext').onclick=next;T('tprev').onclick=prev;
 T('tskip').onclick=()=>mode==='first'?finish():closeTut();
