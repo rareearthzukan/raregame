@@ -610,7 +610,7 @@
     foot.innerHTML = `<div>${lineNote}</div><div>かんせいの ごほうび: ${rewardLines(c.finish).map(esc).join(' ／ ')}</div><div class="tk"><span class="chip">🎫 ${TICKET_NAMES.bulkGen} ×${S.tickets.bulkGen || 0}</span><span class="chip">⭐ ${S.stars}</span></div>`;
     body.appendChild(foot);
     const pend = S.pending;
-    if (pend.length) { const b = document.createElement('button'); b.className = 'btn go'; b.textContent = `🎁 ごほうびを うけとる (${pend.length})`; b.onclick = () => { SE.click(); runPending(); }; body.appendChild(b); }
+    if (pend.length) { const b = document.createElement('button'); b.className = 'btn go'; b.style.cssText = 'position:sticky;bottom:0;z-index:2'; b.textContent = `🎁 ごほうびを うけとる (${pend.length})`; b.onclick = () => { SE.click(); runPending(); }; body.appendChild(b); }
   }
   function showDetail(c, m) {
     const st = S.cards[c.id].m[m.id], mc = $('mdc'); modalOpen = true; $('md').classList.add('show');
