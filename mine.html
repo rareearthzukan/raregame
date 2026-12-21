@@ -383,6 +383,36 @@
     .talk-next { position: absolute; right: .8rem; bottom: .35rem; color: var(--c); font-size: .8rem; animation: talkBlink .9s infinite; }
     @keyframes talkBlink { 50% { opacity: .2; } }
     .talk-hint { text-align: center; font-size: .7rem; color: #94a3b8; }
+  
+    /* ═══ 🧭 精製ナビ（初回の採掘が39回たまったとき：画面が少し暗くなり、ランタン＆セリウムが「精製」ボタンを案内） ═══ */
+    .ng { position: absolute; inset: 0; z-index: 250; display: none; }
+    .ng-dim { position: absolute; inset: 0; background: transparent; }   /* まわりをタップで閉じる */
+    .ng-ring {   /* 「精製」ボタンのまわりだけ明るく抜いて、赤い丸で囲む */
+      position: absolute; border: .28rem solid #ff2d4f; border-radius: 50%; cursor: pointer;
+      box-shadow: 0 0 0 150vmax rgba(2, 6, 18, .55), 0 0 .9rem .2rem rgba(255, 45, 79, .85), inset 0 0 .6rem rgba(255, 45, 79, .5);
+      animation: ngRing 1s ease-in-out infinite alternate, ngFade .5s ease-out both;
+    }
+    @keyframes ngRing { from { transform: scale(1); } to { transform: scale(1.09); } }
+    @keyframes ngFade { from { opacity: 0; } to { opacity: 1; } }
+    .ng-arrow { position: absolute; color: #ff2d4f; font-size: 1.5rem; line-height: 1; text-shadow: 0 0 .4rem #fff, 0 .15rem .3rem rgba(0,0,0,.5); animation: ngArrow .7s ease-in-out infinite alternate, ngFade .5s .3s ease-out both; pointer-events: none; }
+    @keyframes ngArrow { from { transform: translateY(-.3rem); } to { transform: translateY(.3rem); } }
+    .ng-stack { position: absolute; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; pointer-events: none; padding: 0 .8rem; }
+    .ng-bub {
+      position: relative; background: #fff; color: #0f172a; border-radius: 1rem; padding: .55rem .8rem .6rem; width: min(100%, 24rem);
+      font-size: .8rem; line-height: 1.55; font-weight: bold; box-shadow: 0 .3rem 1rem rgba(0,0,0,.45);
+      animation: ngBub .35s .55s cubic-bezier(.2,1.5,.4,1) both; margin-bottom: .55rem;
+    }
+    .ng-bub::after { content: ""; position: absolute; left: 50%; bottom: -.5rem; margin-left: -.5rem; border: .5rem solid transparent; border-bottom: 0; border-top-color: #fff; }
+    .ng-bub p { margin: 0 0 .25rem; } .ng-bub p:last-of-type { margin-bottom: 0; }
+    .ng-bub b { display: inline-block; background: var(--c); color: #0f172a; border-radius: 1rem; padding: 0 .55rem; margin-right: .3rem; font-size: .68rem; }
+    .ng-bub .ng-sub { display: block; margin-top: .35rem; font-size: .66rem; color: #64748b; font-weight: normal; text-align: right; }
+    @keyframes ngBub { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .ng-ch { display: block; height: min(27vh, 12rem); width: auto; max-width: 92%; object-fit: contain; filter: drop-shadow(0 .3rem .5rem rgba(0,0,0,.6)); animation: ngHop .8s cubic-bezier(.3,1.2,.5,1) both, ngBob 2.4s .8s ease-in-out infinite; transform-origin: 50% 100%; }
+    @keyframes ngHop { 0% { transform: translateY(70%) scale(.5); opacity: 0; } 45% { transform: translateY(-22%) scale(1.06); opacity: 1; } 65% { transform: translateY(4%) scale(.98); } 82% { transform: translateY(-5%); } 100% { transform: translateY(0); opacity: 1; } }
+    @keyframes ngBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-.35rem); } }
+    .nav-item.ng-hl { color: #fff; background: rgba(0, 255, 245, .38); border-color: #ffde59; box-shadow: 0 0 .9rem rgba(255, 222, 89, .9); animation: ngBtn .8s ease-in-out infinite alternate; }
+    @keyframes ngBtn { from { filter: brightness(1.15); } to { filter: brightness(1.6); } }
+    @media (prefers-reduced-motion: reduce) { .ng-ring, .ng-arrow, .ng-ch, .nav-item.ng-hl { animation: none !important; } }
   </style>
 </head>
 <body>
@@ -484,7 +514,7 @@
     <!-- 下部ナビゲーション -->
     <div class="nav">
       <div class="nav-item active" onclick="goBackMap()"><span class="nav-ico">🗺️</span>マップ</div>
-      <div class="nav-item" onclick="location.href='seisei.html'"><span class="nav-ico">🧪</span>精製</div>
+      <div class="nav-item" id="nav-refine" onclick="location.href='seisei.html'"><span class="nav-ico">🧪</span>精製</div>
       <div class="nav-item" onclick="location.href='factory.html'"><span class="nav-ico">🏭</span>工場</div>
       <div class="nav-item" onclick="location.href='zukan.html'"><span class="nav-ico">📖</span>図鑑</div>
       <div class="nav-item" onclick="location.href='home.html'"><span class="nav-ico">🏠</span>ホーム</div>
@@ -503,6 +533,21 @@
           <button class="btn-go" onclick="goToRecycleWithSound()">♻️ 行く！</button>
         </div>
       </div>
+    </div>
+
+    <!-- 🧭 精製ナビ：ランタン＆セリウムが「精製」ボタンを案内（初回の採掘のみ） -->
+    <div id="navGuide" class="ng">
+      <div class="ng-dim" onclick="closeNavGuide()"></div>
+      <div class="ng-stack" id="ng-stack">
+        <div class="ng-bub" id="ng-bub">
+          <p><b style="--c:#7dd3fc">ランタン</b>たくさん掘れたね！掘った泥の中には、レアアース元素がまざっているんだ。</p>
+          <p><b style="--c:#fbbf24">セリウム</b>精製プラントで、取り出してみませんか？下の「精製」ボタンをタップしてね！</p>
+          <span class="ng-sub">まわりをタップで閉じる</span>
+        </div>
+        <img class="ng-ch" src="chara_La_Ce.png" alt="ランタンとセリウム" onerror="this.style.display='none'">
+      </div>
+      <div class="ng-arrow" id="ng-arrow">▼</div>
+      <div class="ng-ring" id="ng-ring" onclick="goNavRefine()"></div>
     </div>
 
     <!-- 初回ガイド（精製プラントの案内） -->
@@ -1108,7 +1153,7 @@
       const box = document.getElementById('cameo');
       if (cameoBusy || !box || document.hidden) return;
       if (document.getElementById('imgViewer').classList.contains('open') || document.getElementById('commonLevelUpModal')) return;
-      if (['noMoneyModal', 'firstJewelModal', 'guideModal', 'talkOv'].some(id => document.getElementById(id).style.display === 'flex')) return;
+      if (['noMoneyModal', 'firstJewelModal', 'guideModal', 'navGuide', 'talkOv'].some(id => document.getElementById(id).style.display === 'flex')) return;
       const { k, c, text } = pickCameo();
       lastCh = k; cameoBusy = true;
       const left = Math.random() < .5;
@@ -1334,7 +1379,7 @@
     let talk = null;
     function tryTalk(key, tries) {
       if (talk || gameState['okino' + (key === 'ev1' ? 'Ev1' : 'Ev2')]) return;
-      const busy = ['noMoneyModal', 'firstJewelModal', 'guideModal'].some(id => document.getElementById(id).style.display === 'flex')
+      const busy = ['noMoneyModal', 'firstJewelModal', 'guideModal', 'navGuide'].some(id => document.getElementById(id).style.display === 'flex')
         || document.getElementById('commonLevelUpModal') || document.getElementById('imgViewer').classList.contains('open')
         || document.getElementById('drillOv').classList.contains('open');
       if (busy) { if (tries < 40) setTimeout(() => tryTalk(key, tries + 1), 1500); return; }
@@ -1380,20 +1425,42 @@
     function countMineAndGuide() {
       gameState.mineCount = (gameState.mineCount || 0) + 1;
       saveGameState();
-      if (!gameState.guideRefinery && gameState.mineCount >= 20) setTimeout(() => tryShowRefineryGuide(0), 2000);
+      if (!gameState.guideRefinery && gameState.mineCount >= 39) setTimeout(() => tryShowRefineryGuide(0), 1800);   // 初回の採掘が39回たまったら、精製ナビを出す
     }
     function tryShowRefineryGuide(tries) {
       if (gameState.guideRefinery) return;
+      if (RE.tutorialActive()) return;   // チュートリアル中は出さない（終わってから、次の採掘で改めて判定）
       const busy = ['noMoneyModal', 'firstJewelModal', 'talkOv'].some(id => document.getElementById(id).style.display === 'flex')
         || document.getElementById('commonLevelUpModal') || document.getElementById('imgViewer').classList.contains('open')
         || document.getElementById('drillOv').classList.contains('open');
       if (busy) { if (tries < 20) setTimeout(() => tryShowRefineryGuide(tries + 1), 1500); return; }
-      gameState.guideRefinery = true; saveGameState();
-      document.getElementById('guide-avatar').src = 'chara0_Y.png';
-      document.getElementById('guide-title').innerText = 'たくさん掘れたね！';
-      document.getElementById('guide-text').innerText = '採掘物（泥）がたまってきたよ。\n精製プラントに進んで、レアアース元素を取り出してみよう！';
-      document.getElementById('guideModal').style.display = 'flex';
+      gameState.guideRefinery = true; saveGameState();   // 初回のみ
+      showNavGuide();
     }
+    // ランタン＆セリウムがぴょんと登場 → 下部の「精製」ボタンを明るくして赤丸で囲む
+    function layoutNavGuide() {
+      const ov = document.getElementById('navGuide'), btn = document.getElementById('nav-refine');
+      if (!ov || !btn || ov.style.display !== 'flex') return;
+      const o = ov.getBoundingClientRect(), r = btn.getBoundingClientRect();
+      const ring = document.getElementById('ng-ring'), arrow = document.getElementById('ng-arrow'), stack = document.getElementById('ng-stack');
+      const w = r.width * 1.36, h = r.height * 1.36, cx = r.left - o.left + r.width / 2, cy = r.top - o.top + r.height / 2;
+      ring.style.cssText = `left:${cx - w / 2}px;top:${cy - h / 2}px;width:${w}px;height:${h}px`;
+      arrow.style.cssText = `left:${cx - 12}px;top:${cy - h / 2 - 28}px;width:24px;text-align:center`;
+      stack.style.bottom = (o.bottom - (cy - h / 2) + 28) + 'px';
+    }
+    function showNavGuide() {
+      const ov = document.getElementById('navGuide'); if (!ov) return;
+      ov.style.display = 'flex';
+      document.getElementById('nav-refine').classList.add('ng-hl');
+      layoutNavGuide();
+      playSeById('se-unlock');
+    }
+    function closeNavGuide() {
+      document.getElementById('navGuide').style.display = 'none';
+      document.getElementById('nav-refine').classList.remove('ng-hl');
+    }
+    function goNavRefine() { closeNavGuide(); goToRefinery(); }
+    addEventListener('resize', layoutNavGuide);
     function closeGuideModal() { document.getElementById('guideModal').style.display = 'none'; }
 
     function showFirstJewelModal(arg) {   // 1個でも複数でも、出た分すべての画像・名前を紹介（同じ石は ×個数 にまとめる）
