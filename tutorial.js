@@ -8,11 +8,11 @@
        3) 画面の再描画で押す対象が差し替わっても、探し直して追従する
        4) ブラウザの「戻る」(bfcache復元)で状態がずれないよう、復元時は再読み込みする
        5) ホームの .overlay ポップアップも「開いている間は待つ」対象に追加
-   ・演出：BGM_tutorial.ogg（ページをまたいで続きから再生）、SE（peta / kira / kingaku / 50ren）、
+   ・演出：BGM_tutorial.ogg（各ページで最初から再生・ループ）、SE（peta / kira / kingaku / 50ren）、
            タイプライター表示、進捗バー、波紋とキラキラ、完了時の紙吹雪
    ・BGMは各ページの「🎵 ON/OFF」ボタンに連動。チュートリアル中はページ本来のBGMを止め、終了/スキップで元のBGMへ戻す */
 (() => {
-  const KEY = 'rareEarthTutorialStep', DONE = 'rareEarthTutorialDone', BGM_T = 'rareEarthTutBgmT';
+  const KEY = 'rareEarthTutorialStep', DONE = 'rareEarthTutorialDone';
   // ★ チュートリアルを最後まで見終えたときの「ごほうび」ゴールド。0 にすると支給なし（金額はここだけ変えればOK）
   const REWARD_GOLD = 1000;
   const REW_HINT = REWARD_GOLD > 0 ? 'おしまいまで進むと、ごほうび（' + REWARD_GOLD.toLocaleString() + 'G）がもらえるよ！' : '';
@@ -49,7 +49,6 @@
   const playSE = n => { const a = SE[n]; if (!a) return; try { a.currentTime = 0; } catch (e) {} const p = a.play(); if (p && p.catch) p.catch(() => {}); };
 
   const tbgm = new Audio('BGM_tutorial.ogg'); tbgm.loop = true; tbgm.volume = .35; tbgm.preload = 'auto';
-  try { const t = parseFloat(sessionStorage.getItem(BGM_T)); if (t > 0) tbgm.addEventListener('loadedmetadata', () => { try { tbgm.currentTime = t % (tbgm.duration || 1e9); } catch (e) {} }, { once: true }); } catch (e) {}
   const PAGE_BGM = /^bgm(-mine)?$/;                 // 各ページ本来のBGM（効果音・イベントBGMは対象外）
   const pageBgm = () => document.querySelector('audio#bgm, audio#bgm-mine');
   const pageMuted = () => { const b = document.getElementById('bgm-btn'); return !!(b && b.classList.contains('muted')); };
@@ -80,13 +79,11 @@
       tbgm.volume = Math.max(0, tbgm.volume - v0 / 10);
       if (tbgm.volume <= .001) { clearInterval(iv); tbgm.pause(); }
     }, 60);
-    try { sessionStorage.removeItem(BGM_T); } catch (e) {}
     if (!pageMuted()) { const pb = pageBgm(); if (pb) pb.play().catch(() => {}); }
   }
   const bb0 = document.getElementById('bgm-btn');
   if (bb0) new MutationObserver(syncBgm).observe(bb0, { attributes: true, attributeFilter: ['class'] });
   document.addEventListener('visibilitychange', syncBgm);
-  addEventListener('pagehide', () => { try { if (bgmLock) sessionStorage.setItem(BGM_T, String(tbgm.currentTime)); } catch (e) {} });
   addEventListener('pageshow', e => { if (e.persisted) location.reload(); });   // 戻る操作で古い状態が復元されたときは作り直す
   // ページの「🎵 ON/OFF」表示が確定する load を待つ。ただし画像が重くて load が遅れても、1.2秒で始める
   if (document.readyState === 'complete') setTimeout(startBgm, 80); else { addEventListener('load', () => setTimeout(startBgm, 80)); setTimeout(startBgm, 1200); }
@@ -209,7 +206,7 @@
     const fg = h('fg'), pn = h('pn');
     if (hb) hb.style.background = 'transparent';   // 説明だけのステップは、囲った部分も押せないようにする
     const total = STEPS.length;
-    pn.innerHTML = `<img src="navtb.png" alt="" onerror="this.remove()"><div class="bb"><div class="bar"><i style="width:${(i + 1) / total * 100}%"></i></div><small>チュートリアル ${i + 1}/${total}</small><span class="tx"><span class="gh"></span><span class="ty"></span></span>${isMsg ? '<button class="ok">' + (s.last ? 'はじめる！' : 'OK') + '</button>' : ''}</div>`;
+    pn.innerHTML = `<img src="chara0_Y.png" alt="" onerror="this.remove()"><div class="bb"><div class="bar"><i style="width:${(i + 1) / total * 100}%"></i></div><small>チュートリアル ${i + 1}/${total}</small><span class="tx"><span class="gh"></span><span class="ty"></span></span>${isMsg ? '<button class="ok">' + (s.last ? 'はじめる！' : 'OK') + '</button>' : ''}</div>`;
     // 文字を1文字ずつ表示（先に全文を透明で置いて高さを確保し、パネルが伸び縮みしないようにする）。バブルをタップで全文表示
     const gh = pn.querySelector('.gh'), ty = pn.querySelector('.ty');
     gh.textContent = s.text;
@@ -264,7 +261,7 @@
     ov = document.createElement('div'); ov.id = 'tut-ov'; document.body.appendChild(ov);
     const pn = h('pn'), reMissing = typeof RE === 'undefined';
     pn.style.bottom = 'calc(5rem + env(safe-area-inset-bottom,0px))';
-    pn.innerHTML = `<img src="navtb.png" alt="" onerror="this.remove()"><div class="bb"><small>チュートリアルが進めません</small>${reMissing ? '「areaconfig.js」が読み込めていません。ゲームの元のフォルダ（画像などが入っている場所）にファイルを置いて、開き直してください。' : 'このステップのボタンが見つかりませんでした。ページを再読み込みしてやり直すか、スキップしてください。'}<small style="margin-top:.4rem">（対象: ${STEPS[i].sel || '-'}）</small><button class="ok">スキップ</button></div>`;
+    pn.innerHTML = `<img src="chara0_Y.png" alt="" onerror="this.remove()"><div class="bb"><small>チュートリアルが進めません</small>${reMissing ? '「areaconfig.js」が読み込めていません。ゲームの元のフォルダ（画像などが入っている場所）にファイルを置いて、開き直してください。' : 'このステップのボタンが見つかりませんでした。ページを再読み込みしてやり直すか、スキップしてください。'}<small style="margin-top:.4rem">（対象: ${STEPS[i].sel || '-'}）</small><button class="ok">スキップ</button></div>`;
     pn.querySelector('.ok').onclick = () => finish();
   }
   // 現在のステップとは別の画面にいるとき：続きの画面へ案内（暗幕なし・操作は妨げない）
@@ -272,7 +269,7 @@
     const s = STEPS[i], label = PAGE_LABEL[norm(s.page)] || norm(s.page);
     ov = document.createElement('div'); ov.id = 'tut-ov'; document.body.appendChild(ov);
     const pn = h('pn'); pn.style.bottom = 'calc(5rem + env(safe-area-inset-bottom,0px))';
-    pn.innerHTML = `<img src="navtb.png" alt="" onerror="this.remove()"><div class="bb"><small>チュートリアルの途中だよ（${i + 1}/${STEPS.length}）</small>続きは「${label}」画面だよ。いっしょに続けよう！<div class="row"><button class="ok sub">スキップ</button><button class="ok go">続きへ</button></div></div>`;
+    pn.innerHTML = `<img src="chara0_Y.png" alt="" onerror="this.remove()"><div class="bb"><small>チュートリアルの途中だよ（${i + 1}/${STEPS.length}）</small>続きは「${label}」画面だよ。いっしょに続けよう！<div class="row"><button class="ok sub">スキップ</button><button class="ok go">続きへ</button></div></div>`;
     pn.querySelector('.sub').onclick = () => finish();
     pn.querySelector('.go').onclick = () => { playSE('peta'); setTimeout(() => { location.href = s.page; }, 120); };
   }
