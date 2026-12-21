@@ -206,7 +206,7 @@
     const fg = h('fg'), pn = h('pn');
     if (hb) hb.style.background = 'transparent';   // 説明だけのステップは、囲った部分も押せないようにする
     const total = STEPS.length;
-    pn.innerHTML = `<img src="chara_La_Ce.png" alt="" onerror="this.remove()"><div class="bb"><div class="bar"><i style="width:${(i + 1) / total * 100}%"></i></div><small>チュートリアル ${i + 1}/${total}</small><span class="tx"><span class="gh"></span><span class="ty"></span></span>${isMsg ? '<button class="ok">' + (s.last ? 'はじめる！' : 'OK') + '</button>' : ''}</div>`;
+    pn.innerHTML = `<img src="chara_nav_Er1.png.png" alt="" onerror="this.remove()"><div class="bb"><div class="bar"><i style="width:${(i + 1) / total * 100}%"></i></div><small>チュートリアル ${i + 1}/${total}</small><span class="tx"><span class="gh"></span><span class="ty"></span></span>${isMsg ? '<button class="ok">' + (s.last ? 'はじめる！' : 'OK') + '</button>' : ''}</div>`;
     // 文字を1文字ずつ表示（先に全文を透明で置いて高さを確保し、パネルが伸び縮みしないようにする）。バブルをタップで全文表示
     const gh = pn.querySelector('.gh'), ty = pn.querySelector('.ty');
     gh.textContent = s.text;
@@ -261,7 +261,7 @@
     ov = document.createElement('div'); ov.id = 'tut-ov'; document.body.appendChild(ov);
     const pn = h('pn'), reMissing = typeof RE === 'undefined';
     pn.style.bottom = 'calc(5rem + env(safe-area-inset-bottom,0px))';
-    pn.innerHTML = `<img src="chara_La_Ce.png" alt="" onerror="this.remove()"><div class="bb"><small>チュートリアルが進めません</small>${reMissing ? '「areaconfig.js」が読み込めていません。ゲームの元のフォルダ（画像などが入っている場所）にファイルを置いて、開き直してください。' : 'このステップのボタンが見つかりませんでした。ページを再読み込みしてやり直すか、スキップしてください。'}<small style="margin-top:.4rem">（対象: ${STEPS[i].sel || '-'}）</small><button class="ok">スキップ</button></div>`;
+    pn.innerHTML = `<img src="chara_nav_Er1.png.png" alt="" onerror="this.remove()"><div class="bb"><small>チュートリアルが進めません</small>${reMissing ? '「areaconfig.js」が読み込めていません。ゲームの元のフォルダ（画像などが入っている場所）にファイルを置いて、開き直してください。' : 'このステップのボタンが見つかりませんでした。ページを再読み込みしてやり直すか、スキップしてください。'}<small style="margin-top:.4rem">（対象: ${STEPS[i].sel || '-'}）</small><button class="ok">スキップ</button></div>`;
     pn.querySelector('.ok').onclick = () => finish();
   }
   // 現在のステップとは別の画面にいるとき：続きの画面へ案内（暗幕なし・操作は妨げない）
@@ -269,7 +269,7 @@
     const s = STEPS[i], label = PAGE_LABEL[norm(s.page)] || norm(s.page);
     ov = document.createElement('div'); ov.id = 'tut-ov'; document.body.appendChild(ov);
     const pn = h('pn'); pn.style.bottom = 'calc(5rem + env(safe-area-inset-bottom,0px))';
-    pn.innerHTML = `<img src="chara_La_Ce.png" alt="" onerror="this.remove()"><div class="bb"><small>チュートリアルの途中だよ（${i + 1}/${STEPS.length}）</small>続きは「${label}」画面だよ。いっしょに続けよう！<div class="row"><button class="ok sub">スキップ</button><button class="ok go">続きへ</button></div></div>`;
+    pn.innerHTML = `<img src="chara_nav_Er1.png.png" alt="" onerror="this.remove()"><div class="bb"><small>チュートリアルの途中だよ（${i + 1}/${STEPS.length}）</small>続きは「${label}」画面だよ。いっしょに続けよう！<div class="row"><button class="ok sub">スキップ</button><button class="ok go">続きへ</button></div></div>`;
     pn.querySelector('.sub').onclick = () => finish();
     pn.querySelector('.go').onclick = () => { playSE('peta'); setTimeout(() => { location.href = s.page; }, 120); };
   }
