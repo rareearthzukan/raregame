@@ -371,6 +371,39 @@
     .hl-chip span { display: block; font-size: .72rem; color: #fff; }
     .hl-conf { position: absolute; top: -.6rem; font-size: 1.2rem; pointer-events: none; animation: hlFall 1.6s ease-in forwards; }
     @keyframes hlFall { 0% { transform: translateY(0) rotate(0); opacity: 1; } 100% { transform: translateY(14rem) rotate(360deg); opacity: 0; } }
+
+    /* ─── 元素メダル ─── */
+    .coin { --size: 56px; position: relative; width: var(--size); height: var(--size); display: inline-block; flex: none;
+      background: url("coin_base.png") center / contain no-repeat; }
+    .coin img { position: absolute; left: 50%; top: 49%; width: 62%; height: 62%; transform: translate(-50%, -50%); object-fit: contain;
+      filter: drop-shadow(0 1px 1px rgba(120,60,0,.45)); pointer-events: none; }
+    .coin.big { --size: 240px; }
+    .coin.sm { --size: 40px; }
+    .coin.locked { filter: grayscale(1) brightness(.3); opacity: .6; }
+    .coin.drop { animation: coin-drop .6s cubic-bezier(.3,1.6,.5,1) both; }
+    @keyframes coin-drop { from { transform: translateY(-60px) rotate(-180deg); opacity: 0; } to { transform: none; opacity: 1; } }
+    #coin-toast { position: fixed; left: 50%; top: 24%; transform: translateX(-50%) scale(.9); z-index: 400; pointer-events: none; opacity: 0;
+      width: 88%; max-width: 20rem; text-align: center; background: rgba(22,33,62,.96); border: 2px solid #ffde59; border-radius: 1rem;
+      padding: .7rem .6rem; box-shadow: 0 0 18px rgba(255,222,89,.55); transition: opacity .25s, transform .25s; }
+    #coin-toast.show { opacity: 1; transform: translateX(-50%) scale(1); }
+    #coin-toast .ct-coins { display: flex; flex-wrap: wrap; justify-content: center; gap: .2rem; margin-bottom: .3rem; }
+    #coin-toast .ct-title { font-size: 1rem; font-weight: 900; color: #ffde59; }
+    #coin-toast .ct-sub { font-size: .74rem; color: #dcdde1; margin-top: .15rem; line-height: 1.5; }
+    .coin-open { width: 100%; margin-top: .45rem; border: none; border-radius: .8rem; padding: .5rem; font-family: inherit; font-weight: 900; font-size: .85rem;
+      color: #5a3a00; background: linear-gradient(180deg, #ffe066, #f5a623); border-bottom: .2rem solid #b8700a; cursor: pointer; touch-action: manipulation; position: relative; z-index: 25; }
+    .coin-open:active { transform: translateY(.1rem); }
+    .cb-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: .35rem .2rem; margin: .5rem 0; }
+    .cb-cell { display: flex; flex-direction: column; align-items: center; font-size: .62rem; color: #dcdde1; border-radius: .6rem; padding: .15rem 0; position: relative; }
+    .cb-cell .coin { --size: 3.4rem; }
+    .cb-cell.pickable { background: rgba(255,222,89,.18); outline: 2px dashed #ffde59; cursor: pointer; }
+    .cb-cell.picked { background: rgba(255,222,89,.4); outline: 2px solid #ffde59; }
+    .cb-num { position: absolute; right: .3rem; top: 0; background: #e84118; color: #fff; border-radius: .6rem; font-size: .6rem; padding: 0 .3rem; font-weight: 900; }
+    .cb-set { display: flex; align-items: center; gap: .3rem; background: rgba(255,255,255,.06); border-radius: .7rem; padding: .3rem .4rem; margin-top: .3rem; text-align: left; }
+    .cb-set .coin { --size: 2rem; }
+    .cb-set .nm { flex: 1; font-size: .72rem; font-weight: bold; line-height: 1.35; }
+    .cb-set .st { font-size: .66rem; color: #ffde59; white-space: nowrap; }
+    .cb-btns { display: flex; gap: .4rem; margin-top: .5rem; }
+    .cb-btns button { flex: 1; border: none; border-radius: .8rem; padding: .45rem; font-family: inherit; font-weight: 900; font-size: .8rem; cursor: pointer; position: relative; z-index: 25; }
   </style>
 </head>
 <body>
@@ -459,6 +492,7 @@
         <div class="card card-inv">
           <div class="card-title">📦 所持元素コレクション</div>
           <div class="inventory-list" id="inventory-box"></div>
+          <button class="coin-open" onclick="openCoinBook()">🪙 元素メダルずかん <span id="coin-open-count"></span></button>
         </div>
 
         <div class="tb-guide-card">
@@ -495,6 +529,10 @@
     </div>
 
     <!-- モーダル（共通） -->
+    <div id="coinBook" class="modal-overlay" style="display: none;" onclick="if(event.target===this)closeCoinBook()">
+      <div class="modal-content" id="coinBookInner" style="max-height:92vh; overflow-y:auto;"></div>
+    </div>
+
     <div id="minigameModal" class="modal-overlay" style="display: none;">
       <div class="modal-content" id="modal-content-inner">
       </div>
@@ -637,11 +675,156 @@
       { name: 'モスコビウム', symbol: 'Mc', num: 115 }, { name: 'リバモリウム', symbol: 'Lv', num: 116 }, { name: 'テネシン', symbol: 'Ts', num: 117 }, { name: 'オガネソン', symbol: 'Og', num: 118 }
     ];
 
+    // ═══ 元素メダル（精製したとき、まれに出る）═══
+    const COIN_RATE = 1 / 8;        // 精製1個あたり、メダルが出る確率
+    const COIN_PITY = 10;           // これだけ連続で出ないと、次は必ず出る
+    const COIN_SHARDS_NEED = 3;     // かぶったメダルの「かけら」がこの数たまると、好きなメダルと交換できる
+    // セット報酬。furniture は home.html 側の家具ID（あとで本物のIDに書きかえてください）
+    const COIN_SETS = [
+      { id: 'glow',   name: 'ふんわり光るランプ',     keys: ['Eu', 'Tb', 'Y'],  furniture: 'TODO_lamp_glow' },
+      { id: 'magnet', name: 'ぷかぷか浮く磁石テーブル', keys: ['Nd', 'Dy', 'Sm'], furniture: 'TODO_table_magnet' },
+      { id: 'glass',  name: 'ステンドグラスの窓',     keys: ['Ce', 'La', 'Pr'], furniture: 'TODO_window_glass' }
+    ];
+    function coinInit() {
+      if (!gameState.coins) gameState.coins = {};
+      if (!gameState.coinShards) gameState.coinShards = 0;
+      if (!gameState.coinPity) gameState.coinPity = 0;
+      if (!gameState.coinSetsDone) gameState.coinSetsDone = {};
+      if (!gameState.coinRewards) gameState.coinRewards = [];
+    }
+    coinInit();
+    function coinHTML(k, cls = '', style = '') {
+      const m = elementsMaster[k];
+      return `<div class="coin ${cls}" style="${style}"><img src="${m.img}" alt="${m.name}のメダル" onerror="this.style.visibility='hidden'"></div>`;
+    }
+    // 精製したカードごとに抽選。出たら、そのカードの元素のメダルになる
+    function rollCoins(cards) {
+      coinInit();
+      const got = [];
+      cards.forEach(k => {
+        gameState.coinPity++;
+        if (gameState.coinPity >= COIN_PITY || Math.random() < COIN_RATE) { got.push(k); gameState.coinPity = 0; }
+      });
+      return got;
+    }
+    // 追加。すでに持っているメダルなら「かけら」+1
+    function addCoin(k) {
+      const had = (gameState.coins[k] || 0) > 0;
+      gameState.coins[k] = (gameState.coins[k] || 0) + 1;
+      if (had) { gameState.coinShards++; return 'dup'; }
+      return 'new';
+    }
+    // セットがそろったか調べる（そろったセットを返す。報酬は gameState.coinRewards に記録）
+    function checkCoinSets() {
+      const done = [];
+      COIN_SETS.forEach(set => {
+        if (gameState.coinSetsDone[set.id]) return;
+        if (set.keys.every(k => (gameState.coins[k] || 0) > 0)) {
+          gameState.coinSetsDone[set.id] = true;
+          gameState.coinRewards.push({ setId: set.id, furniture: set.furniture });
+          done.push(set);
+        }
+      });
+      return done;
+    }
+    function updateCoinCount() {
+      coinInit();
+      const own = allKeys.filter(k => (gameState.coins[k] || 0) > 0).length;
+      const el = document.getElementById('coin-open-count');
+      if (el) el.textContent = `(${own}/${allKeys.length})` + (gameState.coinShards >= COIN_SHARDS_NEED ? ' ✨交換できるよ' : '');
+    }
+
+    // メダル獲得のお知らせ（画面の上にぽんと出て、自動で消える。順番待ちつき）
+    let coinToastQ = [], coinToastBusy = false;
+    function queueCoinToast(res, sets, delay) {
+      setTimeout(() => {
+        if (res && res.length) coinToastQ.push({ res });
+        (sets || []).forEach(set => coinToastQ.push({ set }));
+        runCoinToast();
+      }, delay || 0);
+    }
+    function runCoinToast() {
+      if (coinToastBusy) return;
+      const it = coinToastQ.shift();
+      if (!it) return;
+      coinToastBusy = true;
+      const el = document.getElementById('coin-toast');
+      let html, dur;
+      if (it.set) {
+        html = `<div class="ct-coins">${it.set.keys.map((k, i) => coinHTML(k, 'sm drop', `animation-delay:${i * .12}s`)).join('')}</div>
+                <div class="ct-title">🎉 メダルセット達成！</div>
+                <div class="ct-sub">「${it.set.name}」をゲット！</div>`;
+        dur = 3200; playSeById('se-hakusyu', 0.8);
+      } else {
+        const res = it.res, shown = res.slice(0, 8), dup = res.filter(r => r.kind === 'dup').length;
+        const title = res.length === 1
+          ? `🪙 ${elementsMaster[res[0].k].name}のメダルをゲット！`
+          : `🪙 メダルを ${res.length}枚 ゲット！`;
+        const sub = [];
+        if (res.length > shown.length) sub.push(`ほか ${res.length - shown.length}枚`);
+        if (dup) sub.push(`かぶり${dup}枚 → かけら+${dup}（いま${gameState.coinShards}個）`);
+        if (gameState.coinShards >= COIN_SHARDS_NEED) sub.push('かけらがたまった！メダルずかんで好きなメダルと交換できるよ');
+        html = `<div class="ct-coins">${shown.map((r, i) => coinHTML(r.k, 'drop', `animation-delay:${i * .1}s`)).join('')}</div>
+                <div class="ct-title">${title}</div>${sub.length ? `<div class="ct-sub">${sub.join('<br>')}</div>` : ''}`;
+        dur = 2200; playSeById('se-itemget', 0.8);
+      }
+      el.innerHTML = html;
+      el.classList.add('show');
+      setTimeout(() => { el.classList.remove('show'); coinToastBusy = false; setTimeout(runCoinToast, 300); }, dur);
+    }
+
+    // メダルずかん
+    let coinPick = null;
+    function openCoinBook() {
+      coinInit(); coinPick = null; renderCoinBook();
+      document.getElementById('coinBook').style.display = 'flex';
+    }
+    function closeCoinBook() { document.getElementById('coinBook').style.display = 'none'; }
+    function renderCoinBook() {
+      const canSwap = gameState.coinShards >= COIN_SHARDS_NEED;
+      const cells = allKeys.map(k => {
+        const n = gameState.coins[k] || 0, m = elementsMaster[k];
+        const pickable = canSwap && n === 0;
+        return `<div class="cb-cell ${pickable ? 'pickable' : ''} ${coinPick === k ? 'picked' : ''}" ${pickable ? `onclick="pickCoin('${k}')"` : ''}>
+          ${n > 1 ? `<div class="cb-num">×${n}</div>` : ''}
+          ${coinHTML(k, n ? '' : 'locked')}
+          <div>${n ? m.symbol : '？'}</div></div>`;
+      }).join('');
+      const sets = COIN_SETS.map(set => {
+        const have = set.keys.filter(k => (gameState.coins[k] || 0) > 0).length, done = !!gameState.coinSetsDone[set.id];
+        return `<div class="cb-set">${set.keys.map(k => coinHTML(k, (gameState.coins[k] || 0) > 0 ? '' : 'locked')).join('')}
+          <div class="nm">${set.name}</div><div class="st">${done ? '✅ ゲット済み' : `${have}/${set.keys.length}`}</div></div>`;
+      }).join('');
+      const swap = coinPick
+        ? `<div style="margin-top:.4rem; font-size:.8rem; color:#ffde59; font-weight:bold;">${elementsMaster[coinPick].name}のメダルと交換する？（かけら${COIN_SHARDS_NEED}個）</div>
+           <div class="cb-btns"><button style="background:#00fff5;color:#0f3460;" onclick="exchangeCoin('${coinPick}')">交換する</button>
+           <button style="background:#3a4560;color:#fff;" onclick="coinPick=null;renderCoinBook()">やめる</button></div>`
+        : '';
+      document.getElementById('coinBookInner').innerHTML = `
+        <div class="modal-title">🪙 元素メダルずかん</div>
+        <div style="font-size:.74rem; color:#dcdde1; line-height:1.5;">精製すると、ときどきメダルが出るよ。同じメダルがかぶると「かけら」になって、${COIN_SHARDS_NEED}個たまると好きなメダルと交換できる！</div>
+        <div style="font-size:.8rem; margin-top:.3rem;">💎 かけら <b style="color:#ffde59;">${gameState.coinShards}</b> / ${COIN_SHARDS_NEED}${canSwap ? '　<span style="color:#ffde59;">→ 光っているメダルをタップ</span>' : ''}</div>
+        <div class="cb-grid">${cells}</div>${swap}
+        <div style="font-size:.8rem; font-weight:bold; color:#ffde59; margin-top:.5rem; text-align:left;">🎁 セットでもらえる家具</div>${sets}
+        <button class="btn" style="margin-top:.7rem; background:#00fff5; color:#0f3460;" onclick="closeCoinBook()">とじる</button>`;
+    }
+    function pickCoin(k) { coinPick = (coinPick === k ? null : k); renderCoinBook(); }
+    function exchangeCoin(k) {
+      if (gameState.coinShards < COIN_SHARDS_NEED || (gameState.coins[k] || 0) > 0) return;
+      gameState.coinShards -= COIN_SHARDS_NEED;
+      gameState.coins[k] = 1;
+      const sets = checkCoinSets();
+      localStorage.setItem('rareEarthGameState', JSON.stringify(gameState));
+      coinPick = null; renderCoinBook(); updateCoinCount();
+      queueCoinToast([], sets, 300);
+    }
+
     function updateUI() {
       document.getElementById('money').innerText = gameState.money.toLocaleString();
       document.getElementById('level').innerText = gameState.level;
       document.getElementById('exp').innerText = (gameState.exp || 0).toLocaleString();
       document.getElementById('mud').innerText = gameState.mudStock;
+      try { updateCoinCount(); } catch (e) {}
 
       updateRefineButtons();
       updateMudMix();
@@ -1197,6 +1380,9 @@
       cards.forEach((k, i) => {
         if (!chanceIdx.includes(i)) gameState.elements[k] = (gameState.elements[k] || 0) + 1;
       });
+      // メダル抽選（出たカードの元素のメダルになる）
+      const coinRes = rollCoins(cards).map(k => ({ k, kind: addCoin(k) }));
+      const coinSets = checkCoinSets();
       const exp = BASE_EXP_PER_ITEM * n;
       // 経験値の加算とレベルアップ判定（共通表）。解放のお知らせは、ミニゲーム／イベントが終わってから表示
       const lvBefore = RE.addExp(gameState, exp, { frac: 0.08 });   // 精製の上限 8%
@@ -1207,6 +1393,10 @@
       updateUI();
       window.Stamp&&Stamp.report('refine');   // スタンプカード：精製した
 
+      if (coinRes.length || coinSets.length) {
+        const gapMs = n === 5 ? 150 : 85;
+        queueCoinToast(coinRes, coinSets, n === 1 ? 900 : (n < 50 ? (n - 1) * gapMs + 1700 : 800));
+      }
       const shownIdx = Math.max(0, cards.findIndex((k, i) => !chanceIdx.includes(i)));
       const shown = cards[shownIdx];
 
@@ -1716,6 +1906,7 @@
     updateUI();
     RE.initCommon(gameState, { page: 'seisei', busy: seiseiBusy, exclude: SEISEI_OWN_REPORTS, delay: 1200 });
   </script>
+  <div id="coin-toast" aria-live="polite"></div>
   <div id="rfx-band" aria-hidden="true"></div>
   <div id="chance-banner" aria-hidden="true"></div>
 <script src="stampcard.js"></script>
