@@ -12,9 +12,9 @@
   //   超レア : どの産地でも出やすい元素になっていない Pm・Tm（南鳥島でしか出やすくならない）
   //   かぶったメダル1枚 = dup 個のかけら ／ 好きなメダル1枚と交換 = (その元素の dup) × 3 個
   const TIERS = [
-    { id: 'common', name: 'ふつう', dup: 1, keys: ['La', 'Ce', 'Pr', 'Nd', 'Sm', 'Sc'] },
-    { id: 'rare',   name: 'レア',   dup: 2, keys: ['Y', 'Eu', 'Gd', 'Tb', 'Dy', 'Ho', 'Er', 'Yb', 'Lu'] },
-    { id: 'ultra',  name: '超レア', dup: 4, keys: ['Pm', 'Tm'] }
+    { id: 'common', name: 'ふつう', stars: 1, dup: 1, keys: ['La', 'Ce', 'Pr', 'Nd', 'Sm', 'Sc'] },
+    { id: 'rare',   name: 'レア',   stars: 2, dup: 2, keys: ['Y', 'Eu', 'Gd', 'Tb', 'Dy', 'Ho', 'Er', 'Yb', 'Lu'] },
+    { id: 'ultra',  name: '超レア', stars: 3, dup: 4, keys: ['Pm', 'Tm'] }
   ];
 
   // ───── ごほうび家具 ─────
@@ -49,7 +49,10 @@
     cg_deepship:      { name: '地球深部探査船',               emoji: '🛳️', bonus: 1.2, size: 64, y: 90 }
   };
 
-  // ───── セット（keys の元素のメダルが各 need 枚そろうと reward がもらえる）─────
+  // ───── セット ─────
+  //   ふつうのセット : keys の元素のメダルを、プレイヤーがケースに各 need 枚はめて「完成」させる（はめたメダルは消費される）
+  //   requires      : そのセットを完成させるまで、このセットは開かない（ミッシュメタルのLv順）
+  //   collect: true : 大型セット。メダルは消費せず、これまでに手に入れたことがある元素で自動的に点灯する（受け取りは手動）
   const MISCH = ['La', 'Ce', 'Pr', 'Nd'];
   const HEAVY = ['Y', 'Pm', 'Eu', 'Gd', 'Tb', 'Dy', 'Ho', 'Er', 'Tm', 'Yb', 'Lu'];
   const LIGHT = ['La', 'Ce', 'Pr', 'Nd', 'Sm', 'Sc'];
@@ -72,15 +75,15 @@
     { grp: '4〜5種セット', id: 's_mudsep',     name: '解泥装置セット（深海の泥の仲間）',         keys: ['Dy', 'Tb', 'Y', 'Eu', 'Gd'],   reward: ['cg_mudsep'] },
     // ── ミッシュメタルチーム（La・Ce・Pr・Nd を各◯枚。重機が1台ずつ増えていく）──
     { grp: 'ミッシュメタルチーム', id: 'm1', name: 'ミッシュメタルチーム Lv1（各1枚）', keys: MISCH, need: 1, reward: ['cg_loader'] },
-    { grp: 'ミッシュメタルチーム', id: 'm2', name: 'ミッシュメタルチーム Lv2（各2枚）', keys: MISCH, need: 2, reward: ['cg_excavator'] },
-    { grp: 'ミッシュメタルチーム', id: 'm3', name: 'ミッシュメタルチーム Lv3（各3枚）', keys: MISCH, need: 3, reward: ['cg_bulldozer'] },
-    { grp: 'ミッシュメタルチーム', id: 'm4', name: 'ミッシュメタルチーム Lv4（各4枚）', keys: MISCH, need: 4, reward: ['cg_crusher'] },
-    { grp: 'ミッシュメタルチーム', id: 'm5', name: 'ミッシュメタルチーム Lv5（各5枚）', keys: MISCH, need: 5, reward: ['cg_tbm'] },
-    { grp: 'ミッシュメタルチーム', id: 'm6', name: 'ミッシュメタルチーム Lv6（各6枚）', keys: MISCH, need: 6, reward: ['cg_dumptruck'] },
+    { grp: 'ミッシュメタルチーム', id: 'm2', name: 'ミッシュメタルチーム Lv2（各2枚）', keys: MISCH, need: 2, requires: 'm1', reward: ['cg_excavator'] },
+    { grp: 'ミッシュメタルチーム', id: 'm3', name: 'ミッシュメタルチーム Lv3（各3枚）', keys: MISCH, need: 3, requires: 'm2', reward: ['cg_bulldozer'] },
+    { grp: 'ミッシュメタルチーム', id: 'm4', name: 'ミッシュメタルチーム Lv4（各4枚）', keys: MISCH, need: 4, requires: 'm3', reward: ['cg_crusher'] },
+    { grp: 'ミッシュメタルチーム', id: 'm5', name: 'ミッシュメタルチーム Lv5（各5枚）', keys: MISCH, need: 5, requires: 'm4', reward: ['cg_tbm'] },
+    { grp: 'ミッシュメタルチーム', id: 'm6', name: 'ミッシュメタルチーム Lv6（各6枚）', keys: MISCH, need: 6, requires: 'm5', reward: ['cg_dumptruck'] },
     // ── 大型セット ──
-    { grp: '大型セット', id: 'big_light', name: '軽レアアース 全6種',  keys: LIGHT, reward: ['cg_rainbowgarden', 'cg_panel_light'] },
-    { grp: '大型セット', id: 'big_heavy', name: '重レアアース 全11種', keys: HEAVY, reward: ['cg_drillship', 'cg_panel_heavy'] },
-    { grp: '大型セット', id: 'big_all',   name: '17元素 全部',         keys: ALL17, reward: ['cg_deepship'] }
+    { grp: '大型セット', id: 'big_light', collect: true, name: '軽レアアース 全6種',  keys: LIGHT, reward: ['cg_rainbowgarden', 'cg_panel_light'] },
+    { grp: '大型セット', id: 'big_heavy', collect: true, name: '重レアアース 全11種', keys: HEAVY, reward: ['cg_drillship', 'cg_panel_heavy'] },
+    { grp: '大型セット', id: 'big_all', collect: true,   name: '17元素 全部',         keys: ALL17, reward: ['cg_deepship'] }
   ];
 
   g.CG = { TIERS: TIERS, ITEMS: ITEMS, SETS: SETS };
