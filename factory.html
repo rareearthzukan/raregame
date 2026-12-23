@@ -895,6 +895,18 @@
       if (gameState.products[r.id] === undefined) gameState.products[r.id] = 0;
     });
 
+    // craftedProducts  : 製造したことがある製品（「未発見」の判定に使う）
+    // seenStoryEvents : 初回製造イベントを表示済みの製品
+    // 旧セーブデータは craftedProducts ＝ イベント表示済み なので、最初の1回だけ引き継ぐ
+    if (!gameState.seenStoryEvents) {
+      gameState.seenStoryEvents = Object.assign({}, gameState.craftedProducts);
+    }
+    // 修正前に製造して在庫が残っている製品は、製造済みにする
+    recipes.forEach(r => {
+      if (gameState.products[r.id] > 0) gameState.craftedProducts[r.id] = true;
+    });
+    saveGameState();
+
     function canCraft(recipe) {
       if (gameState.level < recipe.minLevel) return false;
       for (let mat in recipe.materials) {
@@ -2635,11 +2647,10 @@
     };
 
     function checkFirstCraftEvent(recipe) {
+      gameState.craftedProducts[recipe.id] = true;   // イベントの有無に関係なく製造済みにする
       const ev = FIRST_CRAFT_EVENTS[recipe.id];
-      if (!ev) return false;
-      if (!gameState.craftedProducts) gameState.craftedProducts = {};
-      if (gameState.craftedProducts[recipe.id]) return false;
-      gameState.craftedProducts[recipe.id] = true;
+      if (!ev || gameState.seenStoryEvents[recipe.id]) return false;
+      gameState.seenStoryEvents[recipe.id] = true;
       showStoryEvent(ev.title, ev.image, ev.text);
       return true;
     }
