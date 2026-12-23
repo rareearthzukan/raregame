@@ -388,6 +388,8 @@
     #coin-toast.show { opacity: 1; transform: translateX(-50%) scale(1); }
     #coin-toast .ct-coins { display: flex; flex-wrap: wrap; justify-content: center; gap: .2rem; margin-bottom: .3rem; }
     #coin-toast .ct-title { font-size: 1rem; font-weight: 900; color: #ffde59; }
+    #coin-toast .ct-link { pointer-events: auto; cursor: pointer; touch-action: manipulation; border: none; border-radius: .6rem; padding: .2rem .55rem; margin: 0 .1rem;
+      font-family: inherit; font-weight: 900; font-size: .78rem; color: #0f3460; background: #00fff5; box-shadow: 0 2px 0 #009e98; }
     #coin-toast .ct-sub { font-size: .74rem; color: #dcdde1; margin-top: .15rem; line-height: 1.5; }
     .coin-open { width: 100%; margin-top: .45rem; border: none; border-radius: .8rem; padding: .5rem; font-family: inherit; font-weight: 900; font-size: .85rem;
       color: #5a3a00; background: linear-gradient(180deg, #ffe066, #f5a623); border-bottom: .2rem solid #b8700a; cursor: pointer; touch-action: manipulation; position: relative; z-index: 25; }
@@ -448,7 +450,9 @@
   <audio id="se-hakusyu" src="SE_hakusyu.mp3" preload="auto"></audio>
   <audio id="se-50ren" src="SE_50ren.mp3" preload="auto"></audio>
   <audio id="se-status" src="SE_status_chiryo.mp3" preload="auto"></audio>   <!-- 5個まとめ：インゴット／粉の演出に重ねる -->
-  <audio id="se-hpabsorb" src="SE_hp_kyushu.mp3" preload="auto"></audio>     <!-- 10個まとめ：インゴット／粉の演出に重ねる -->
+  <audio id="se-hpabsorb" src="SE_hp_kyushu.mp3" preload="auto"></audio>
+  <audio id="se-pappa" src="SE_pappa.mp3" preload="auto"></audio>     <!-- メダルをかけらに分解 -->
+  <audio id="se-kira" src="SE_kira.mp3" preload="auto"></audio>       <!-- かけらでメダルと交換 -->     <!-- 10個まとめ：インゴット／粉の演出に重ねる -->
 
   <div class="phone">
     <!-- ヘッダー -->
@@ -708,6 +712,8 @@
     const COIN_RATE = 1 / 8;        // 1個ずつ精製したときの、メダルが出る確率
     const COIN_RATE_BULK = { 5: 1 / 16, 10: 1 / 32, 50: 1 / 50 };   // まとめ精製（5個・10個・50個）の確率。1個ずつより低い
     const COIN_PITY = 10;           // 1個ずつ精製をこの回数続けて出ないと、次は必ず出る
+    const COIN_GUIDE_TIMES = 3;     // メダルが出たとき、ずかんへのリンク付きの説明を出す回数（それ以降は短い表示だけ）
+    const COIN_SE_VOL = 0.9;        // 分解（SE_pappa）・交換（SE_kira）の音量（0〜1）
     const COIN_SWAP_BASE = 3;       // 交換に必要なかけら ＝ （その元素の段階のかけら価値）× この数
     function cgData() { return window.CG || { TIERS: [], ITEMS: {}, SETS: [] }; }
     function coinTier(k) { return cgData().TIERS.find(t => t.keys.indexOf(k) >= 0) || { id: 'common', name: 'ふつう', stars: 1, dup: 1, keys: [] }; }
@@ -717,6 +723,7 @@
       if (!gameState.coins) gameState.coins = {};          // 手持ちのメダルの数（ケースにはめると減る）
       if (!gameState.coinShards) gameState.coinShards = 0;
       if (!gameState.coinPity) gameState.coinPity = 0;
+      if (!gameState.coinGuideShown) gameState.coinGuideShown = 0;   // 説明付きのお知らせを出した回数
       if (!gameState.coinSetsDone) gameState.coinSetsDone = {};
       if (!gameState.coinSlots) gameState.coinSlots = {};   // ケースにはめたメダル { セットID: { 元素: 枚数 } }
       if (!gameState.coinEver) {                            // これまでに手に入れたことがある元素（大型セットの点灯用）
@@ -828,16 +835,26 @@
         const title = res.length === 1
           ? `🪙 ${elementsMaster[res[0].k].name}のメダルをゲット！`
           : `🪙 メダルを ${res.length}枚 ゲット！`;
+        const guide = (gameState.coinGuideShown || 0) < COIN_GUIDE_TIMES;   // はじめの数回だけ、説明とリンクを出す
         const sub = [];
         if (news) sub.push('✨ はじめて手に入れたメダルだよ！');
-        sub.push('メダルずかんで、セットのケースにはめよう');
-        html = `<div class="ct-coins">${shown.map((r, i) => coinHTML(r.k, 'drop', `animation-delay:${i * .1}s`)).join('')}</div>
-                <div class="ct-title">${title}</div><div class="ct-sub">${sub.join('<br>')}</div>`;
-        dur = 2200; playSeById('se-itemget', 0.8);
+        if (guide) sub.push('<button class="ct-link" onclick="openCoinBookFromToast()">メダルずかん</button>でセットのケースにはめよう');
+        html = `<div class="ct-coins">${shown.map((r, i) => coinHTML(r.k, guide ? 'drop' : 'sm drop', `animation-delay:${i * .1}s`)).join('')}</div>
+                <div class="ct-title">${title}</div>${sub.length ? `<div class="ct-sub">${sub.join('<br>')}</div>` : ''}`;
+        if (guide) { gameState.coinGuideShown = (gameState.coinGuideShown || 0) + 1; saveCoin(); }
+        dur = guide ? 3400 : 2000; playSeById('se-itemget', 0.8);
       }
       el.innerHTML = html;
       el.classList.add('show');
       setTimeout(() => { el.classList.remove('show'); coinToastBusy = false; setTimeout(runCoinToast, 300); }, dur);
+    }
+
+    // お知らせの「メダルずかん」ボタンから、ずかんをひらく（ハイ＆ローなどのミニゲーム中は何もしない）
+    function openCoinBookFromToast() {
+      const mg = document.getElementById('minigameModal');
+      if (mg && mg.style.display !== 'none' && mg.style.display !== '') return;
+      document.getElementById('coin-toast').classList.remove('show');
+      openCoinBook();
     }
 
     // ═══ メダルずかん／セットのケース ═══
@@ -971,14 +988,14 @@
     function meltCoin(k) {
       if ((gameState.coins[k] || 0) <= 0) return;
       gameState.coins[k]--; gameState.coinShards += coinTier(k).dup;
-      saveCoin(); renderCoinBook(); updateCoinCount();
+      saveCoin(); playSeById('se-pappa', COIN_SE_VOL); renderCoinBook(); updateCoinCount();
     }
     function exchangeCoin(k) {
       const cost = coinSwapCost(k);
       if (gameState.coinShards < cost) return;
       gameState.coinShards -= cost;
       gameState.coins[k] = (gameState.coins[k] || 0) + 1; gameState.coinEver[k] = true;
-      saveCoin(); renderCoinBook(); updateCoinCount();
+      saveCoin(); playSeById('se-kira', COIN_SE_VOL); renderCoinBook(); updateCoinCount();
     }
 
     function updateUI() {
