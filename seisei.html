@@ -433,14 +433,12 @@
     .cb-big { width: 100%; border: none; border-radius: .9rem; padding: .65rem; font-family: inherit; font-weight: 900; font-size: .95rem; cursor: pointer; position: relative; z-index: 25; }
     .cb-big.gold { color: #5a3a00; background: linear-gradient(180deg, #ffe066, #f5a623); border-bottom: .2rem solid #b8700a; animation: pulse-glow 1s ease-in-out infinite alternate; }
       .mdl { display: inline-block; width: 1.05em; height: 1.05em; border-radius: 50%; vertical-align: -.16em; background: #ffd54a; border: .16em solid #b8700a; box-sizing: border-box; }
-    /* PC：左のカードを画面の高さに収め、絵を縮めて精製ボタンを常に表示 */
-    @media (orientation: landscape) and (min-width: 700px) and (min-height: 560px) {
-      #refineryMain { flex: 1 1 0; min-height: 0; grid-template-rows: auto auto minmax(0, 1fr); }
-      #refineryMain > .card-gacha { align-self: stretch; min-height: 0; display: flex; flex-direction: column; }
-      .card-gacha > * { flex-shrink: 0; }
-      .card-gacha > .gacha-result-box { flex: 1 1 0; min-height: 11rem; }
-      .card-gacha .chara-img-wrap { flex: 1 1 0; min-height: 0; max-height: none; aspect-ratio: auto; }
-      .card-gacha .chara-avatar-img { position: absolute; inset: 0; }
+    /* PC：精製ボタンを右の列の上へ。所持元素とテルビウムは左の列へ（移動は下のscript） */
+    @media (orientation: landscape) and (min-width: 700px) {
+      #refineryMain > .card-gacha { grid-column: 1; grid-row: auto; }
+      #refineryMain > .card-inv, #refineryMain > .tb-guide-card { grid-column: 1; }
+      #pc-right { grid-column: 2; grid-row: 1 / span 3; display: flex; flex-direction: column; gap: .7rem; }
+      .card-gacha .chara-img-wrap { min-height: 6rem; max-height: 22vh; }
     }
   </style>
 </head>
@@ -520,6 +518,7 @@
           </div>
 
           <div class="mud-mix" id="mud-mix"></div>
+          <div id="refine-box">
           <button class="btn" id="refine1Btn" onclick="refineElement(1)"><span id="refineBtnText">✨ 精製する (コスト: 50G / 掘削物1個)</span></button>
           <div class="refine-row">
             <button class="btn" id="refine5Btn" onclick="refineElement(5)"><span id="refine5Text"></span></button>
@@ -527,6 +526,7 @@
           </div>
           <!-- シークレット：Lv50以上＆掘削物300個以上で出現（一度出現したら残る） -->
           <button class="btn btn-secret" id="refine50Btn" style="display:none" onclick="refineElement(50)"><span id="refine50Text"></span></button>
+          </div>
         </div>
 
         <div class="card card-inv">
@@ -2081,7 +2081,7 @@
         && document.getElementById('refineryMain').style.display !== 'none' && pendingEvents.length === 0;
       if (!idle) return;
       const c = document.querySelector('.content');
-      if (c) c.scrollTo({ top: c.scrollHeight, behavior: 'smooth' });
+      if (c) btn.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
 
     function closeMinigameModal() {
@@ -2102,5 +2102,28 @@
 <script src="stampcard.js"></script>
 <script>window.Stamp&&(Stamp.config.onTicketChange=function(){try{updateRefineButtons();}catch(e){}});</script>
 <script src="tutorial.js"></script>
+<script>
+// PC表示のときだけ、精製ボタンと「所持元素・テルビウム」の位置を入れ替える
+(function () {
+  const mq = window.matchMedia('(orientation: landscape) and (min-width: 700px)');
+  const q = sel => document.querySelector(sel);
+  const main = q('#refineryMain'), gacha = q('.card-gacha'), box = q('#refine-box'),
+        inv = q('.card-inv'), tb = q('.tb-guide-card'), stack = q('.action-stack');
+  const right = document.createElement('div');
+  right.id = 'pc-right';
+  function place() {
+    if (mq.matches) {
+      right.append(box, stack);
+      main.append(gacha, inv, tb, right);
+    } else {
+      gacha.append(box);
+      main.append(gacha, inv, tb, stack);
+      right.remove();
+    }
+  }
+  mq.addEventListener('change', place);
+  place();
+})();
+</script>
 </body>
 </html>
