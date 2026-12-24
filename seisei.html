@@ -432,6 +432,16 @@
     .cb-act { margin-top: .4rem; padding: .45rem; border-radius: .8rem; background: rgba(0,255,245,.1); border: 1px solid #00fff5; font-size: .76rem; }
     .cb-big { width: 100%; border: none; border-radius: .9rem; padding: .65rem; font-family: inherit; font-weight: 900; font-size: .95rem; cursor: pointer; position: relative; z-index: 25; }
     .cb-big.gold { color: #5a3a00; background: linear-gradient(180deg, #ffe066, #f5a623); border-bottom: .2rem solid #b8700a; animation: pulse-glow 1s ease-in-out infinite alternate; }
+      .mdl { display: inline-block; width: 1.05em; height: 1.05em; border-radius: 50%; vertical-align: -.16em; background: #ffd54a; border: .16em solid #b8700a; box-sizing: border-box; }
+    /* PC：左のカードを画面の高さに収め、絵を縮めて精製ボタンを常に表示 */
+    @media (orientation: landscape) and (min-width: 700px) and (min-height: 560px) {
+      #refineryMain { flex: 1 1 0; min-height: 0; grid-template-rows: auto auto minmax(0, 1fr); }
+      #refineryMain > .card-gacha { align-self: stretch; min-height: 0; display: flex; flex-direction: column; }
+      .card-gacha > * { flex-shrink: 0; }
+      .card-gacha > .gacha-result-box { flex: 1 1 0; min-height: 11rem; }
+      .card-gacha .chara-img-wrap { flex: 1 1 0; min-height: 0; max-height: none; aspect-ratio: auto; }
+      .card-gacha .chara-avatar-img { position: absolute; inset: 0; }
+    }
   </style>
 </head>
 <body>
@@ -522,7 +532,7 @@
         <div class="card card-inv">
           <div class="card-title">📦 所持元素コレクション</div>
           <div class="inventory-list" id="inventory-box"></div>
-          <button class="coin-open" onclick="openCoinBook()">🪙 元素メダルずかん <span id="coin-open-count"></span></button>
+          <button class="coin-open" onclick="openCoinBook()"><span class="mdl"></span> 元素メダルずかん <span id="coin-open-count"></span></button>
         </div>
 
         <div class="tb-guide-card">
@@ -833,8 +843,8 @@
       } else {
         const res = it.res, shown = res.slice(0, 8), news = res.filter(r => r.kind === 'new').length;
         const title = res.length === 1
-          ? `🪙 ${elementsMaster[res[0].k].name}のメダルをゲット！`
-          : `🪙 メダルを ${res.length}枚 ゲット！`;
+          ? `<span class="mdl"></span> ${elementsMaster[res[0].k].name}のメダルをゲット！`
+          : `<span class="mdl"></span> メダルを ${res.length}枚 ゲット！`;
         const guide = (gameState.coinGuideShown || 0) < COIN_GUIDE_TIMES;   // はじめの数回だけ、説明とリンクを出す
         const sub = [];
         if (news) sub.push('✨ はじめて手に入れたメダルだよ！');
@@ -907,7 +917,7 @@
           const done = !!gameState.coinSetsDone[set.id], lock = setLocked(set), pr = setProgress(set), ready = setReady(set), place = setPlaceable(set);
           const ks = set.keys.length <= 5 ? set.keys : [];
           const need = set.need || 1;
-          const tag = done ? '✅ ゲット済み' : lock ? '🔒' : ready ? '<span class="pulse">🎉完成できる！</span>' : `${place ? '🪙はめられる<br>' : ''}${pr.have}/${pr.total}`;
+          const tag = done ? '✅ ゲット済み' : lock ? '🔒' : ready ? '<span class="pulse">🎉完成できる！</span>' : `${place ? '<span class="mdl"></span>はめられる<br>' : ''}${pr.have}/${pr.total}`;
           return `<div class="cb-set ${ready ? 'ready' : ''} ${lock ? 'lock' : ''}" onclick="openCoinCase('${set.id}')">
             ${ks.map(k => coinHTML(k, (done || (set.collect ? gameState.coinEver[k] : placedOf(set, k) >= need)) ? '' : 'locked')).join('')}
             <div class="nm">${set.name}<br><span style="font-weight:normal; color:#aeb6c9;">🎁 ${rewardNames(set)}</span></div>
@@ -915,7 +925,7 @@
         }).join('')).join('');
       const tiers = cgData().TIERS.map(t => `<span class="tier t-${t.id}">${'★'.repeat(t.stars || 1)}</span>${t.name}：交換💎${t.dup * COIN_SWAP_BASE}／分解💎${t.dup}`).join('<br>');
       document.getElementById('coinBookInner').innerHTML = `
-        <div class="modal-title">🪙 元素メダルずかん</div>
+        <div class="modal-title"><span class="mdl"></span> 元素メダルずかん</div>
         <div style="font-size:.74rem; color:#dcdde1; line-height:1.5;">精製するとときどきメダルが出るよ。メダルは、下のセットを選んで<b>ケースに自分ではめる</b>と使えて、1つのセットに使ったメダルは他のセットには使えません。</div>
         <div style="font-size:.7rem; color:#aeb6c9; line-height:1.5; margin-top:.3rem; text-align:left;">${tiers}</div>
         <div style="font-size:.8rem; margin-top:.3rem;">💎 かけら <b style="color:#ffde59;">${gameState.coinShards}</b>　<span style="font-size:.7rem; color:#ffde59;">（メダルをタップで 分解／交換）</span></div>
@@ -1466,7 +1476,7 @@
         bubbleText = "掘削物が足りなくなっちゃったね。資金はまだあるから、MAPに行って掘削物を掘ってこよう！";
         descText = "マップ（採掘エリア）に戻って新しい掘削物を獲得してください。";
         actionBtnHTML = `<button class="btn" style="margin-top:0; background:#00fff5; color:#0f3460;" onclick="goToMap()">🗺️ MAPに戻る</button>`;
-      } else if (type === 'money' || gameState.money < requiredMoney) {
+      } else if (gameState.mudStock >= requiredMud) {
         titleText = "資金が足りません";
         bubbleText = "精製資金が足りなくなっちゃったみたい…！リサイクル工場（都市鉱山）に行って資金を稼いでこよう！";
         descText = "リサイクル工場で不用品を分解・精製して資金を確保してください。";
@@ -1590,6 +1600,7 @@
         showRefineCards(cards, chanceIdx, cardAreas);
         if (n < 50) rfxMulti(cards);   // 50個は枚数が多すぎるので酸化物・インゴット演出は省略
       }
+      setTimeout(checkMoneyGuide, 2500);   // お金がなくなったら誘導（モーダル表示中は何もしない）
     }
 
     window.addEventListener('load', () => setTimeout(checkFactoryReports, 400));
