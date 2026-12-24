@@ -29,11 +29,11 @@
     cn_table: { name: 'おもてなしのテーブル', emoji: '🟥', size: 40, y: 95, bonus: 0.5 },
     cn_ger: { name: 'ゲル風のテント', emoji: '⛺', size: 46, y: 88, bonus: 0.8 },
     // マウント・ウェルド
-    au_bbq: { name: 'バーベキューグリル', emoji: '🍖', size: 24, y: 90, bonus: 0.3 },
+    au_sea: { name: '珊瑚の海とウミガメの写真', emoji: '🍖', size: 24, y: 90, bonus: 0.3 },
     au_boomerang: { name: 'ブーメランの壁飾り', emoji: '🪃', size: 18, y: 45, bonus: 0.3 },
     au_watertank: { name: 'アウトバックの水タンク', emoji: '🛢️', size: 22, y: 88, bonus: 0.3 },
     au_eucalyptus: { name: 'ユーカリの鉢', emoji: '🌿', size: 16, y: 90, bonus: 0.4 },
-    au_lookout: { name: '牧場の見張り台', emoji: '🗼', size: 36, y: 88, bonus: 0.8 },
+    au_opera: { name: 'オペラハウスのミニチュア', emoji: '🗼', size: 36, y: 88, bonus: 0.8 },
     // ミャンマー
     mm_lamp: { name: '竹の灯り', emoji: '🏮', size: 14, y: 70, bonus: 0.3 },
     mm_cushion: { name: 'ロンジー柄のクッション', emoji: '🟪', size: 14, y: 90, bonus: 0.2 },
