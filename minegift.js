@@ -143,7 +143,7 @@
     ensureStyle();
     const a = AREAS[p.area], n = TIERS[p.tier], ids = idsOf(p);
     const line = (a.lines && a.lines[p.tier]) || LINES[p.tier];
-    const gifts = ids.map(id => { const it = ITEMS[id]; return `<div class="gift"><div class="pic"><img src="kagu_${id}.png" alt="" onerror="this.remove()"><span>${it.emoji}</span></div><div class="gname">${esc(it.name)}</div></div>`; }).join('');
+    const gifts = ids.map(id => { const it = ITEMS[id]; return `<div class="gift"><div class="pic"><img src="kagu_${id}.png" alt="${esc(it.name)}" onerror="this.style.visibility='hidden'"></div><div class="gname">${esc(it.name)}</div></div>`; }).join('');
     const ov = document.createElement('div'); ov.id = 'mg-ov';
     ov.innerHTML = `<div id="mg-card"><span class="tag">⛏️ ${esc(areaName(p.area))} ${n}回目の到着</span>
       <div class="row"><div class="face">${a.face}</div><div><div class="nm">${esc(a.staff)}</div><div class="bub">${esc(line)}</div></div></div>
