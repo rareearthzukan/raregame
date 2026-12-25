@@ -79,8 +79,8 @@
     america: { staff: '現地スタッフ', face: '👷', tiers: [['us_ojmachine'], ['us_treadmill'], ['us_latpull'], ['us_legpress'], ['us_diner', 'us_powerrack']],
       lines: ['いつもお疲れさま！ これ、うちの自慢のオレンジジュースマシンだ。持っていきな！', '君、最近よく見かけるね。これを持っていきなさい。体も大事にな！', null, null,
         '君はもう、町の仲間だ！ 記念に、ダイナーの席ととっておきのマシンを贈るよ。'] },
-    baiyun: { staff: '鉱山のおじさん', face: '🧑‍🔧', tiers: [['cn_cushion'], ['cn_morinkhuur'], ['cn_teaset'], ['cn_carpet'], ['cn_ger']] },
-    mount: { staff: 'ベテラン作業員', face: '👷', tiers: [['au_bbq'], ['au_boomerang'], ['au_watertank'], ['au_eucalyptus'], ['au_lookout']] },
+    baiyun: { staff: '鉱山のおじさん', face: '🧑‍🔧', tiers: [['cn_cushion'], ['cn_morinkhuur'], ['cn_teaset'], ['cn_table'], ['cn_ger']] },
+    mount: { staff: 'ベテラン作業員', face: '👷', tiers: [['au_sea'], ['au_boomerang'], ['au_watertank'], ['au_eucalyptus'], ['au_opera']] },
     myanmar: { staff: '村の人', face: '🧑‍🌾', tiers: [['mm_lamp'], ['mm_cushion'], ['mm_teabox'], ['mm_bench'], ['mm_pavilion']] },
     africa: { staff: '地元の人', face: '🧑‍🌾', tiers: [['af_basket'], ['af_rug'], ['af_telescope'], ['af_drum'], ['af_tower']] },
     tahiti: { staff: '島の人', face: '🌺', tiers: [['pf_coconut'], ['pf_surfboard'], ['pf_tapa'], ['pf_canoe'], ['pf_bungalow']] },
@@ -92,16 +92,24 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   function persist(gs) { try { localStorage.setItem(SAVE_KEY, JSON.stringify(gs)); } catch (e) { /* noop */ } }
+  // その段階の品物ID（ITEMS に無いIDは警告を出して飛ばす。IDのつづりまちがいで、ポップアップが出なくなるのを防ぐ）
+  function idsOf(p) {
+    return AREAS[p.area].tiers[p.tier].filter(id => {
+      if (ITEMS[id]) return true;
+      try { console.warn('minegift: ITEMS に無い品物ID →', id, '（' + p.area + ' の ' + TIERS[p.tier] + '回目）'); } catch (e) { /* noop */ }
+      return false;
+    });
+  }
   // まだ受け取っていない段階（回数が足りているもの）
   function pending(gs) {
     const out = [], trips = gs.tripCount || {}, got = gs.mineGifts || {};
     Object.keys(AREAS).forEach(a => TIERS.forEach((n, i) => {
-      if ((trips[a] || 0) >= n && !(got[a] || []).includes(i)) out.push({ area: a, tier: i });
+      if ((trips[a] || 0) >= n && !(got[a] || []).includes(i) && idsOf({ area: a, tier: i }).length) out.push({ area: a, tier: i });
     }));
     return out;
   }
   function grant(gs, p) {
-    const ids = AREAS[p.area].tiers[p.tier];
+    const ids = idsOf(p);
     gs.homeFurnishings = Array.isArray(gs.homeFurnishings) ? gs.homeFurnishings : [];
     gs.newFurn = Array.isArray(gs.newFurn) ? gs.newFurn : [];
     ids.forEach(id => { if (!gs.homeFurnishings.includes(id)) { gs.homeFurnishings.push(id); gs.newFurn.push(id); } });
@@ -133,7 +141,7 @@
   }
   function popup(gs, p, done) {
     ensureStyle();
-    const a = AREAS[p.area], n = TIERS[p.tier], ids = a.tiers[p.tier];
+    const a = AREAS[p.area], n = TIERS[p.tier], ids = idsOf(p);
     const line = (a.lines && a.lines[p.tier]) || LINES[p.tier];
     const gifts = ids.map(id => { const it = ITEMS[id]; return `<div class="gift"><div class="pic"><img src="kagu_${id}.png" alt="" onerror="this.remove()"><span>${it.emoji}</span></div><div class="gname">${esc(it.name)}</div></div>`; }).join('');
     const ov = document.createElement('div'); ov.id = 'mg-ov';
@@ -145,7 +153,7 @@
   }
   function run(gs) {
     const q = pending(gs);
-    const next = () => { const p = q.shift(); if (p) popup(gs, p, next); };
+    const next = () => { const p = q.shift(); if (p) { try { popup(gs, p, next); } catch (e) { console.error('minegift popup', e); next(); } } };
     if (q.length) next();
   }
   // RE.AREAS の短い待ち：ほかのお知らせ（レベルアップの案内）が出ているあいだは、あとで出す
