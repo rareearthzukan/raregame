@@ -21,7 +21,7 @@
   const ITEMS = {
     // 3種セット
     cg_nightlight: { name: '屋外工事現場用の夜間ライト',     emoji: '🚧', bonus: 0.3, size: 14, y: 86 },
-    cg_planetlamp: { name: '惑星型の発光ランプ',             emoji: '🪐', bonus: 0.3, size: 14, y: 86 },
+    cg_magtable:   { name: '磁気浮上フローティングテーブル',   emoji: '🧲', bonus: 0.3, size: 26, y: 90 },
     cg_starlamp:   { name: '星型の光が浮かぶアンティークランプ', emoji: '🌟', bonus: 0.4, size: 14, y: 86 },
     cg_atomsofa:   { name: '原子マーク入りのふかふかソファ', emoji: '⚛️', bonus: 0.5, size: 32, y: 90 },
     cg_floatsofa:  { name: '浮遊型カプセルソファ',           emoji: '🛸', bonus: 0.6, size: 30, y: 88 },
@@ -60,7 +60,7 @@
   const SETS = [
     // ── 3種セット（はじめの目標）──
     { grp: '3種セット', id: 's_nightlight', name: '夜間ライトセット（街灯の仲間）',     keys: ['Sc', 'Dy', 'Ho'], reward: ['cg_nightlight'] },
-    { grp: '3種セット', id: 's_planetlamp', name: '発光ランプセット（蛍光体の仲間）',   keys: ['Eu', 'Tb', 'Y'],  reward: ['cg_planetlamp'] },
+    { grp: '3種セット', id: 's_planetlamp', name: '浮上テーブルセット（蛍光体の仲間）', keys: ['Eu', 'Tb', 'Y'],  reward: ['cg_magtable'] },
     { grp: '3種セット', id: 's_starlamp',   name: '星のランプセット（色ガラスの仲間）', keys: ['Ce', 'Pr', 'Nd'], reward: ['cg_starlamp'] },
     { grp: '3種セット', id: 's_atomsofa',   name: '原子ソファセット（第3族の仲間）',    keys: ['Sc', 'Y', 'La'],  reward: ['cg_atomsofa'] },
     { grp: '3種セット', id: 's_floatsofa',  name: '浮遊ソファセット（磁石の仲間）',     keys: ['Nd', 'Dy', 'Sm'], reward: ['cg_floatsofa'] },
