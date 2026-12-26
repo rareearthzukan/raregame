@@ -39,7 +39,7 @@
     mm_cushion: { name: 'ロンジー柄のクッション', emoji: '🟪', size: 14, y: 90, bonus: 0.2 },
     mm_teabox: { name: '茶葉の保存箱', emoji: '📦', size: 16, y: 88, bonus: 0.3 },
     mm_bench: { name: '竹の長椅子', emoji: '🪑', size: 30, y: 90, bonus: 0.4 },
-    mm_pavilion: { name: '木造の見晴らし台', emoji: '🛖', size: 44, y: 88, bonus: 0.8 },
+    mm_chanoma: { name: 'ミャンマー式お茶の間', emoji: '🍵', size: 44, y: 88, bonus: 0.8 },
     // アフリカ新興鉱床
     af_basket: { name: 'フルーツ屋台', emoji: '🍌', size: 16, y: 90, bonus: 0.2 },
     af_rug: { name: '織物のラグ', emoji: '🧶', size: 34, y: 95, bonus: 0.4 },
