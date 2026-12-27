@@ -44,7 +44,7 @@
     africa:    [22, 65, 39, 91, 92, 93, 95, 53, 81, 64, 69, 32, 1, 4, 5],
     tahiti:    [48, 9, 34, 49, 89, 63, 43, 56, 35, 20, 31, 67],
     greenland: [45, 82, 84, 83, 76, 80, 77, 57, 21, 36, 46, 72],
-    okinotori: [100, 47, 13, 41, 78, 79, 96, 85, 42, 51, 28, 6]
+    okinotori: [47, 13, 41, 78, 79, 96, 85, 42, 51, 28, 6]
   };
   const GEM_OF = {};
   Object.keys(GEM_HOME).forEach(a => GEM_HOME[a].forEach(id => { GEM_OF[id] = a; }));
@@ -101,10 +101,10 @@
       const id = home[Math.floor(Math.random() * home.length)];
       return gems.find(g => g.id === id) || gems[0];
     }
-    const pool = gems.filter(g => g.id !== PRISM_ID);   // プリズム鉱は南鳥島でだけ出る
+    const pool = gems.filter(g => g.id !== PRISM_ID);   // プリズム鉱は採掘では出ない（図鑑で全鉱物をそろえると入手）
     return pool[Math.floor(Math.random() * pool.length)];
   }
-  function gemHomeName(id) { const a = AREAS[GEM_OF[id]]; return a ? a.name : '各地'; }
+  function gemHomeName(id) { if (Number(id) === PRISM_ID) return '全鉱物コンプリート'; const a = AREAS[GEM_OF[id]]; return a ? a.name : '各地'; }
 
   // ───── 掘削物の産地バッグ（gameState.mudByArea）─────
   // mudStock（総数）は従来どおり維持し、内訳だけをバッグで持つ。

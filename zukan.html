@@ -737,7 +737,37 @@
       }
     ];
 
+    // 🌈 ほかの全鉱物がそろったら、レアアース・プリズム鉱(#100)を入手
+    function checkPrismGem() {
+      if (gameState.houseki[100]) return;
+      if (!gemsMaster.every(g => g.id === 100 || gameState.houseki[g.id])) return;
+      gameState.houseki[100] = true;
+      if (!gameState.jewelCounts) gameState.jewelCounts = {};
+      gameState.jewelCounts[100] = 1;
+      localStorage.setItem('rareEarthGameState', JSON.stringify(gameState));
+      showPrismPopup();
+    }
+
+    function showPrismPopup() {
+      const box = document.createElement('div');
+      box.className = 'modal-overlay';
+      box.style.cssText = 'display:flex; z-index:100000;';
+      box.innerHTML = `
+        <div class="modal-content" style="max-width:19rem; text-align:center; max-height:90vh; overflow-y:auto;">
+          <div style="font-size:1.05rem; font-weight:bold; color:#ffde59;">🎉 コンプリート達成！</div>
+          <img src="chara0_Eu.png" alt="ユウロピウム" style="height:28vh; max-width:100%; object-fit:contain;">
+          <img src="houseki100.png" alt="レアアース・プリズム鉱" style="display:block; width:6rem; height:6rem; object-fit:contain; margin:0 auto;">
+          <div style="font-size:.85rem; color:#f1f5f9; line-height:1.6; margin:.5rem 0;">ほかの鉱物がすべてそろったので、<br><strong style="color:#00fff5;">レアアース・プリズム鉱</strong>を手に入れました！</div>
+          <button class="btn" style="background:#3b82f6; color:#fff;">閉じる</button>
+        </div>`;
+      box.querySelector('button').onclick = () => box.remove();
+      document.body.appendChild(box);
+      const se = document.getElementById('se-unlock');
+      if (se) { se.currentTime = 0; se.play().catch(e => {}); }
+    }
+
     function updateUI() {
+      checkPrismGem();
       document.getElementById('money').innerText = gameState.money.toLocaleString();
       document.getElementById('level').innerText = gameState.level;
 
@@ -843,7 +873,9 @@
       document.getElementById('gemModalTitle').innerText = '未入手の鉱物';
       document.getElementById('gemModalImg').src = 'chara0_Y.png';
       document.getElementById('gemModalStock').innerText = `発掘所持数: 0 個`;
-      document.getElementById('gemModalDesc').innerText = id > 100
+      document.getElementById('gemModalDesc').innerText = id === 100
+        ? 'ほかの鉱物をすべて集めると手に入ります。'
+        : id > 100
         ? 'ユウロピウムとの鉱物鑑定ハイアンドローに勝つと手に入る、特別な鉱物です。'
         : 'まだ発見していません。マップでの採掘やイベントを進めて鉱物を手に入れよう！';
       document.getElementById('gemSellBtn').style.display = 'none';

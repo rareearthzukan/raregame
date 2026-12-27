@@ -734,7 +734,7 @@
       { id: 78, name: 'スーパーセブン', img: 'houseki78.png', desc: '7つの鉱物要素が奇跡的に共生した最強のパワーストーン。' },
       { id: 79, name: 'オーラライト', img: 'houseki79.png', desc: '古代の波動を宿すとされる多層構造のスピリチュアルストーン。' },
       { id: 80, name: 'ファントムクォーツ', img: 'houseki80.png', desc: '成長の軌跡が山型に刻まれた幻影水晶。' },
-      { id: 81, name: 'ギベオン', img: 'houseki81.png', desc: '宇宙から飛来した鉄隕石。ウィドマンシュテッテン構造。' },
+      { id: 81, name: 'スティブナイト', img: 'houseki81.png', desc: '金属光沢のある銀灰色の長い剣状結晶。「輝安鉱」' },
       { id: 82, name: 'メテオライト', img: 'houseki82.png', desc: '大気圏を突破して地球に到達した宇宙のロマン。' },
       { id: 83, name: 'コンドライト', img: 'houseki83.png', desc: '太陽系誕生初期の物質をそのまま残す原始隕石。' },
       { id: 84, name: 'パラサイト', img: 'houseki84.png', desc: '鉄ニッケルとカンラン石が混ざり合う宇宙の芸術品。' },
@@ -1216,7 +1216,14 @@
       else if (t.closest('#drillNo')) document.getElementById('drillAsk').classList.remove('open');
       else if (t.closest('#drillYes')) closeDrill();
     });
+    // 所持数を+1（houseki に true を入れる前に呼ぶ）
+    function addGemCount(id) {
+      if (!gameState.jewelCounts) gameState.jewelCounts = {};
+      const have = gameState.jewelCounts[id] ?? (gameState.houseki && gameState.houseki[id] ? 1 : 0);
+      gameState.jewelCounts[id] = have + 1;
+    }
     function registerJewel(j) {
+      addGemCount(j.id);
       if (!gameState.jewels) gameState.jewels = [];
       if (!gameState.jewels.includes(j.id)) gameState.jewels.push(j.id);
       if (!gameState.jewels.includes(`houseki${j.id}`)) gameState.jewels.push(`houseki${j.id}`);
@@ -1273,10 +1280,11 @@
       let obtainedJewel = null;
 
       if (isRareJewel) {
-        // 産地の石が出やすい（レアアース・プリズム鉱は南鳥島だけ）
+        // 産地の石が出やすい（レアアース・プリズム鉱は採掘では出ない）
         obtainedJewel = RE.rollGem(areaKey, gemsMaster);
         obtainedJewel = { ...obtainedJewel, isNew: !(gameState.jewels || []).includes(obtainedJewel.id) };
         
+        addGemCount(obtainedJewel.id);
         // 🔒 図鑑と確実に同期するための堅牢な保存（配列＆オブジェクト両方に登録）
         if (!gameState.jewels) gameState.jewels = [];
         if (!gameState.jewels.includes(obtainedJewel.id)) gameState.jewels.push(obtainedJewel.id);
