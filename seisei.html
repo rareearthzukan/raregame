@@ -965,6 +965,7 @@
       document.getElementById('coinBookInner').innerHTML = `
         <div class="modal-title" style="font-size:1rem;">${set.name}</div>
         <div style="font-size:.78rem; color:#ffde59; font-weight:bold;">🎁 ${rewardNames(set)}</div>
+        ${set.note ? `<div style="font-size:.7rem; color:#aeb6c9; line-height:1.5; margin-top:.3rem; text-align:left;">${set.note}</div>` : ''}
         <div class="cs-grid">${slots}</div>${foot}
         ${coinWarnHTML()}
         <button class="btn" style="margin-top:.7rem; background:#3a4560; color:#fff;" onclick="backToCoinBook()">← セット一覧へ</button>`;
