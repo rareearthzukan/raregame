@@ -44,8 +44,10 @@
     // 大型セット
     cg_rainbowgarden: { name: '巨大レインボー鉱石ガーデン',   emoji: '🌈', bonus: 1.0, size: 52, y: 90 },
     cg_panel_light:   { name: '軽レアアースキャラパネル',     emoji: '🖼️', bonus: 0.5, size: 22, y: 40 },
+    cg_panel_light2:  { name: '軽レアアースキャラパネル（色違い）',     emoji: '🖼️', bonus: 0.5, size: 22, y: 40 },
     cg_drillship:     { name: '掘削船',                       emoji: '🚢', bonus: 1.0, size: 60, y: 90 },
     cg_panel_heavy:   { name: '重レアアースキャラパネル',     emoji: '🖼️', bonus: 0.6, size: 22, y: 40 },
+    cg_panel_heavy2:  { name: '重レアアースキャラパネル（色違い）',     emoji: '🖼️', bonus: 0.6, size: 22, y: 40 },
     cg_deepship:      { name: '地球深部探査船',               emoji: '🛳️', bonus: 1.2, size: 64, y: 90 }
   };
 
@@ -54,9 +56,11 @@
   //   requires      : そのセットを完成させるまで、このセットは開かない（ミッシュメタルのLv順）
   //   collect: true : （今は使っていません）メダルを消費せず、手に入れたことがある元素で自動的に点灯させたいときに付ける
   const MISCH = ['La', 'Ce', 'Pr', 'Nd'];
-  const HEAVY = ['Y', 'Pm', 'Eu', 'Gd', 'Tb', 'Dy', 'Ho', 'Er', 'Tm', 'Yb', 'Lu'];
-  const LIGHT = ['La', 'Ce', 'Pr', 'Nd', 'Sm', 'Sc'];
+  const HEAVY = ['Y', 'Gd', 'Tb', 'Dy', 'Ho', 'Er', 'Tm', 'Yb', 'Lu'];
+  const LIGHT = ['La', 'Ce', 'Pr', 'Nd', 'Pm', 'Sm', 'Eu'];
   const ALL17 = ['Y', 'La', 'Ce', 'Pr', 'Nd', 'Pm', 'Sm', 'Eu', 'Gd', 'Tb', 'Dy', 'Ho', 'Er', 'Tm', 'Yb', 'Lu', 'Sc'];
+  // コインケース画面に出す注意書き（軽・重の大型セット用）
+  const NOTE_CLASS = '◎このゲームでの分類です（Scは別枠）。どこまでを軽・中・重にするかは、資料によって少し異なります。';
   const SETS = [
     // ── 3種セット（はじめの目標）──
     { grp: '3種セット', id: 's_nightlight', name: '夜間ライトセット（街灯の仲間）',     keys: ['Sc', 'Dy', 'Ho'], reward: ['cg_nightlight'] },
@@ -81,8 +85,8 @@
     { grp: 'ミッシュメタルチーム', id: 'm5', name: 'ミッシュメタルチーム Lv5（各5枚）', keys: MISCH, need: 5, requires: 'm4', reward: ['cg_tbm'] },
     { grp: 'ミッシュメタルチーム', id: 'm6', name: 'ミッシュメタルチーム Lv6（各6枚）', keys: MISCH, need: 6, requires: 'm5', reward: ['cg_dumptruck'] },
     // ── 大型セット ──
-    { grp: '大型セット', id: 'big_light', name: '軽レアアース 全6種',  keys: LIGHT, reward: ['cg_rainbowgarden', 'cg_panel_light'] },
-    { grp: '大型セット', id: 'big_heavy', name: '重レアアース 全11種', keys: HEAVY, reward: ['cg_drillship', 'cg_panel_heavy'] },
+    { grp: '大型セット', id: 'big_light', name: '軽レアアース 全7種',  keys: LIGHT, reward: ['cg_rainbowgarden', 'cg_panel_light', 'cg_panel_light2'], note: NOTE_CLASS },
+    { grp: '大型セット', id: 'big_heavy', name: '重レアアース 全9種', keys: HEAVY, reward: ['cg_drillship', 'cg_panel_heavy', 'cg_panel_heavy2'], note: NOTE_CLASS },
     { grp: '大型セット', id: 'big_all',   name: '17元素 全部',         keys: ALL17, reward: ['cg_deepship'] }
   ];
 
