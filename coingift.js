@@ -42,7 +42,7 @@
     cg_tbm:        { name: 'トンネル掘削機（マイニングTBM）', emoji: '🕳️', bonus: 0.9, size: 56, y: 90 },
     cg_dumptruck:  { name: '超大型ダンプトラック',           emoji: '🚛', bonus: 1.0, size: 60, y: 90 },
     // 大型セット
-    cg_rainbowgarden: { name: '巨大レインボー鉱石ガーデン',   emoji: '🌈', bonus: 1.0, size: 52, y: 90 },
+    cg_minig:         { name: 'リニアモーターカーの巨大ジオラマ', emoji: '🚄', bonus: 1.0, size: 52, y: 90 },
     cg_panel_light:   { name: '軽レアアースキャラパネル',     emoji: '🖼️', bonus: 0.5, size: 22, y: 40 },
     cg_panel_light2:  { name: '軽レアアースキャラパネル（色違い）',     emoji: '🖼️', bonus: 0.5, size: 22, y: 40 },
     cg_drillship:     { name: '掘削船',                       emoji: '🚢', bonus: 1.0, size: 60, y: 90 },
@@ -85,7 +85,7 @@
     { grp: 'ミッシュメタルチーム', id: 'm5', name: 'ミッシュメタルチーム Lv5（各5枚）', keys: MISCH, need: 5, requires: 'm4', reward: ['cg_tbm'] },
     { grp: 'ミッシュメタルチーム', id: 'm6', name: 'ミッシュメタルチーム Lv6（各6枚）', keys: MISCH, need: 6, requires: 'm5', reward: ['cg_dumptruck'] },
     // ── 大型セット ──
-    { grp: '大型セット', id: 'big_light', name: '軽レアアース 全7種',  keys: LIGHT, reward: ['cg_rainbowgarden', 'cg_panel_light', 'cg_panel_light2'], note: NOTE_CLASS },
+    { grp: '大型セット', id: 'big_light', name: '軽レアアース 全7種',  keys: LIGHT, reward: ['cg_minig', 'cg_panel_light', 'cg_panel_light2'], note: NOTE_CLASS },
     { grp: '大型セット', id: 'big_heavy', name: '重レアアース 全9種', keys: HEAVY, reward: ['cg_drillship', 'cg_panel_heavy', 'cg_panel_heavy2'], note: NOTE_CLASS },
     { grp: '大型セット', id: 'big_all',   name: '17元素 全部',         keys: ALL17, reward: ['cg_deepship'] }
   ];
