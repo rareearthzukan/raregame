@@ -685,8 +685,62 @@
   }
 
   // ───── 共通初期化：各ページの最後に1回だけ呼ぶ ─────
+  // ───── 🏭 工場への誘導（Lv4以上で一度も製造していない人に、精製を何回かした後で一度だけ）─────
+  const MADE_KEY = 'rareEarthFactoryMade', FNAV_KEY = 'rareEarthFactoryNavDone';
+  const FNAV_LEVEL = 4, FNAV_REFINES = 5;   // 「Lv4以上」「そこから精製5回」
+  // 工場の画面で元素が減ったら「製造した」と記録する
+  function watchFactory() {
+    const total = () => { try { const e = JSON.parse(localStorage.getItem(SAVE_KEY)).elements || {}; return Object.keys(e).reduce((s, k) => s + (e[k] || 0), 0); } catch (err) { return null; } };
+    let last = total();
+    const check = () => { const now = total(); if (last !== null && now !== null && now < last) localStorage.setItem(MADE_KEY, '1'); last = now; };
+    setInterval(check, 500);
+    window.addEventListener('pagehide', check);
+  }
+  let fnavTimer = 0;
+  // 精製のたびに呼ぶ
+  function factoryGuide(gs, busy) {
+    if (localStorage.getItem(MADE_KEY) || localStorage.getItem(FNAV_KEY) || (gs.level || 1) < FNAV_LEVEL) return;
+    gs.factoryNavCount = (gs.factoryNavCount || 0) + 1;
+    persist(gs);
+    if (gs.factoryNavCount < FNAV_REFINES) return;
+    clearTimeout(fnavTimer);
+    const wait = () => {
+      const open = Array.prototype.some.call(document.querySelectorAll('.modal-overlay'), m => getComputedStyle(m).display !== 'none');
+      if (open || modalEl || announceQueued || (busy && busy())) fnavTimer = setTimeout(wait, 1000);
+      else showFactoryGuide();
+    };
+    fnavTimer = setTimeout(wait, 3500);   // 精製結果を見る時間をとる
+  }
+  function showFactoryGuide() {
+    const btn = document.querySelector('.nav [onclick*="goToFactory"]');
+    if (!btn || document.getElementById('factoryNav')) return;
+    const r = btn.getBoundingClientRect(), w = r.width * 1.36, h = r.height * 1.36;
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const ov = document.createElement('div');
+    ov.id = 'factoryNav';
+    ov.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:9000;overflow:hidden';
+    const line = (color, name, text) => '<p style="margin:0 0 .3rem"><b style="background:' + color + ';border-radius:1rem;padding:0 .55rem;margin-right:.3rem;font-size:.7rem">' + name + '</b>' + text + '</p>';
+    ov.innerHTML =
+      '<div data-go style="position:absolute;left:' + (cx - w / 2) + 'px;top:' + (cy - h / 2) + 'px;width:' + w + 'px;height:' + h + 'px;border:.28rem solid #ff2d4f;border-radius:50%;box-shadow:0 0 0 150vmax rgba(2,6,18,.55),0 0 .9rem .2rem rgba(255,45,79,.85);cursor:pointer"></div>' +
+      '<div style="position:absolute;z-index:2;left:0;right:0;bottom:' + (window.innerHeight - cy + h / 2 + 16) + 'px;display:flex;flex-direction:column;align-items:center;padding:0 .8rem;pointer-events:none">' +
+      '<div style="background:#fff;color:#0f172a;border-radius:1rem;padding:.6rem .8rem;width:100%;max-width:24rem;box-sizing:border-box;font-size:.82rem;font-weight:bold;line-height:1.55;text-align:left">' +
+      line('#fbbf24', 'セリウム', '元素がたくさん集まったね！これを材料にすると、いろんな製品が作れるんだ。') +
+      line('#7dd3fc', 'ランタン', '工場で、ものづくりをしてみませんか？下の「工場」ボタンをタップしてね！') +
+      '<div style="font-size:.66rem;color:#64748b;text-align:right">まわりをタップで閉じる</div></div>' +
+      '<img src="chara_La_Ce.png" alt="ランタンとセリウム" style="height:min(27vh,12rem);max-width:92%;object-fit:contain" onerror="this.style.display=\'none\'"></div>';
+    const shownAt = Date.now();
+    ov.addEventListener('click', e => {
+      if (Date.now() - shownAt < 1200) return;   // 連打で一瞬で消えないように
+      localStorage.setItem(FNAV_KEY, '1');
+      ov.remove();
+      if (e.target.hasAttribute('data-go')) btn.click();
+    });
+    document.body.appendChild(ov);
+  }
+
   function initCommon(gs, opts) {
     opts = opts || {};
+    if (opts.page === 'factory') watchFactory();
     try {
       if (syncLevel(gs)) persist(gs);          // 他ページで貯まった経験値をここで確定
       if (ensureUnlockState(gs)) persist(gs);
@@ -738,7 +792,7 @@
     areaShort: areaShort, flagHTML: flagHTML, originHTML: originHTML, areaOddsText: areaOddsText,
     TRADE_UNLOCK_LEVEL: TRADE_UNLOCK_LEVEL, MAX_LEVEL: MAX_LEVEL, isTradeUnlocked: isTradeUnlocked,
     getRequiredExp: getRequiredExp, getBaseRequiredExp: getBaseRequiredExp, difficultyAt: difficultyAt, EARLY_MULT: EARLY_MULT, syncLevel: syncLevel, addExp: addExp, capExp: capExp, tutorialActive: tutorialActive, UNLOCKS: UNLOCKS,
-    announceUnlocks: announceUnlocks, setupTradeNav: setupTradeNav, initCommon: initCommon, loadFoundation: loadFoundation
+    announceUnlocks: announceUnlocks, factoryGuide: factoryGuide, setupTradeNav: setupTradeNav, initCommon: initCommon, loadFoundation: loadFoundation
   };
 })(window);
 

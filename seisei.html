@@ -1582,6 +1582,7 @@
       localStorage.setItem('rareEarthGameState', JSON.stringify(gameState));
       updateUI();
       window.Stamp&&Stamp.report('refine');   // スタンプカード：精製した
+      RE.factoryGuide(gameState, seiseiBusy);   // 工場への誘導
 
       if (coinRes.length || coinSets.length) {
         const gapMs = n === 5 ? 150 : 85;
