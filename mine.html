@@ -1433,16 +1433,17 @@
     function countMineAndGuide() {
       gameState.mineCount = (gameState.mineCount || 0) + 1;
       saveGameState();
-      if (!gameState.guideRefinery && gameState.mineCount >= 39) setTimeout(() => tryShowRefineryGuide(0), 1800);   // 初回の採掘が39回たまったら、精製ナビを出す
+      if (!gameState.refineNavSeen && gameState.mudStock >= 30) setTimeout(() => tryShowRefineryGuide(0), 1800);   // 初回の採掘が39回たまったら、精製ナビを出す
     }
     function tryShowRefineryGuide(tries) {
-      if (gameState.guideRefinery) return;
+      if (gameState.refineNavSeen || document.getElementById('navGuide').style.display === 'flex') return;
       if (RE.tutorialActive()) return;   // チュートリアル中は出さない（終わってから、次の採掘で改めて判定）
       const busy = ['noMoneyModal', 'firstJewelModal', 'talkOv'].some(id => document.getElementById(id).style.display === 'flex')
         || document.getElementById('commonLevelUpModal') || document.getElementById('imgViewer').classList.contains('open')
         || document.getElementById('drillOv').classList.contains('open');
       if (busy) { if (tries < 20) setTimeout(() => tryShowRefineryGuide(tries + 1), 1500); return; }
-      gameState.guideRefinery = true; saveGameState();   // 初回のみ
+      if (gameState.mudStock < 30) return;
+      gameState.refineNavSeen = true; saveGameState();   // 全員に一度だけ（旧フラグは使わない）
       showNavGuide();
     }
     // ランタン＆セリウムがぴょんと登場 → 下部の「精製」ボタンを明るくして赤丸で囲む
@@ -1630,6 +1631,7 @@
       if (gameState.okinoVisits >= 3 && gameState.okinoEv1 && !gameState.okinoEv2) setTimeout(() => tryTalk('ev2', 0), 1200);   // 3回目の来島：到着時に第2回
     }
     scheduleCameo();
+    setTimeout(() => tryShowRefineryGuide(0), 2500);   // すでに泥が30個以上ある人は、開いた時に案内
     RE.initCommon(gameState, { page: 'mine' });
   </script>
 <div class="drill-ov" id="drillOv">

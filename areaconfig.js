@@ -471,6 +471,7 @@
       '.re-lu-confetti{position:absolute;top:0;left:0;right:0;height:100%;pointer-events:none;overflow:hidden}',
       '.re-lu-confetti i{position:absolute;top:-1rem;width:.45rem;height:.8rem;border-radius:.1rem;opacity:0;animation:reFall 2.4s ease-in infinite}',
       '.re-lu-emoji{font-size:2.3rem;line-height:1.1;animation:reBounce 1s ease-in-out infinite}',
+      '.re-lu-title.up{font-size:2rem;text-shadow:0 0 16px #ffde59}',
       '.re-lu-title{font-size:1.15rem;font-weight:bold;color:#ffde59;letter-spacing:.05em;margin:.1rem 0}',
       '.re-lu-lv{font-size:1.6rem;font-weight:bold;color:#00fff5;margin-bottom:.5rem;text-shadow:0 0 10px rgba(0,255,245,.5)}',
       '.re-lu-sub{font-size:.78rem;color:#cbd5e1;margin-bottom:.4rem}',
@@ -504,14 +505,14 @@
   function currentPage() { return (location.pathname.split('/').pop() || '').replace(/\.html?$/, ''); }
   // レベルアップ専用のファンファーレ（levelup.mp3）。先に読み込んでおき、鳴らすときの遅れをなくす
   let luAudio = null;
-  function getLuAudio() { if (!luAudio) { luAudio = new Audio('levelup.mp3'); luAudio.preload = 'auto'; } return luAudio; }
+  function getLuAudio() { if (!luAudio) { luAudio = new Audio('levelup.mp3'); luAudio.preload = 'auto'; luAudio.__lu = true; } return luAudio; }
   setTimeout(() => { try { getLuAudio(); } catch (e) { /* noop */ } }, 2500);
   function playUnlockSe(isLevelUp) {
     try {
       const fallback = () => {
         const a = document.getElementById('se-unlock') || document.getElementById('se-itemget');
-        if (a) { a.currentTime = 0; a.play().catch(() => {}); }
-        else { new Audio('itemget.mp3').play().catch(() => {}); }
+        const b = a || new Audio('itemget.mp3');
+        b.__lu = true; b.currentTime = 0; b.play().catch(() => {});
       };
       if (isLevelUp) {   // レベルが上がったときだけファンファーレ。「新しい機能」だけのときは、これまでの音
         const l = getLuAudio(); l.currentTime = 0;
@@ -549,18 +550,23 @@
     ov.className = 're-lu-ov';
     ov.innerHTML = '<div class="re-lu-card' + (isMax ? ' max' : '') + '" role="dialog" aria-modal="true"><div class="re-lu-confetti">' + confetti + '</div>' +
       '<div class="re-lu-emoji">' + (isMax ? '👑' : up ? '🎉' : '🌟') + '</div>' +
-      '<div class="re-lu-title">' + (isMax ? 'MAX LEVEL 到達！' : up ? 'LEVEL UP!' : 'NEW! 新しい機能') + '</div>' +
+      '<div class="re-lu-title' + (up ? ' up' : '') + '">' + (isMax ? 'MAX LEVEL 到達！' : up ? 'LEVEL UP!' : 'NEW! 新しい機能') + '</div>' +
       (up ? '<div class="re-lu-lv">Lv. ' + from + ' ➔ Lv. ' + to + '</div>' : '') +
       (items.length ? '<div class="re-lu-sub">新しく解放されたもの</div>' : '<div class="re-lu-sub">職人ランクが上がりました！</div>') +
       '<div class="re-lu-list">' + list + '</div>' +
       (nextTxt ? '<div class="re-lu-next">' + nextTxt + '</div>' : '') +
       '<button class="re-lu-btn">やったね！</button></div>';
     modalEl = ov;
+    ov.id = 'commonLevelUpModal';   // 各ページが「表示中」を判定できるように
+    const openedAt = Date.now();
+    if (up && window.RE.audio && window.RE.audio.focus) window.RE.audio.focus(true);   // ほかの効果音を止め、BGMを下げる
     ov.addEventListener('click', e => {
+      if (Date.now() - openedAt < 800) return;   // 連打でうっかり閉じない
       const go = e.target.closest && e.target.closest('.re-lu-go');
       if (go) { location.href = go.getAttribute('data-go'); return; }
       if (e.target.closest && e.target.closest('.re-lu-btn')) {
         ov.remove(); modalEl = null;
+        if (window.RE.audio && window.RE.audio.focus) window.RE.audio.focus(false);
         closers.forEach(f => { try { f(); } catch (err) { /* noop */ } });
       }
     });
@@ -788,11 +794,13 @@
   const isBgm = (a) => !!a.loop || /bgm/i.test(a.id || '') || /^BGM/i.test(fileOf(a));
   const effective = (a) => {
     const lv = (a.__lv === undefined) ? 1 : a.__lv;
-    return Math.max(0, Math.min(1, lv * (isBgm(a) ? S.bgm : S.se) * (FILE_GAIN[fileOf(a)] || 1)));
+    return Math.max(0, Math.min(1, lv * (isBgm(a) ? S.bgm : S.se) * (FILE_GAIN[fileOf(a)] || 1) * (focus && isBgm(a) ? 0.25 : 1)));
   };
 
   // iOS Safari は audio.volume を変えられない → Web Audio のゲインを使う（volume を変えられるか、最初に確かめる）
   let needGraph = false, ctx = null;
+  let focus = false;              // レベルアップ表示中
+  const playing = new Set();      // 鳴っている効果音
   try { const t = document.createElement('audio'); nat.set.call(t, 0.5); needGraph = Math.abs(nat.get.call(t) - 0.5) > 0.01; } catch (e) { /* noop */ }
   function wrap(a) {
     if (!needGraph || a.__gain || a.__gainFail) return;
@@ -814,6 +822,8 @@
   });
   const nativePlay = proto.play;
   proto.play = function () {
+    if (focus && !this.__lu && !isBgm(this)) return Promise.resolve();
+    if (!isBgm(this) && !this.__lu) { playing.add(this); this.addEventListener('ended', () => playing.delete(this), { once: true }); }
     try { if (this.__lv === undefined) this.__lv = nat.get.call(this); wrap(this); apply(this); } catch (e) { /* noop */ }
     return nativePlay.apply(this, arguments);
   };
@@ -831,7 +841,13 @@
       reapplyAll();
     },
     reset() { this.set({ bgm: DEF.bgm, se: DEF.se }); },
-    effective: effective, needGraph: () => needGraph
+    effective: effective, needGraph: () => needGraph,
+    focus(on) {
+      focus = !!on;
+      if (focus) { playing.forEach(a => a.pause()); playing.clear(); }
+      reapplyAll();
+      document.querySelectorAll('audio').forEach(apply);
+    }
   };
   if (window.RE) window.RE.audio = API; else window.REAudio = API;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', reapplyAll); else reapplyAll();
