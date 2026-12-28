@@ -1433,18 +1433,17 @@
     function countMineAndGuide() {
       gameState.mineCount = (gameState.mineCount || 0) + 1;
       saveGameState();
-      if (!gameState.refineNavSeen && gameState.mudStock >= 30) setTimeout(() => tryShowRefineryGuide(0), 1800);   // 初回の採掘が39回たまったら、精製ナビを出す
+      if (!gameState.refineNavDone && gameState.mudStock >= 30) setTimeout(() => tryShowRefineryGuide(0), 1800);   // 初回の採掘が39回たまったら、精製ナビを出す
     }
     function tryShowRefineryGuide(tries) {
-      if (gameState.refineNavSeen || document.getElementById('navGuide').style.display === 'flex') return;
-      if (RE.tutorialActive()) return;   // チュートリアル中は出さない（終わってから、次の採掘で改めて判定）
+      if (gameState.refineNavDone || document.getElementById('navGuide').style.display === 'flex') return;
+      // チュートリアルの進行記録が残っていても出す（記録が残ったままだと永久に出なくなるため）
       const busy = ['noMoneyModal', 'firstJewelModal', 'talkOv'].some(id => document.getElementById(id).style.display === 'flex')
         || document.getElementById('commonLevelUpModal') || document.getElementById('imgViewer').classList.contains('open')
         || document.getElementById('drillOv').classList.contains('open');
       if (busy) { if (tries < 20) setTimeout(() => tryShowRefineryGuide(tries + 1), 1500); return; }
       if (gameState.mudStock < 30) return;
-      gameState.refineNavSeen = true; saveGameState();   // 全員に一度だけ（旧フラグは使わない）
-      showNavGuide();
+            showNavGuide();
     }
     // ランタン＆セリウムがぴょんと登場 → 下部の「精製」ボタンを明るくして赤丸で囲む
     function layoutNavGuide() {
@@ -1457,14 +1456,17 @@
       arrow.style.cssText = `left:${cx - 12}px;top:${cy - h / 2 - 28}px;width:24px;text-align:center`;
       stack.style.bottom = (o.bottom - (cy - h / 2) + 28) + 'px';
     }
+    let navShownAt = 0;
     function showNavGuide() {
       const ov = document.getElementById('navGuide'); if (!ov) return;
-      ov.style.display = 'flex';
+      ov.style.display = 'flex'; navShownAt = Date.now();
       document.getElementById('nav-refine').classList.add('ng-hl');
       layoutNavGuide();
       playSeById('se-unlock');
     }
     function closeNavGuide() {
+      if (Date.now() - navShownAt < 1200) return;   // 採掘の連打で一瞬で消えないように
+      gameState.refineNavDone = true; saveGameState();   // 本人が閉じて、はじめて「案内済み」
       document.getElementById('navGuide').style.display = 'none';
       document.getElementById('nav-refine').classList.remove('ng-hl');
     }
@@ -1632,6 +1634,7 @@
     }
     scheduleCameo();
     setTimeout(() => tryShowRefineryGuide(0), 2500);   // すでに泥が30個以上ある人は、開いた時に案内
+    if (/[?&]navtest/.test(location.search)) setTimeout(showNavGuide, 800);   // 確認用：mine.html?navtest=1
     RE.initCommon(gameState, { page: 'mine' });
   </script>
 <div class="drill-ov" id="drillOv">
