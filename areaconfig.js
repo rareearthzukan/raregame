@@ -685,9 +685,9 @@
   }
 
   // ───── 共通初期化：各ページの最後に1回だけ呼ぶ ─────
-  // ───── 🏭 工場への誘導（Lv4以上で一度も製造していない人に、精製を何回かした後で一度だけ）─────
+  // ───── 🏭 工場への誘導（Lv3以上で一度も製造していない人に、精製を何回かした後で一度だけ）─────
   const MADE_KEY = 'rareEarthFactoryMade', FNAV_KEY = 'rareEarthFactoryNavDone';
-  const FNAV_LEVEL = 4, FNAV_REFINES = 5;   // 「Lv4以上」「そこから精製5回」
+  const FNAV_LEVEL = 3, FNAV_REFINES = 5;   // 「Lv3以上」「そこから精製5回」
   // 工場の画面で元素が減ったら「製造した」と記録する
   function watchFactory() {
     const total = () => { try { const e = JSON.parse(localStorage.getItem(SAVE_KEY)).elements || {}; return Object.keys(e).reduce((s, k) => s + (e[k] || 0), 0); } catch (err) { return null; } };
