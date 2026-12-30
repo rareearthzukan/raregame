@@ -271,10 +271,17 @@ button.shelf-s .nm{font-size:.62rem}
 .share-close{background:#475569!important}
 .share-copy{background:#0ea5e9!important}
 /* 和室：障子窓・襖戸 */
-.stage.wa .win{top:22%;height:28%;border-radius:0;border-color:#3b2d1f;
-  background:repeating-linear-gradient(90deg,#3b2d1f 0 .12rem,transparent .12rem 25%),repeating-linear-gradient(0deg,#3b2d1f 0 .12rem,transparent .12rem 20%),linear-gradient(180deg,#fffaf0,#f0e6cc);
+.stage.wa .win{left:8%;top:22%;width:32%;height:36%;border-radius:0;border-color:#3b2d1f;
+  background:repeating-linear-gradient(90deg,#3b2d1f 0 .12rem,transparent .12rem 33.33%),repeating-linear-gradient(0deg,#3b2d1f 0 .12rem,transparent .12rem 25%),linear-gradient(180deg,#fffaf0,#f0e6cc);
   box-shadow:inset 0 0 .7rem rgba(255,205,120,.4),0 .25rem .8rem rgba(0,0,0,.15)}
 .stage.wa .door{border-radius:0;border-color:#3b2d1f}
+.stage.folk .win{background:linear-gradient(180deg,#bfe3f7,#eaf7ff)}   /* 十字の格子なし */
+.stage.crystal .door::after{display:none}                              /* ドアノブなし */
+/* ショップ：下に家具一覧があることを知らせるフキダシ */
+.shint{position:sticky;bottom:.4rem;height:0;flex-shrink:0;margin-top:-.4rem;z-index:3;pointer-events:none;transition:opacity .5s}
+.shint span{position:absolute;bottom:0;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--accent);color:var(--onaccent);border-radius:1rem;padding:.35rem .9rem;font-size:.75rem;font-weight:bold;box-shadow:0 .2rem .6rem rgba(0,0,0,.3)}
+.shint b{display:inline-block;margin-left:.3rem;animation:shint 1s ease-in-out infinite}
+@keyframes shint{0%,100%{transform:translateY(-.2rem)}50%{transform:translateY(.25rem)}}
 </style>
 </head>
 <body>
@@ -627,14 +634,14 @@ const THEME_LV={crystal:8, folk:15, wa:50};
 const themeOpen=k=>!THEME_LV[k]||(gameState.level||1)>=THEME_LV[k]||(k==='wa'&&/[?&]wa=1/.test(location.search));
 
 /* ✨ クリスタルガーデン：ガラスドーム東屋やカプセルソファに合う、空色・金・白大理石 */
-themesMaster.crystal={name:'✨ クリスタルガーデン（空色と金）',
+themesMaster.crystal={name:'✨ クリスタルガーデン（空色と金）', win:false,
   wall:wallBg('linear-gradient(180deg,#bfe4fb 0%,#e3f1ff 45%,#fff3e4 100%)',
-    'linear-gradient(180deg,transparent 0 25%,#d9a93f 25% 27%,#fff1b8 27% 28.5%,transparent 28.5%),radial-gradient(circle at 50% 0,#a9dcf7 0 34%,#c9b8f4 35% 52%,#e2b54c 53% 60%,transparent 62%) 0 34%/12.5% 11% repeat-x,radial-gradient(circle,#fff 0 .09rem,transparent .14rem) 0 0/2.6rem 2.9rem,radial-gradient(circle,rgba(232,184,70,.55) 0 .07rem,transparent .12rem) 1.3rem 1.5rem/3.4rem 3.7rem,linear-gradient(90deg,transparent 46%,rgba(217,169,63,.55) 46% 47.5%,rgba(255,255,255,.75) 47.5% 52.5%,rgba(217,169,63,.55) 52.5% 54%,transparent 54%) 0 0/25% 100%',
+    'linear-gradient(180deg,transparent 0 25%,#d9a93f 25% 27%,#fff1b8 27% 28.5%,transparent 28.5%),radial-gradient(circle at 50% 0,#a9dcf7 0 34%,#c9b8f4 35% 52%,#e2b54c 53% 60%,transparent 62%) 0 34%/12.5% 11% repeat-x,linear-gradient(90deg,transparent 46%,rgba(217,169,63,.55) 46% 47.5%,rgba(255,255,255,.75) 47.5% 52.5%,rgba(217,169,63,.55) 52.5% 54%,transparent 54%) 0 0/25% 100%',
     '#fffaf0','#e2b54c'),
   base:'#e2b54c',
-  floor:'linear-gradient(115deg,transparent 30%,rgba(150,180,215,.22) 31%,transparent 34% 62%,rgba(150,180,215,.18) 63%,transparent 66%),repeating-linear-gradient(90deg,rgba(210,165,65,.55) 0 .08rem,transparent .08rem 3rem),repeating-linear-gradient(0deg,rgba(210,165,65,.45) 0 .08rem,transparent .08rem 1.8rem),linear-gradient(180deg,#f4f8ff,#dfeaf8)',
+  floor:'linear-gradient(115deg,transparent 30%,rgba(150,180,215,.22) 31%,transparent 34% 62%,rgba(150,180,215,.18) 63%,transparent 66%),repeating-linear-gradient(90deg,rgba(255,255,255,.75) 0 .08rem,transparent .08rem 3rem),repeating-linear-gradient(0deg,rgba(255,255,255,.75) 0 .08rem,transparent .08rem 1.8rem),linear-gradient(180deg,#f4f8ff,#dfeaf8)',
   garden:'radial-gradient(ellipse 14% 6% at 22% 14%,#fff 60%,transparent 62%),radial-gradient(ellipse 18% 7% at 74% 22%,#fff 60%,transparent 62%),radial-gradient(circle at 8% 62%,#ff9fc4 0 1.3%,transparent 1.7%),radial-gradient(circle at 14% 70%,#8fb6ff 0 1.3%,transparent 1.7%),radial-gradient(circle at 6% 80%,#fff 0 1.3%,transparent 1.7%),radial-gradient(circle at 88% 64%,#8fb6ff 0 1.3%,transparent 1.7%),radial-gradient(circle at 94% 73%,#ff9fc4 0 1.3%,transparent 1.7%),radial-gradient(circle at 84% 84%,#fff 0 1.3%,transparent 1.7%),radial-gradient(circle at 24% 90%,#ff9fc4 0 1.3%,transparent 1.7%),radial-gradient(circle at 72% 93%,#8fb6ff 0 1.3%,transparent 1.7%),linear-gradient(180deg,#a9d8fb 0%,#f3eaff 54%,#9bd98a 54%,#62b868 100%)',
-  door:'linear-gradient(90deg,transparent calc(50% - .08rem),#e2b54c calc(50% - .08rem) calc(50% + .08rem),transparent calc(50% + .08rem)),linear-gradient(180deg,#bfe6fb,#dcd2fa 55%,#fff6dd)',
+  door:'linear-gradient(180deg,#bfe6fb,#dcd2fa 55%,#fff6dd)',
   door2:'#fffaf0', knob:'#d9a93f',
   bg:'#f1f7ff', card:'#ffffff', text:'#3b4a6b', line:'#cfe0f5', accent:'#3f7fc4', item:'#f5f9ff', onaccent:'#fff'};
 
@@ -646,19 +653,19 @@ themesMaster.folk={name:'🪘 世界の民芸（朱と金と織物）',
   base:'#4a2416',
   floor:planks('#8a4f27','#63351a','rgba(30,10,0,.45)'), floorH:planksH('#8a4f27','#63351a','rgba(30,10,0,.45)'),
   garden:'radial-gradient(circle at 76% 34%,#ffe08a 0 7%,transparent 7.5%),radial-gradient(ellipse 45% 12% at 20% 55%,#8c4a3a 0 98%,transparent),radial-gradient(ellipse 50% 9% at 80% 55%,#6e3a33 0 98%,transparent),linear-gradient(180deg,#e8763f 0%,#f7c46c 54%,#c98a3f 54%,#9a5a2c 100%)',
-  door:'repeating-linear-gradient(90deg,transparent 0 22%,rgba(216,165,54,.8) 22% 25%),repeating-linear-gradient(0deg,transparent 0 14%,rgba(216,165,54,.8) 14% 15.5%),#8f2a1e',
+  door:'#8f2a1e',
   door2:'#5a170f', knob:'#f0c25a',
   bg:'#f6ead6', card:'#fff8ea', text:'#452418', line:'#e0c49a', accent:'#9c2f22', item:'#f9efdc', onaccent:'#fff'};
 
 themesMaster.wa={name:'🏯 和室（畳と障子）',
-  wall:'linear-gradient(180deg,#cdbf94 0 6%,#5b4128 6% 11%,#3b2a1a 11% 11.8%,transparent 11.8% 96%,#2b2117 96%),radial-gradient(circle at 87% 56%,#2b2117 0 .3rem,#c2a050 .32rem .46rem,transparent .5rem) 0 0/25% 100%,repeating-linear-gradient(90deg,#3b2a1a 0 .22rem,transparent .22rem 25%),radial-gradient(rgba(150,120,70,.13) .1rem,transparent .14rem) 0 0/1.1rem 1.1rem,#ece2c4',
+  wall:'linear-gradient(180deg,#cdbf94 0 6%,#5b4128 6% 11%,#3b2a1a 11% 11.8%,transparent 11.8% 96%,#2b2117 96%),radial-gradient(circle at 87% 56%,#2b2117 0 .3rem,#c2a050 .32rem .46rem,transparent .5rem) 0 0/25% 100%,repeating-linear-gradient(90deg,#3b2a1a 0 .22rem,transparent .22rem 25%),#ece2c4',
   /* 東・南・観測室（扉や窓がある壁）は、襖ではなく塗り壁と柱 */
-  wallB:'linear-gradient(180deg,#cdbf94 0 6%,#5b4128 6% 11%,#3b2a1a 11% 11.8%,transparent 11.8% 96%,#2b2117 96%),linear-gradient(90deg,#5b4128 0 2.5%,transparent 2.5% 97.5%,#5b4128 97.5%),radial-gradient(rgba(110,95,55,.12) .06rem,transparent .1rem) 0 0/.55rem .55rem,#d9cfa9',
+  wallB:'linear-gradient(180deg,#cdbf94 0 6%,#5b4128 6% 11%,#3b2a1a 11% 11.8%,transparent 11.8% 96%,#2b2117 96%),linear-gradient(90deg,#5b4128 0 2.5%,transparent 2.5% 97.5%,#5b4128 97.5%),#d9cfa9',
   base:'#2f2a1c',
   floor:'repeating-linear-gradient(90deg,rgba(35,38,20,.65) 0 .16rem,transparent .16rem 33.4%),repeating-linear-gradient(0deg,rgba(80,92,30,.16) 0 .06rem,transparent .06rem .3rem),linear-gradient(180deg,#bcbe7c,#a0a465)',
   floorH:'repeating-linear-gradient(180deg,rgba(35,38,20,.65) 0 .16rem,transparent .16rem 50%),repeating-linear-gradient(90deg,rgba(80,92,30,.16) 0 .06rem,transparent .06rem .3rem),linear-gradient(180deg,#bcbe7c,#a0a465)',
   garden:'radial-gradient(ellipse 22% 4% at 30% 13%,rgba(255,255,255,.55) 0 60%,transparent 100%),radial-gradient(ellipse 6% 2.4% at 24% 64%,#9a998f 0 90%,transparent 100%),radial-gradient(ellipse 6.5% 2.6% at 38% 72%,#8d8c82 0 90%,transparent 100%),radial-gradient(ellipse 7% 2.8% at 53% 81%,#9a998f 0 90%,transparent 100%),radial-gradient(ellipse 7.5% 3% at 69% 91%,#8d8c82 0 90%,transparent 100%),linear-gradient(180deg,transparent 18%,#4a3f22 18% 28%,transparent 28% 68%,#4a3f22 68% 78%,transparent 78%) 0 40%/100% 16% no-repeat,repeating-linear-gradient(90deg,#c9c185 0 .5rem,#7a7442 .5rem .62rem) 0 40%/100% 16% no-repeat,repeating-linear-gradient(180deg,rgba(110,100,75,.3) 0 .06rem,transparent .06rem .45rem) 0 100%/100% 26% no-repeat,linear-gradient(180deg,#d6dcd0 0%,#c3cdc0 54%,#7c8c58 54%,#62723f 74%,#d9d2b8 74%,#cbc3a6 100%)',
-  door:'linear-gradient(90deg,transparent calc(50% - .06rem),#5a4129 calc(50% - .06rem) calc(50% + .06rem),transparent calc(50% + .06rem)),repeating-linear-gradient(0deg,#5a4129 0 .1rem,transparent .1rem 16.6%),#f7f0dc',
+  door:'',   /* 和室はドアなし */
   door2:'#7a5a3a', knob:'#2b2117', wa:true,
   bg:'#efe9d8', card:'#fbf7ea', text:'#3a2f25', line:'#d8cdb0', accent:'#8c3b3b', item:'#f4efdf', onaccent:'#fff'};
 const dirNames = ['北の壁','東の壁','南の壁','西の壁','🌿 お庭','🔭 観測室'];
@@ -849,6 +856,7 @@ function scene(){
     if(phoneEl) phoneEl.style.setProperty('--floor',((dir===1||dir===3)&&t.floorH)?t.floorH:t.floor);
     if(stageEl) stageEl.classList.toggle('flat',!!t.flat);
     if(stageEl) stageEl.classList.toggle('wa',!!t.wa);
+    if(stageEl){ stageEl.classList.toggle('crystal',t===themesMaster.crystal); stageEl.classList.toggle('folk',t===themesMaster.folk); }
     if(phoneEl) phoneEl.style.setProperty('--wall',(t.wallB&&(dir===1||dir===2||dir===OBS_DIR))?t.wallB:t.wall);
   } catch(e){}
 }
@@ -924,12 +932,14 @@ function volTest(){ try{ const a=new Audio('itemget.mp3'); a.play().catch(()=>{}
 function volReset(){ if(!window.RE||!RE.audio) return; RE.audio.reset(); volInit(); }
 { const _renderMusic=renderMusic; renderMusic=function(){ _renderMusic(); const L=$('L-music'); if(L&&window.RE&&RE.audio) L.insertBefore(volBox(),L.firstChild); }; }
 function switchTab(t){
+  const reopen=t==='shop'&&tab!=='shop';
   tab=t;
   ['shop','display','theme','music','save'].forEach(k=>{
     const lk=$('L-'+k), tbk=$('tab-'+k);
     if(lk) lk.classList.toggle('on',k===t);
     if(tbk) tbk.classList.toggle('on',k===t);
   });
+  if(reopen){ shopHintDone=false; clearTimeout(shopHintTimer); shopHintTimer=0; document.querySelector('.shint')?.remove(); renderShop(true); }
 }
 function updateUI(){
   try{ updateObsBar(); }catch(e){}
@@ -1481,6 +1491,20 @@ function renderShop(toTop){
   const bar=`<div class="fbar">${chipRow('シリーズ',SERIES,shopF.s,'setShopS',cS)}${chipRow('しゅるい',CATS,shopF.t,'setShopT',cT)}<div class="fcount">${shown.length}こ ・ 「もってる」は下にまとめたよ</div></div>`;
   L.innerHTML = bar + (shown.length?shown.map(id=>shopRow(id,furnitureMaster[id],own.has(id))).join(''):'<div class="empty">ここにはまだないよ<br>べつの ぶんるいを えらんでね</div>');
   L.scrollTop=toTop?0:top;
+  shopHint(L);
+}
+/* スクロールするか、約7秒たつと消える（ショップタブを開き直すとまた出る） */
+let shopHintDone=false, shopHintTimer=0;
+function shopHintOff(){
+  shopHintDone=true; clearTimeout(shopHintTimer); shopHintTimer=0;
+  const h=document.querySelector('.shint'); if(h){ h.style.opacity=0; setTimeout(()=>h.remove(),500); }
+}
+function shopHint(L){
+  const bar=L.querySelector('.fbar');
+  if(shopHintDone||!bar||!bar.nextElementSibling||L.scrollTop>20) return;
+  bar.insertAdjacentHTML('afterend','<div class="shint"><span>下に家具があるよ・スクロールしてね<b>👇</b></span></div>');
+  if(!L.dataset.hint){ L.dataset.hint=1; L.addEventListener('scroll',()=>{ if(L.scrollTop>20&&!shopHintDone) shopHintOff(); },{passive:true}); }
+  if(!shopHintTimer&&L.offsetParent) shopHintTimer=setTimeout(shopHintOff,7000);
 }
 
 function openPreview(id){
