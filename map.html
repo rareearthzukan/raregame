@@ -760,7 +760,7 @@
 
       // 移動の経験値：共通テーブル(areaconfig.js)で判定。増やすほど速く上がる(frac)
       const fromLv = gameState.level || 1;
-      RE.addExp(gameState, RE.getBaseRequiredExp(fromLv), { frac: 0.1 });
+      RE.addExp(gameState, RE.getBaseRequiredExp(fromLv), { frac: 0.2 });
       const leveled = (gameState.level || 1) > fromLv;
 
       const visit = FX.recordVisit(id);   // 訪問回数+1・初回ならスタンプ記録
