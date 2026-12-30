@@ -758,16 +758,10 @@
       gameState.money -= data.cost;
       gameState.miles = (gameState.miles || 0) + gain;
 
-      let leveled = false;
-      let currentExp = (gameState.exp || 0) + 10;
-      let requiredExp = (gameState.level || 1) * 100;
-      if (currentExp >= requiredExp) {
-        gameState.level = (gameState.level || 1) + 1;
-        gameState.exp = currentExp - requiredExp;
-        leveled = true;
-      } else {
-        gameState.exp = currentExp;
-      }
+      // 移動の経験値：共通テーブル(areaconfig.js)で判定。増やすほど速く上がる(frac)
+      const fromLv = gameState.level || 1;
+      RE.addExp(gameState, RE.getBaseRequiredExp(fromLv), { frac: 0.1 });
+      const leveled = (gameState.level || 1) > fromLv;
 
       const visit = FX.recordVisit(id);   // 訪問回数+1・初回ならスタンプ記録
 

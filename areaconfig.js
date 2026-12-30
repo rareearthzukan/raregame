@@ -243,7 +243,7 @@
   // ★ レベルの上がりにくさ（全ページ共通。ここの3つの数字だけ直せばOK）
   //   Lv1〜HARD_UNTIL は必要EXPを EARLY_MULT 倍。HARD_UNTIL〜FADE_UNTIL でなだらかに 1 倍へ戻す。
   //   全レベルを同じ重さにしたいときは FADE_UNTIL を MAX_LEVEL にして EARLY_MULT だけ変える／元に戻すなら EARLY_MULT = 1
-  const EARLY_MULT = 3, HARD_UNTIL = 10, FADE_UNTIL = 20;
+  const EARLY_MULT = 1, HARD_UNTIL = 10, FADE_UNTIL = 20;
   function difficultyAt(level) {
     if (level <= HARD_UNTIL) return EARLY_MULT;
     if (level >= FADE_UNTIL) return 1;
