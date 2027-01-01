@@ -293,6 +293,33 @@
     @media (prefers-reduced-motion: reduce) {
       .chara-img, .bg-bubble, .nav-avatar img { animation: none !important; }
     }
+
+    /* ===== 名札はいつも画面の下に表示 ===== */
+    .names-container { position: sticky; bottom: 6px; z-index: 20; }
+    .names-grid { max-height: none; overflow: visible; }
+    @media (max-width: 600px) {
+      .names-grid { max-height: none; gap: 5px 4px; }
+      .name-tag { font-size: .72rem; padding: 3px 5px; gap: 3px; }
+    }
+
+    /* ===== はじめの名札案内 ===== */
+    .names-guide { display: none; }
+    .names-container.intro {
+      z-index: 900; border: 4px solid #facc15; outline: 4px solid rgba(250,204,21,.8);
+      box-shadow: 0 0 0 9999px rgba(30,27,75,.62); animation: guideRing 1s ease-in-out infinite;
+    }
+    @keyframes guideRing { 0%,100% { outline-offset: 0; } 50% { outline-offset: 7px; } }
+    .intro .name-tag { animation: tagGlow 1s ease-in-out infinite; pointer-events: none; }
+    @keyframes tagGlow { 0%,100% { box-shadow: 0 0 0 0 #fde047; } 50% { box-shadow: 0 0 10px 3px #fde047; } }
+    .intro .names-guide {
+      display: block; position: absolute; left: 0; right: 0; bottom: calc(100% + 18px);
+      background: #fff; border: 3px solid #facc15; border-radius: 16px; padding: 12px;
+      text-align: center; font-weight: bold; color: #3949ab; line-height: 1.6;
+    }
+    .names-guide::after {
+      content: '👇'; position: absolute; left: 50%; top: 100%; font-size: 1.6rem; line-height: 1;
+      transform: translateX(-50%);
+    }
   </style>
 </head>
 <body>
@@ -351,7 +378,11 @@
   <!-- ゲーム本体 -->
   <div id="gamePlayArea" class="game-area" style="display:none;">
     <div class="charas-grid" id="charasGrid"></div>
-    <div class="names-container">
+    <div class="names-container" id="namesBox">
+      <div class="names-guide">
+        <div>ここが<b>名札</b>だよ！<br>まず名札を1つ選んで、同じ元素のキャラに運んでね</div>
+        <button class="btn btn-start" type="button" id="btn-guide-ok">わかった！はじめる</button>
+      </div>
       <div class="names-container-title">▼ 名札を選んでキャラクターに運んでね ▼</div>
       <div class="names-grid" id="namesGrid"></div>
     </div>
@@ -453,7 +484,7 @@
       if (!AC) return null;
       ctx = new AC();
       master = ctx.createGain(); master.gain.value = muted ? 0 : 1; master.connect(ctx.destination);
-      bgmGain = ctx.createGain(); bgmGain.gain.value = 0.15; bgmGain.connect(master);
+      bgmGain = ctx.createGain(); bgmGain.gain.value = 0.32; bgmGain.connect(master);
       sfxGain = ctx.createGain(); sfxGain.gain.value = 0.5; sfxGain.connect(master);
       const len = ctx.sampleRate * 0.5;
       noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
@@ -638,15 +669,30 @@
     document.body.classList.remove('selecting');
 
     correctMatches = 0; missCount = 0; combo = 0; bestCombo = 0;
-    timeRemaining = LIMIT_TIME; selectedTag = null; gameActive = true;
+    timeRemaining = LIMIT_TIME; selectedTag = null; gameActive = false;
     $('correctCount').innerText = 0;
     $('timeLeft').innerText = timeRemaining;
     $('comboBadge').style.display = 'none';
     setNav('「ボクの名札もあるよ…探してみてね…！」');
     updateTimerUI();
 
+    clearInterval(timer);
     buildGameBoard();
-    startTimer();
+    showNamesGuide();
+  }
+
+  // 名札の場所を見せてから、ボタンを押したらタイマー開始
+  function showNamesGuide() {
+    const box = $('namesBox');
+    box.classList.add('intro');
+    setTimeout(() => box.scrollIntoView({ behavior: 'smooth', block: 'end' }), 150);
+    $('btn-guide-ok').onclick = () => {
+      box.classList.remove('intro');
+      SND.sfx('click');
+      gameActive = true;
+      startTimer();
+      $('gameHeader').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
   }
 
   function updateTimerUI() {
