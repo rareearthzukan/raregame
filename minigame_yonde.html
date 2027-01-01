@@ -320,6 +320,15 @@
       content: '👇'; position: absolute; left: 50%; top: 100%; font-size: 1.6rem; line-height: 1;
       transform: translateX(-50%);
     }
+
+    /* ===== はめた名札がはみ出さないようにする ===== */
+    .charas-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    @media (max-width: 600px) { .charas-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    @media (max-width: 400px) { .charas-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .chara-card { min-width: 0; }
+    .slot-area { height: auto; min-height: 36px; }
+    .name-tag.placed { flex-direction: column; gap: 1px; font-size: .66rem; line-height: 1.2; letter-spacing: -.02em; }
+    .name-tag.placed .symbol { font-size: .62rem; }
   </style>
 </head>
 <body>
@@ -484,7 +493,10 @@
       if (!AC) return null;
       ctx = new AC();
       master = ctx.createGain(); master.gain.value = muted ? 0 : 1; master.connect(ctx.destination);
-      bgmGain = ctx.createGain(); bgmGain.gain.value = 0.6; bgmGain.connect(master);
+      bgmGain = ctx.createGain(); bgmGain.gain.value = 0.8;
+      const comp = ctx.createDynamicsCompressor(); // 音割れ防止
+      comp.threshold.value = -12; comp.ratio.value = 12; comp.attack.value = 0.003; comp.release.value = 0.15;
+      bgmGain.connect(comp); comp.connect(master);
       sfxGain = ctx.createGain(); sfxGain.gain.value = 0.5; sfxGain.connect(master);
       const len = ctx.sampleRate * 0.5;
       noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
@@ -513,11 +525,11 @@
     }
     function scheduleStep(i, t) {
       const bar = Math.floor(i / 8) % 4, pos = i % 8, chord = CHORDS[bar];
-      tone(mtof(chord[ARP[pos]]), t, STEP * 1.5, 'triangle', 0.45, bgmGain);
+      tone(mtof(chord[ARP[pos]]), t, STEP * 1.5, 'triangle', 0.8, bgmGain);
       // 弾むベース（裏拍）
       if (pos % 2 === 0) tone(mtof(BASS[bar] + (pos === 4 ? 12 : 0)), t, STEP * 1.6, 'sine', 0.9, bgmGain);
       const m = MELODY[i % 32];
-      if (m) tone(mtof(m), t, STEP * 1.8, 'square', 0.12, bgmGain);
+      if (m) tone(mtof(m), t, STEP * 1.8, 'square', 0.35, bgmGain);
       if (pos === 0 || pos === 4) tone(140, t, 0.12, 'sine', 0.9, bgmGain, 45);
       if (pos % 2 === 1) noise(t, 0.04, 0.2, bgmGain, 7000);
       if (pos === 2 || pos === 6) noise(t, 0.09, 0.22, bgmGain, 2500);
