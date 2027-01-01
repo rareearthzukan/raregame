@@ -484,7 +484,7 @@
       if (!AC) return null;
       ctx = new AC();
       master = ctx.createGain(); master.gain.value = muted ? 0 : 1; master.connect(ctx.destination);
-      bgmGain = ctx.createGain(); bgmGain.gain.value = 0.32; bgmGain.connect(master);
+      bgmGain = ctx.createGain(); bgmGain.gain.value = 0.4; bgmGain.connect(master);
       sfxGain = ctx.createGain(); sfxGain.gain.value = 0.5; sfxGain.connect(master);
       const len = ctx.sampleRate * 0.5;
       noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
