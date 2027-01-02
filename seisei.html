@@ -1356,7 +1356,7 @@
       const n = cards.length, gap = n === 5 ? 150 : 85, r = band.getBoundingClientRect(), w = r.width, h = r.height;
       // 追加の効果音：5個＝ステータス治療1／10個＝HP吸収魔法2（音量は SE_MULTI_VOL で調整）
       playSeById(n === 5 ? 'se-status' : 'se-hpabsorb', SE_MULTI_VOL);
-      const slot = i => ({ x: w * (.5 + (i - (n - 1) / 2) * (n > 5 ? .095 : .15)), y: h * .8 });
+      const slot = i => n > 10 ? ({ x: w * (.5 + (i % 10 - 4.5) * .095), y: h * (i < 10 ? .68 : .88) }) : ({ x: w * (.5 + (i - (n - 1) / 2) * (n > 5 ? .095 : .15)), y: h * .8 });
       cards.forEach((k, i) => setTimeout(() => {
         const cx = w / 2, cy = h * .36, ox = rfxImg(band, k, 'oxide', 13), asOxide = Math.random() < .5;
         const land = el => { const p = slot(i); el.animate([{ transform: rfxT(cx, cy, 1, 0) }, { transform: rfxT(p.x, p.y, .55, 0) }], { duration: 420, delay: 60, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' }); };
@@ -2125,6 +2125,165 @@
   }
   mq.addEventListener('change', place);
   place();
+})();
+</script>
+<style>
+#refine1Btn.rapid { position: relative; overflow: hidden; background: linear-gradient(#ffe58a, #f2a900); color: #3a2200; border: 3px solid #fff3b0; touch-action: manipulation; user-select: none; }
+#refine1Btn.rapid .rp-bar { position: absolute; left: 0; bottom: 0; height: 7px; background: #e94560; transition: width .15s; }
+.rp-pop { position: fixed; left: 50%; top: 30%; z-index: 450; text-align: center; pointer-events: none; color: #ffde59; font-weight: 900; text-shadow: 0 1px 4px #000; animation: rpFly .9s ease-in forwards; }
+.rp-pop.big { pointer-events: auto; cursor: pointer; animation: none; transform: translate(-50%, 0); background: #16213e; border: 3px solid #ffde59; border-radius: 1rem; padding: 1rem 1.6rem; }
+@keyframes rpFly { 0% { transform: translate(-50%, 20px) scale(.5); } 25%, 65% { transform: translate(-50%, 0) scale(1); opacity: 1; } 100% { transform: translate(-50%, 45vh) scale(.2); opacity: 0; } }
+.rp-caps { display: flex; justify-content: center; gap: .6rem; margin: .8rem 0; }
+.rp-cap { flex: 1; min-height: 7rem; border: 3px solid #fff; border-radius: 3rem; background: linear-gradient(#ff6b81 50%, #f1f5f9 50%); color: #16213e; font-weight: 900; padding: .3rem; cursor: pointer; }
+.rp-cap.open { background: #16213e; color: #ffde59; border-color: #ffde59; }
+.rp-cap.miss { background: #16213e; color: #cbd5e1; opacity: .55; }
+.rp-yb { width: min(70vw, 260px); max-height: 36vh; object-fit: contain; }
+</style>
+<script>
+// ═══ Lv16から：1個精製は連打メダル仕様、5個・10個は20個精製に統合 ═══
+(function () {
+const RAPID_LV = 16, GAUGE_MAX = 15, SECOND_HL_RATE = 0.30;
+const rapid = () => (gameState.level || 1) >= RAPID_LV;
+const save = () => localStorage.setItem('rareEarthGameState', JSON.stringify(gameState));
+const $ = id => document.getElementById(id);
+REFINE_MODES[20] = { cost: 400, mud: 20, unlockLv: RAPID_LV, hinanRate: 0, label: '20個まとめて精製' };
+FACTORY_REPORTS.push({ lv: RAPID_LV, title: '精製ラインがモデルチェンジ！' });
+
+// 見た目
+function paint() {
+  const one = $('refine1Btn'), ten = $('refine10Btn'), five = $('refine5Btn');
+  if (!rapid()) return;
+  const g = gameState.rapidGauge || 0;
+  one.classList.add('rapid');
+  one.innerHTML = `<span id="refineBtnText">🪙 連打で精製！ (50G / 掘削物1個)<br><small>${gameState.capsule ? 'カプセルを開けよう！' : 'カプセルまで あと' + (GAUGE_MAX - g) + '回'}</small></span><i class="rp-bar" style="width:${g / GAUGE_MAX * 100}%"></i>`;
+  five.style.display = 'none';
+  ten.classList.remove('btn-locked');
+  ten.setAttribute('onclick', 'refineElement(20)');
+  ten.innerHTML = '<span id="refine10Text">🎴 20個まとめて 400G / 掘削物20個<br><small>1個あたり20G！10倍チャンス＆メダル1枚確定</small></span>';
+}
+const baseButtons = updateRefineButtons;
+updateRefineButtons = function () { baseButtons(); paint(); };
+const baseUI = updateUI;
+updateUI = function () { baseUI(); paint(); };
+
+// ハイ＆ロー：1個は無し、20個は必ず1回（30%で2回）
+const baseHL = rollHighLowCards;
+rollHighLowCards = function (n) {
+  if (!rapid() || (n !== 1 && n !== 20)) return baseHL(n);
+  if (n === 1) return [];
+  const a = Math.floor(Math.random() * n), b = (a + 1 + Math.floor(Math.random() * (n - 1))) % n;
+  return Math.random() < SECOND_HL_RATE ? [a, b] : [a];
+};
+
+// メダル
+function coinLine(k, isNew) {
+  return `${coinHTML(k)}<div>${isNew ? '初ゲット！ ' : ''}${elementsMaster[k].name} ${tierBadge(k)}</div>`;
+}
+function popCoin(k, isNew) {
+  const big = isNew || coinTier(k).stars >= 3;
+  document.querySelectorAll('.rp-pop').forEach(e => e.remove());
+  const d = document.createElement('div');
+  d.className = 'rp-pop' + (big ? ' big' : '');
+  d.innerHTML = coinLine(k, isNew) + (big ? '<small>タップで閉じる</small>' : '');
+  document.body.appendChild(d);
+  if (big) d.onclick = () => d.remove();
+  setTimeout(() => d.remove(), big ? 3500 : 900);
+}
+function makeCapsules(pool) {
+  return [0, 1, 2].map(() => {
+    const r = Math.random(), n = r < .4 ? 1 : r < .8 ? 2 : r < .95 ? 3 : 5;
+    return Array.from({ length: n }, () => pool[Math.floor(Math.random() * pool.length)]);
+  });
+}
+const baseCoins = rollCoins;
+rollCoins = function (cards, n) {
+  if (!rapid() || (n !== 1 && n !== 20)) return baseCoins(cards, n);
+  coinInit();
+  if (n === 20) return [cards[Math.floor(Math.random() * cards.length)]];
+  gameState.rapidPool = (gameState.rapidPool || []).concat(cards).slice(-GAUGE_MAX);
+  const g = gameState.rapidGauge = (gameState.rapidGauge || 0) + 1;
+  gameState.coinPity++;
+  const rate = g <= 5 ? 1 / 8 : g <= 10 ? 1 / 6 : 1 / 5;
+  if (gameState.coinPity >= COIN_PITY || Math.random() < rate) {
+    gameState.coinPity = 0;
+    const res = addCoin(cards[0]);
+    popCoin(cards[0], res.kind === 'new');
+  }
+  if (g >= GAUGE_MAX) {
+    gameState.rapidGauge = 0;
+    gameState.capsule = makeCapsules(gameState.rapidPool);
+    pendingEvents.unshift({ type: 'capsule' });
+  }
+  return [];
+};
+
+// カプセル（中身は出現時に決めて保存。読み直しても変わらない）
+function guard() {
+  const m = $('minigameModal');
+  m.style.pointerEvents = 'none';
+  setTimeout(() => { m.style.pointerEvents = ''; }, 500);
+}
+function showCapsule() {
+  document.querySelectorAll('.rp-pop').forEach(e => e.remove());
+  $('modal-content-inner').innerHTML = `<div style="font-weight:900; color:#ffde59;">ゲージ満タン！カプセルを1つ選んでね</div>
+    <div class="rp-caps">${[0, 1, 2].map(i => `<button class="rp-cap" onclick="rapidPick(${i})">？</button>`).join('')}</div><div id="rp-result"></div>`;
+  $('minigameModal').style.display = 'flex';
+  guard();
+}
+window.rapidPick = function (i) {
+  const caps = gameState.capsule;
+  if (!caps) return;
+  const news = caps[i].map(k => addCoin(k).kind === 'new');
+  delete gameState.capsule; save(); updateCoinCount(); paint();
+  document.querySelectorAll('.rp-cap').forEach((b, j) => {
+    b.disabled = true;
+    b.className = 'rp-cap ' + (i === j ? 'open' : 'miss');
+    b.innerHTML = `${caps[j].length}枚`;
+  });
+  coinClick();
+  $('rp-result').innerHTML = `<div style="display:flex; flex-wrap:wrap; justify-content:center; gap:.5rem; font-size:.75rem; color:#fff;">${caps[i].map((k, j) => `<div>${coinLine(k, news[j])}</div>`).join('')}</div>
+    <button class="btn" onclick="finishEvent()">ずかんにしまう</button>`;
+};
+const baseNext = runNextEvent;
+runNextEvent = function () {
+  if (pendingEvents[0] && pendingEvents[0].type === 'capsule') { pendingEvents.shift(); showCapsule(); return; }
+  baseNext();
+};
+const baseHLShow = showHighLowMinigame;
+showHighLowMinigame = function (k) { baseHLShow(k); guard(); };
+
+// 連打中にイベントが上書きされないようにロック
+const baseRefine = refineElement;
+refineElement = function (n = 1) {
+  if (seiseiBusy()) return;
+  if (rapid() && n === 1 && gameState.capsule) { showCapsule(); return; }
+  baseRefine(n);
+};
+$('refine1Btn').addEventListener('keydown', e => { if (e.repeat) e.preventDefault(); });
+
+// 20枚のカードは5列で表示
+const baseCards = showRefineCards;
+showRefineCards = function (cards, c, a) {
+  baseCards(cards, c, a);
+  if (cards.length !== 20) return;
+  const inner = $('modal-content-inner'), grid = inner.querySelector('.rc-grid');
+  if (grid) grid.className = 'rc-grid cols-5';
+  inner.style.maxHeight = '80vh'; inner.style.overflowY = 'auto';
+};
+
+// イッテルビウムの告知
+const baseReport = showFactoryReport;
+showFactoryReport = function (r) {
+  if (r.lv !== RAPID_LV) return baseReport(r);
+  playSeById('se-hakusyu');
+  $('modal-content-inner').innerHTML = `<img class="rp-yb" src="chara0_Yb.png" alt="イッテルビウム">
+    <div style="font-size:1.05rem; font-weight:900; color:#ffde59;">${r.title}</div>
+    <div style="font-size:.82rem; color:#f1f5f9; line-height:1.7; text-align:left; margin:.5rem 0;">🪙 <b>金色の1個精製</b>：連打するほどメダルが出やすくなります。15回でカプセル！（ハイ＆ローは出ません）<br>🎴 <b>20個まとめて精製（400G）</b>：5個・10個がひとつになりました。10倍チャンスが必ず来て、メダルも1枚出ます。</div>
+    <button class="btn" onclick="afterFactoryReport()">やってみる</button>`;
+  $('minigameModal').style.display = 'flex';
+  guard();
+};
+updateRefineButtons();
 })();
 </script>
 </body>
