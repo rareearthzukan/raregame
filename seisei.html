@@ -2090,7 +2090,7 @@
       document.getElementById('minigameModal').style.display = 'none';
       setTimeout(checkMoneyGuide, 500);
       const inner = document.getElementById('modal-content-inner');
-      inner.style.maxWidth = ''; inner.style.maxHeight = ''; inner.style.overflowY = '';
+      inner.style.maxWidth = ''; inner.style.maxHeight = ''; inner.style.overflowY = ''; inner.style.overflowX = '';
       setTimeout(checkSecret50Notice, 300);
     }
 
@@ -2134,13 +2134,30 @@
 .rp-pop.big { pointer-events: auto; cursor: pointer; animation: none; transform: translate(-50%, 0); background: #16213e; border: 3px solid #ffde59; border-radius: 1rem; padding: 1rem 1.6rem; }
 @keyframes rpFly { 0% { transform: translate(-50%, 20px) scale(.5); } 25%, 65% { transform: translate(-50%, 0) scale(1); opacity: 1; } 100% { transform: translate(-50%, 45vh) scale(.2); opacity: 0; } }
 .rp-caps { display: flex; justify-content: center; gap: .6rem; margin: .8rem 0; }
-.rp-cap { flex: 1; min-height: 7rem; border: 3px solid #fff; border-radius: 3rem; background: linear-gradient(#ff6b81 50%, #f1f5f9 50%); color: #16213e; font-weight: 900; padding: .3rem; cursor: pointer; }
-.rp-cap.open { background: #16213e; color: #ffde59; border-color: #ffde59; }
-.rp-cap.miss { background: #16213e; color: #cbd5e1; opacity: .55; }
 .rp-new { color: #ff6b81; font-weight: 900; }
 #refine1Btn.rp-shake { animation: rpShake .25s linear infinite; }
 @keyframes rpShake { 25% { transform: translateX(-3px) rotate(-.6deg); } 75% { transform: translateX(3px) rotate(.6deg); } }
 .rp-yb { width: min(70vw, 260px); max-height: 36vh; object-fit: contain; }
+.gacha-result-box { position: relative; }
+.rp-cheer { position: absolute; left: .25rem; top: .4rem; width: 25%; z-index: 20; text-align: center; pointer-events: none; animation: rpIn .35s cubic-bezier(.3,1.8,.4,1) both; }
+.rp-cheer img { width: 100%; max-height: 4.5rem; object-fit: contain; }
+.rp-cheer div { background: #e53935; color: #fff; border: 3px solid #ffde59; border-radius: .8rem; padding: .25rem 0; font-size: 1.05rem; font-weight: 900; line-height: 1.25; }
+@keyframes rpIn { from { transform: scale(.2); opacity: 0; } }
+.rp-cap img { width: 100%; aspect-ratio: 1; object-fit: contain; }
+.rp-cap { flex: 1; min-width: 0; background: none; border: none; padding: 0; color: #fff; font-family: inherit; font-weight: 900; cursor: pointer; }
+.rp-cap.miss { opacity: .45; }
+.rp-cap.shake { animation: rpShake .12s linear infinite; }
+.rp-burst { position: relative; width: min(68vw, 270px); margin: 0 auto; animation: rpIn .45s cubic-bezier(.3,1.8,.4,1) both; }
+.rp-burst img { display: block; width: 100%; }
+.rp-num { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%) rotate(-6deg); white-space: nowrap; font-size: 4.2rem; font-weight: 900; color: #ffde00; -webkit-text-stroke: 8px #b3001b; paint-order: stroke fill; }
+.rp-burst { isolation: isolate; }
+.rp-burst.gold::before, .rp-burst.rainbow::before { content: ""; position: absolute; inset: 0; border-radius: 50%; z-index: -1; transform: scale(1.15); }
+.rp-burst.gold::before { background: radial-gradient(circle, #fff7b0 30%, #ffb800 55%, transparent 72%); }
+.rp-burst.rainbow::before { background: repeating-conic-gradient(#ff5e7a 0 15deg, transparent 15deg 30deg, #ffd93d 30deg 45deg, transparent 45deg 60deg, #4dd8ff 60deg 75deg, transparent 75deg 90deg); -webkit-mask: radial-gradient(circle, #000 45%, transparent 71%); mask: radial-gradient(circle, #000 45%, transparent 71%); animation: rpSpin 5s linear infinite; }
+@keyframes rpSpin { from { transform: scale(1.15) rotate(0); } to { transform: scale(1.15) rotate(360deg); } }
+.rp-cap.charge { filter: sepia(1) saturate(5) brightness(1.15) drop-shadow(0 0 12px #ffd000); transition: filter 1s; }
+.rp-bit { position: fixed; top: -12px; width: 9px; height: 14px; z-index: 460; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .rp-burst.rainbow::before, .rp-cap.shake { animation: none; } }
 </style>
 <script>
 // ═══ Lv16から：1個精製は連打メダル仕様、5個・10個は20個精製に統合 ═══
@@ -2198,12 +2215,12 @@ function tapSound(g) {
   } catch (e) {}
 }
 function cheer(text) {
-  document.querySelectorAll('.rp-pop').forEach(e => e.remove());
+  document.querySelectorAll('.rp-cheer').forEach(e => e.remove());
   const d = document.createElement('div');
-  d.className = 'rp-pop';
-  d.innerHTML = `<img src="chara0_Yb.png" alt="イッテルビウム" style="width:7rem; height:7rem; object-fit:contain;"><div>${text}</div>`;
-  document.body.appendChild(d);
-  setTimeout(() => d.remove(), 900);
+  d.className = 'rp-cheer';
+  d.innerHTML = `<img src="chara0_Yb.png" alt="イッテルビウム"><div>${text}</div>`;
+  document.querySelector('.gacha-result-box').appendChild(d);
+  setTimeout(() => d.remove(), 2500);
 }
 const baseCoins = rollCoins;
 rollCoins = function (cards, n) {
@@ -2212,8 +2229,8 @@ rollCoins = function (cards, n) {
   if (n === 20) return [cards[Math.floor(Math.random() * cards.length)]];
   gameState.rapidPool = (gameState.rapidPool || []).concat(cards).slice(-GAUGE_MAX);
   const g = gameState.rapidGauge = (gameState.rapidGauge || 0) + 1;
-  if (g === 10) cheer('その調子！');
-  if (g === 20) cheer('あと10回！');
+  if (g === 10) cheer('その<br>調子！');
+  if (g === 20) cheer('あと<br>10回！');
   if (g >= 25) tapSound(g);
   if (g >= GAUGE_MAX) {
     gameState.rapidGauge = 0;
@@ -2229,10 +2246,11 @@ function guard() {
   m.style.pointerEvents = 'none';
   setTimeout(() => { m.style.pointerEvents = ''; }, 500);
 }
+['capsule_close.png', 'capsule_open.png'].forEach(src => { new Image().src = src; });
 function showCapsule() {
-  document.querySelectorAll('.rp-pop').forEach(e => e.remove());
+  document.querySelectorAll('.rp-cheer').forEach(e => e.remove());
   $('modal-content-inner').innerHTML = `<div style="font-weight:900; color:#ffde59;">ゲージ満タン！カプセルを1つ選んでね</div>
-    <div class="rp-caps">${[0, 1, 2].map(i => `<button class="rp-cap" onclick="rapidPick(${i})">？</button>`).join('')}</div><div id="rp-result"></div>`;
+    <div id="rp-big"></div><div class="rp-caps">${[0, 1, 2].map(i => `<button class="rp-cap" onclick="rapidPick(${i})"><img src="capsule_close.png" alt="カプセル${i + 1}"><div>？</div></button>`).join('')}</div><div id="rp-result"></div>`;
   $('minigameModal').style.display = 'flex';
   guard();
 }
@@ -2241,17 +2259,57 @@ window.rapidPick = function (i) {
   if (!caps) return;
   const news = caps[i].map(k => addCoin(k).kind === 'new');
   delete gameState.capsule; save(); updateCoinCount(); paint();
-  document.querySelectorAll('.rp-cap').forEach((b, j) => {
-    b.disabled = true;
-    b.className = 'rp-cap ' + (i === j ? 'open' : 'miss');
-    b.innerHTML = `${caps[j].length}枚`;
-  });
-  $('rp-result').innerHTML = `<div style="display:flex; flex-wrap:wrap; justify-content:center; gap:.3rem; font-size:.68rem; color:#fff;">${caps[i].map((k, j) => `<div style="width:18%;">${coinHTML(k, 'sm drop', `animation-delay:${j * .22}s`)}<div>${elementsMaster[k].symbol} ${tierBadge(k)}</div>${news[j] ? '<div class="rp-new">NEW</div>' : ''}</div>`).join('')}</div>
-    <button class="btn" onclick="finishEvent()">ずかんにしまう</button>`;
-  caps[i].forEach((k, j) => setTimeout(coinClick, j * 220));
-  $('modal-content-inner').style.maxHeight = '85vh';
-  $('modal-content-inner').style.overflowY = 'auto';
+  const btns = document.querySelectorAll('.rp-cap');
+  btns.forEach(b => { b.disabled = true; });
+  btns[i].classList.add('shake');
+  const total = caps[i].length, inner = $('modal-content-inner');
+  const fake = total === 5 && Math.random() < 0.2;   // 昇格演出（1枚と見せて5枚）。中身は変わらない
+  const later = (fn, ms) => setTimeout(() => { if (btns[i].isConnected) fn(); }, ms);
+  if (total === 10) { later(() => btns[i].classList.add('charge'), 700); playSeById('se-gogogo', .6); }
+  const burst = (n, cls) => {
+    $('rp-big').innerHTML = `<div class="rp-burst ${cls}"><img src="capsule_open.png" alt="割れたカプセル"><div class="rp-num">${n}枚！</div></div>`;
+    coinClick();
+  };
+  const reveal = () => {
+    stopSeById('se-gogogo');
+    btns.forEach((b, j) => {
+      if (j !== i) { b.classList.add('miss'); b.querySelector('div').textContent = `${caps[j].length}枚`; }
+    });
+    burst(1, total === 10 ? 'rainbow' : total === 5 ? 'gold' : '');
+    if (total > 1) playSeById('se-hakusyu', total === 10 ? .8 : .5);
+    if (total === 10) {
+      confetti();
+      inner.animate([0, -12, 12, -9, 9, -5, 5, 0].map(x => ({ transform: `translateX(${x}px)` })), { duration: 600 });
+    }
+    $('rp-result').innerHTML = `<div style="display:flex; flex-wrap:wrap; justify-content:center; gap:.3rem; font-size:.68rem; color:#fff;">${caps[i].map((k, j) => `<div style="width:18%;">${coinHTML(k, 'sm drop', `animation-delay:${j * .22}s`)}<div>${elementsMaster[k].symbol} ${tierBadge(k)}</div>${news[j] ? '<div class="rp-new">NEW</div>' : ''}</div>`).join('')}</div>
+      <button class="btn" onclick="finishEvent()">ずかんにしまう</button>`;
+    // カウントアップ：メダルに合わせて数字が増え、最後に大きく弾む
+    const num = $('rp-big').querySelector('.rp-num');
+    for (let c = 2; c <= total; c++) later(() => { num.textContent = `${c}枚！`; coinClick(); }, (c - 1) * 220);
+    later(() => num.animate([{ scale: 1 }, { scale: 1.45 }, { scale: 1 }], { duration: 450 }), (total - 1) * 220 + 100);
+    inner.style.maxHeight = '85vh'; inner.style.overflowY = 'auto'; inner.style.overflowX = 'hidden';
+  };
+  later(() => {
+    btns[i].classList.remove('shake', 'charge');
+    btns[i].style.display = 'none';
+    if (!fake) return reveal();
+    burst(1, '');
+    later(() => $('rp-big').querySelector('.rp-burst').animate([0, -10, 10, -10, 10, 0].map(x => ({ translate: `${x}px 0` })), { duration: 600 }), 800);
+    later(reveal, 1500);
+  }, total === 10 ? 1900 : 800);
 };
+function confetti() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (let c = 0; c < 70; c++) {
+    const e = document.createElement('i');
+    e.className = 'rp-bit';
+    e.style.left = Math.random() * 100 + 'vw';
+    e.style.background = ['#ff5e7a', '#ffd93d', '#4dd8ff', '#7cf29c', '#c792ff'][c % 5];
+    document.body.appendChild(e);
+    e.animate([{ transform: 'translate(0,0) rotate(0)' }, { transform: `translate(${Math.random() * 80 - 40}px, 105vh) rotate(${Math.random() * 900}deg)` }],
+      { duration: 1600 + Math.random() * 1400, delay: Math.random() * 500, fill: 'forwards' }).onfinish = () => e.remove();
+  }
+}
 const baseNext = runNextEvent;
 runNextEvent = function () {
   if (pendingEvents[0] && pendingEvents[0].type === 'capsule') { pendingEvents.shift(); showCapsule(); return; }
