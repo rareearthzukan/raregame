@@ -2129,7 +2129,7 @@
 </script>
 <style>
 #refine1Btn.rapid { position: relative; overflow: hidden; background: linear-gradient(#ffe58a, #f2a900); color: #3a2200; border: 3px solid #fff3b0; touch-action: manipulation; user-select: none; }
-#refine1Btn.rapid .rp-bar { position: absolute; left: 0; bottom: 0; height: 7px; background: #e94560; transition: width .15s; }
+#refine1Btn.rapid .rp-bar { position: absolute; left: 0; bottom: 0; height: 10px; box-shadow: 100vw 0 0 #3a2200; transition: width .15s; }
 .rp-pop { position: fixed; left: 50%; top: 30%; z-index: 450; text-align: center; pointer-events: none; color: #ffde59; font-weight: 900; text-shadow: 0 1px 4px #000; animation: rpFly .9s ease-in forwards; }
 .rp-pop.big { pointer-events: auto; cursor: pointer; animation: none; transform: translate(-50%, 0); background: #16213e; border: 3px solid #ffde59; border-radius: 1rem; padding: 1rem 1.6rem; }
 @keyframes rpFly { 0% { transform: translate(-50%, 20px) scale(.5); } 25%, 65% { transform: translate(-50%, 0) scale(1); opacity: 1; } 100% { transform: translate(-50%, 45vh) scale(.2); opacity: 0; } }
@@ -2137,12 +2137,15 @@
 .rp-cap { flex: 1; min-height: 7rem; border: 3px solid #fff; border-radius: 3rem; background: linear-gradient(#ff6b81 50%, #f1f5f9 50%); color: #16213e; font-weight: 900; padding: .3rem; cursor: pointer; }
 .rp-cap.open { background: #16213e; color: #ffde59; border-color: #ffde59; }
 .rp-cap.miss { background: #16213e; color: #cbd5e1; opacity: .55; }
+.rp-new { color: #ff6b81; font-weight: 900; }
+#refine1Btn.rp-shake { animation: rpShake .25s linear infinite; }
+@keyframes rpShake { 25% { transform: translateX(-3px) rotate(-.6deg); } 75% { transform: translateX(3px) rotate(.6deg); } }
 .rp-yb { width: min(70vw, 260px); max-height: 36vh; object-fit: contain; }
 </style>
 <script>
 // ═══ Lv16から：1個精製は連打メダル仕様、5個・10個は20個精製に統合 ═══
 (function () {
-const RAPID_LV = 16, GAUGE_MAX = 15, SECOND_HL_RATE = 0.30;
+const RAPID_LV = 16, GAUGE_MAX = 30, SECOND_HL_RATE = 0.30;
 const rapid = () => (gameState.level || 1) >= RAPID_LV;
 const save = () => localStorage.setItem('rareEarthGameState', JSON.stringify(gameState));
 const $ = id => document.getElementById(id);
@@ -2156,6 +2159,8 @@ function paint() {
   const g = gameState.rapidGauge || 0;
   one.classList.add('rapid');
   one.innerHTML = `<span id="refineBtnText">🪙 連打で精製！ (50G / 掘削物1個)<br><small>${gameState.capsule ? 'カプセルを開けよう！' : 'カプセルまで あと' + (GAUGE_MAX - g) + '回'}</small></span><i class="rp-bar" style="width:${g / GAUGE_MAX * 100}%"></i>`;
+  one.classList.toggle('rp-shake', g >= 25);
+  one.querySelector('.rp-bar').style.background = g <= 10 ? '#1e88e5' : g <= 20 ? '#ffea00' : '#e53935';
   five.style.display = 'none';
   ten.classList.remove('btn-locked');
   ten.setAttribute('onclick', 'refineElement(20)');
@@ -2176,24 +2181,29 @@ rollHighLowCards = function (n) {
 };
 
 // メダル
-function coinLine(k, isNew) {
-  return `${coinHTML(k)}<div>${isNew ? '初ゲット！ ' : ''}${elementsMaster[k].name} ${tierBadge(k)}</div>`;
+function makeCapsules(pool) {
+  const sizes = [1, 5, 10];
+  for (let i = 2; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [sizes[i], sizes[j]] = [sizes[j], sizes[i]]; }
+  return sizes.map(n => Array.from({ length: n }, () => pool[Math.floor(Math.random() * pool.length)]));
 }
-function popCoin(k, isNew) {
-  const big = isNew || coinTier(k).stars >= 3;
+function tapSound(g) {
+  if (isMuted) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    coinAC = coinAC || new AC();
+    const t = coinAC.currentTime, o = coinAC.createOscillator(), v = coinAC.createGain();
+    o.frequency.value = 500 + (g - 25) * 120;
+    v.gain.setValueAtTime(.08, t); v.gain.exponentialRampToValueAtTime(.001, t + .12);
+    o.connect(v); v.connect(coinAC.destination); o.start(t); o.stop(t + .13);
+  } catch (e) {}
+}
+function cheer(text) {
   document.querySelectorAll('.rp-pop').forEach(e => e.remove());
   const d = document.createElement('div');
-  d.className = 'rp-pop' + (big ? ' big' : '');
-  d.innerHTML = coinLine(k, isNew) + (big ? '<small>タップで閉じる</small>' : '');
+  d.className = 'rp-pop';
+  d.innerHTML = `<img src="chara0_Yb.png" alt="イッテルビウム" style="width:7rem; height:7rem; object-fit:contain;"><div>${text}</div>`;
   document.body.appendChild(d);
-  if (big) d.onclick = () => d.remove();
-  setTimeout(() => d.remove(), big ? 3500 : 900);
-}
-function makeCapsules(pool) {
-  return [0, 1, 2].map(() => {
-    const r = Math.random(), n = r < .4 ? 1 : r < .8 ? 2 : r < .95 ? 3 : 5;
-    return Array.from({ length: n }, () => pool[Math.floor(Math.random() * pool.length)]);
-  });
+  setTimeout(() => d.remove(), 900);
 }
 const baseCoins = rollCoins;
 rollCoins = function (cards, n) {
@@ -2202,13 +2212,9 @@ rollCoins = function (cards, n) {
   if (n === 20) return [cards[Math.floor(Math.random() * cards.length)]];
   gameState.rapidPool = (gameState.rapidPool || []).concat(cards).slice(-GAUGE_MAX);
   const g = gameState.rapidGauge = (gameState.rapidGauge || 0) + 1;
-  gameState.coinPity++;
-  const rate = g <= 5 ? 1 / 8 : g <= 10 ? 1 / 6 : 1 / 5;
-  if (gameState.coinPity >= COIN_PITY || Math.random() < rate) {
-    gameState.coinPity = 0;
-    const res = addCoin(cards[0]);
-    popCoin(cards[0], res.kind === 'new');
-  }
+  if (g === 10) cheer('その調子！');
+  if (g === 20) cheer('あと10回！');
+  if (g >= 25) tapSound(g);
   if (g >= GAUGE_MAX) {
     gameState.rapidGauge = 0;
     gameState.capsule = makeCapsules(gameState.rapidPool);
@@ -2240,9 +2246,11 @@ window.rapidPick = function (i) {
     b.className = 'rp-cap ' + (i === j ? 'open' : 'miss');
     b.innerHTML = `${caps[j].length}枚`;
   });
-  coinClick();
-  $('rp-result').innerHTML = `<div style="display:flex; flex-wrap:wrap; justify-content:center; gap:.5rem; font-size:.75rem; color:#fff;">${caps[i].map((k, j) => `<div>${coinLine(k, news[j])}</div>`).join('')}</div>
+  $('rp-result').innerHTML = `<div style="display:flex; flex-wrap:wrap; justify-content:center; gap:.3rem; font-size:.68rem; color:#fff;">${caps[i].map((k, j) => `<div style="width:18%;">${coinHTML(k, 'sm drop', `animation-delay:${j * .22}s`)}<div>${elementsMaster[k].symbol} ${tierBadge(k)}</div>${news[j] ? '<div class="rp-new">NEW</div>' : ''}</div>`).join('')}</div>
     <button class="btn" onclick="finishEvent()">ずかんにしまう</button>`;
+  caps[i].forEach((k, j) => setTimeout(coinClick, j * 220));
+  $('modal-content-inner').style.maxHeight = '85vh';
+  $('modal-content-inner').style.overflowY = 'auto';
 };
 const baseNext = runNextEvent;
 runNextEvent = function () {
@@ -2278,7 +2286,7 @@ showFactoryReport = function (r) {
   playSeById('se-hakusyu');
   $('modal-content-inner').innerHTML = `<img class="rp-yb" src="chara0_Yb.png" alt="イッテルビウム">
     <div style="font-size:1.05rem; font-weight:900; color:#ffde59;">${r.title}</div>
-    <div style="font-size:.82rem; color:#f1f5f9; line-height:1.7; text-align:left; margin:.5rem 0;">🪙 <b>金色の1個精製</b>：連打するほどメダルが出やすくなります。15回でカプセル！（ハイ＆ローは出ません）<br>🎴 <b>20個まとめて精製（400G）</b>：5個・10個がひとつになりました。10倍チャンスが必ず来て、メダルも1枚出ます。</div>
+    <div style="font-size:.82rem; color:#f1f5f9; line-height:1.7; text-align:left; margin:.5rem 0;">🪙 <b>金色の1個精製</b>：30回でカプセル！中身はメダル1枚・5枚・10枚のどれか。（ハイ＆ローは出ません）<br>🎴 <b>20個まとめて精製（400G）</b>：5個・10個がひとつになりました。10倍チャンスが必ず来て、メダルも1枚出ます。</div>
     <button class="btn" onclick="afterFactoryReport()">やってみる</button>`;
   $('minigameModal').style.display = 'flex';
   guard();
