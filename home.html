@@ -369,6 +369,7 @@ button.shelf-s .nm{font-size:.62rem}
 <script src="foundation.js"></script>
 <script src="minegift.js"></script>
 <script src="coingift.js"></script>
+<script src="coingift_ext.js"></script>
 <script>
 try { ['gesturestart','gesturechange','gestureend'].forEach(e=>document.addEventListener(e,x=>x.preventDefault())); } catch(e){}
 
@@ -631,7 +632,8 @@ Object.keys(DECOR).forEach(k=>Object.assign(themesMaster[k],DECOR[k]));
    ・crystal は Lv8、folk は Lv15、wa（和室）は Lv50 で解放
    ・テスト用：URLの末尾に ?wa=1 を付けると、解放前でも和室を使える */
 const THEME_LV={crystal:8, folk:15, wa:50};
-const themeOpen=k=>!THEME_LV[k]||(gameState.level||1)>=THEME_LV[k]||(k==='wa'&&/[?&]wa=1/.test(location.search));
+const MEDAL_THEMES=['sea','deep','quarry'];   // 17元素メダルLv2のごほうび
+const themeOpen=k=>MEDAL_THEMES.includes(k)?!!(gameState.coinSetsDone||{}).all17_lv2:!THEME_LV[k]||(gameState.level||1)>=THEME_LV[k]||(k==='wa'&&/[?&]wa=1/.test(location.search));
 
 /* ✨ クリスタルガーデン：ガラスドーム東屋やカプセルソファに合う、空色・金・白大理石 */
 themesMaster.crystal={name:'✨ クリスタルガーデン（空色と金）', win:false,
@@ -668,6 +670,30 @@ themesMaster.wa={name:'🏯 和室（畳と障子）',
   door:'',   /* 和室はドアなし */
   door2:'#7a5a3a', knob:'#2b2117', wa:true,
   bg:'#efe9d8', card:'#fbf7ea', text:'#3a2f25', line:'#d8cdb0', accent:'#8c3b3b', item:'#f4efdf', onaccent:'#fff'};
+/* 屋外テイスト3種：17元素メダルLv2で解放（掘削船・TBM・粉砕機・海泥装置・無人探査機に合う背景） */
+const bubbles='radial-gradient(circle at 30% 40%,transparent 0 .18rem,rgba(255,255,255,.55) .2rem .26rem,transparent .3rem) 0 0/4.5rem 5.5rem,radial-gradient(circle at 70% 70%,rgba(255,255,255,.4) 0 .12rem,transparent .16rem) 0 0/3.2rem 4rem';
+const seabed='radial-gradient(ellipse at 30% 40%,#6d6352 0 8%,transparent 9%) 0 0/23% 34%,radial-gradient(ellipse at 70% 70%,#a89878 0 6%,transparent 7%) 0 0/17% 27%,linear-gradient(180deg,#7d8f83,#b6a67f)';
+themesMaster.sea={name:'🌊 海上と海中（水面の境目）', win:false,
+  wall:'radial-gradient(ellipse 14% 5% at 22% 12%,#fff 60%,transparent 64%),radial-gradient(ellipse 18% 6% at 72% 18%,#fff 60%,transparent 64%),linear-gradient(180deg,transparent 0 38%,#e9fbff 38% 39.5%,rgba(120,225,240,.9) 39.5% 42%,transparent 42%),linear-gradient(180deg,#8fd0ff 0%,#dff4ff 38%,#27b4d8 42%,#0d6fa6 70%,#08406e 100%)',
+  base:'#08406e', floor:seabed,
+  garden:'linear-gradient(180deg,transparent 0 44%,#e9fbff 44% 45%,transparent 45%),linear-gradient(180deg,#8fd0ff 0%,#dff4ff 44%,#27b4d8 45%,#0d6fa6 74%,#b6a67f 75%,#8d7f62 100%)',
+  door:'', door2:'#08406e', knob:'#fff',
+  bg:'#e8f6fc', card:'#ffffff', text:'#123a55', line:'#bfe0ef', accent:'#0d6fa6', item:'#f1faff', onaccent:'#fff'};
+themesMaster.deep={name:'🐠 深い海の底', win:false,
+  wall:bubbles+',linear-gradient(105deg,transparent 20%,rgba(170,240,255,.16) 24% 30%,transparent 36% 55%,rgba(170,240,255,.12) 60% 64%,transparent 70%),linear-gradient(180deg,#1589b8,#0a4674 55%,#062344)',
+  base:'#062344', floor:seabed,
+  garden:bubbles+',linear-gradient(180deg,#1589b8 0%,#0a4674 45%,#062344 70%,#7d8f83 71%,#6d6352 100%)',
+  door:'', door2:'#062344', knob:'#9ff',
+  bg:'#e5f1f7', card:'#ffffff', text:'#0d2f4a', line:'#b9d6e6', accent:'#0a4674', item:'#eef7fb', onaccent:'#fff'};
+const soil='radial-gradient(ellipse at 30% 30%,rgba(60,35,20,.55) 0 9%,transparent 10%) 0 0/21% 19%,radial-gradient(ellipse at 70% 60%,rgba(225,190,140,.4) 0 6%,transparent 7%) 0 0/15% 13%';
+const strata='linear-gradient(172deg,#c98d52 0 20%,#a8663a 20% 36%,#d2a468 36% 44%,#8a4f30 44% 63%,#b7773f 63% 76%,#6d3d27 76%)';
+themesMaster.quarry={name:'⛏️ レアアース鉱山（土の壁と床）', win:false,
+  wall:'radial-gradient(circle at 18% 58%,#ff9de2 0 .22rem,rgba(255,157,226,.35) .24rem .5rem,transparent .55rem),radial-gradient(circle at 63% 34%,#8df7ff 0 .2rem,rgba(141,247,255,.35) .22rem .45rem,transparent .5rem),radial-gradient(circle at 84% 70%,#c8ff8d 0 .18rem,rgba(200,255,141,.3) .2rem .4rem,transparent .45rem),'+soil+','+strata,
+  base:'#6d3d27', floor:soil+',linear-gradient(180deg,#9a6a43,#c2925c)',
+  garden:soil+',linear-gradient(180deg,#a9d8f5 0%,#f3e3c3 34%,#c98d52 35%,#a8663a 48%,#d2a468 56%,#8a4f30 68%,#b7773f 69%,#c2925c 100%)',
+  door:'', door2:'#6d3d27', knob:'#ffd27a',
+  bg:'#f6ecdf', card:'#fffaf2', text:'#47291a', line:'#e0c7a6', accent:'#8a4f30', item:'#f8efe0', onaccent:'#fff'};
+
 const dirNames = ['北の壁','東の壁','南の壁','西の壁','🌿 お庭','🔭 観測室'];
 const dirLabels = ['北','東','南','西','🌿','🔭'];
 /* ═════════ 観測室（Lv50で解放される6つ目の部屋） ═════════
@@ -1633,12 +1659,12 @@ function renderTheme(){
   }
   h+=Object.keys(themesMaster).map(k=>{ const t=themesMaster[k], cur=sel===k;
     const sw=`<div class="swatch"><i style="background:${t.wall}"></i><i style="background:${t.floor}"></i></div>`;
-    if(!themeOpen(k)) return row(sw,'🔒 '+t.name,`Lv.${THEME_LV[k]} で解放`,{own:false,html:'<button class="btn" disabled style="opacity:.5">🔒 未解放</button>'});
+    if(!themeOpen(k)) return row(sw,'🔒 '+t.name,THEME_LV[k]?`Lv.${THEME_LV[k]} で解放`:'メダル交換所「17元素 Lv2」で解放',{own:false,html:'<button class="btn" disabled style="opacity:.5">🔒 未解放</button>'});
     return row(sw,t.name,'',{own:cur,html:cur?'<button class="btn done">適用中</button>':`<button class="btn" onclick="setTheme('${k}')">変更</button>`}); }).join('');
   L.innerHTML=h;
 }
 function setTheme(k){
-  if(!themeOpen(k)){ toast(`🔒 Lv.${THEME_LV[k]} で解放されます`); return; }
+  if(!themeOpen(k)){ toast(THEME_LV[k]?`🔒 Lv.${THEME_LV[k]} で解放されます`:'🔒 メダル交換所で交換すると使えます'); return; }
   if(dir===OBS_DIR) gameState.obsTheme=k; else gameState.currentTheme=k;
   save(); applyTheme(roomThemeKey()); updateUI();
   toast(dir===OBS_DIR?'🎨 観測室のテイストを変更しました！':'🎨 テイストを変更しました！');
