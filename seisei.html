@@ -393,6 +393,9 @@
     #coin-toast .ct-sub { font-size: .74rem; color: #dcdde1; margin-top: .15rem; line-height: 1.5; }
     .coin-open { width: 100%; margin-top: .45rem; border: none; border-radius: .8rem; padding: .5rem; font-family: inherit; font-weight: 900; font-size: .85rem;
       color: #5a3a00; background: linear-gradient(180deg, #ffe066, #f5a623); border-bottom: .2rem solid #b8700a; cursor: pointer; touch-action: manipulation; position: relative; z-index: 25; }
+    .coin-open { position: relative; padding: 0; background: none; box-shadow: none; }
+    .coin-open img { display: block; width: 100%; height: auto; }
+    #coin-open-count { position: absolute; right: .6rem; top: 50%; transform: translateY(-50%); font-size: .7rem; color: #4a2a0a; }
     .coin-open:active { transform: translateY(.1rem); }
     .cb-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: .35rem .2rem; margin: .5rem 0; }
     .cb-cell { display: flex; flex-direction: column; align-items: center; font-size: .62rem; color: #dcdde1; border-radius: .6rem; padding: .15rem 0; position: relative; }
@@ -532,7 +535,7 @@
         <div class="card card-inv">
           <div class="card-title">📦 所持元素コレクション</div>
           <div class="inventory-list" id="inventory-box"></div>
-          <button class="coin-open" onclick="openCoinBook()"><span class="mdl"></span> 元素メダルずかん <span id="coin-open-count"></span></button>
+          <button class="coin-open" onclick="openCoinBook()"><img src="medal_exchange.png" alt="元素メダル交換所"><span id="coin-open-count"></span></button>
         </div>
 
         <div class="tb-guide-card">
@@ -848,7 +851,7 @@
         const guide = (gameState.coinGuideShown || 0) < COIN_GUIDE_TIMES;   // はじめの数回だけ、説明とリンクを出す
         const sub = [];
         if (news) sub.push('✨ はじめて手に入れたメダルだよ！');
-        if (guide) sub.push('<button class="ct-link" onclick="openCoinBookFromToast()">メダルずかん</button>でセットのケースにはめよう');
+        if (guide) sub.push('<button class="ct-link" onclick="openCoinBookFromToast()">交換所</button>でセットのケースにはめよう');
         html = `<div class="ct-coins">${shown.map((r, i) => coinHTML(r.k, guide ? 'drop' : 'sm drop', `animation-delay:${i * .1}s`)).join('')}</div>
                 <div class="ct-title">${title}</div>${sub.length ? `<div class="ct-sub">${sub.join('<br>')}</div>` : ''}`;
         if (guide) { gameState.coinGuideShown = (gameState.coinGuideShown || 0) + 1; saveCoin(); }
@@ -859,7 +862,7 @@
       setTimeout(() => { el.classList.remove('show'); coinToastBusy = false; setTimeout(runCoinToast, 300); }, dur);
     }
 
-    // お知らせの「メダルずかん」ボタンから、ずかんをひらく（ハイ＆ローなどのミニゲーム中は何もしない）
+    // お知らせの「交換所」ボタンから、ずかんをひらく（ハイ＆ローなどのミニゲーム中は何もしない）
     function openCoinBookFromToast() {
       const mg = document.getElementById('minigameModal');
       if (mg && mg.style.display !== 'none' && mg.style.display !== '') return;
@@ -867,7 +870,7 @@
       openCoinBook();
     }
 
-    // ═══ メダルずかん／セットのケース ═══
+    // ═══ 交換所／セットのケース ═══
     let coinView = { mode: 'book', setId: null }, coinPick = null, coinSnapKey = null;
     function openCoinBook() { coinInit(); coinView = { mode: 'book', setId: null }; coinPick = null; renderCoinBook(); document.getElementById('coinBook').style.display = 'flex'; }
     function closeCoinBook() { document.getElementById('coinBook').style.display = 'none'; }
@@ -925,7 +928,7 @@
         }).join('')).join('');
       const tiers = cgData().TIERS.map(t => `<span class="tier t-${t.id}">${'★'.repeat(t.stars || 1)}</span>${t.name}：交換💎${t.dup * COIN_SWAP_BASE}／分解💎${t.dup}`).join('<br>');
       document.getElementById('coinBookInner').innerHTML = `
-        <div class="modal-title"><span class="mdl"></span> 元素メダルずかん</div>
+        <div class="modal-title"><span class="mdl"></span> 元素メダル交換所</div>
         <div style="font-size:.74rem; color:#dcdde1; line-height:1.5;">精製するとときどきメダルが出るよ。メダルは、下のセットを選んで<b>ケースに自分ではめる</b>と使えて、1つのセットに使ったメダルは他のセットには使えません。</div>
         <div style="font-size:.7rem; color:#aeb6c9; line-height:1.5; margin-top:.3rem; text-align:left;">${tiers}</div>
         <div style="font-size:.8rem; margin-top:.3rem;">💎 かけら <b style="color:#ffde59;">${gameState.coinShards}</b>　<span style="font-size:.7rem; color:#ffde59;">（メダルをタップで 分解／交換）</span></div>
@@ -1289,7 +1292,8 @@
       const lv = gameState.level || 1;
       const erN = (ER_EVENT_ENABLED && lv >= 15) ? cards.filter(k => k === 'Er').length : 0;
       // 50個まとめ精製が解放されたら、ホルミウム・ビリヤードは発生しない
-      const hoN = gameState.secret50 ? 0 : cards.filter(k => k === 'Ho').length;
+      const hoN = (gameState.secret50 || lv >= 16) ? 0 :   // Lv16からはビリヤードなし
+         cards.filter(k => k === 'Ho').length;
       const erHit = erN > 0 && Math.random() < 1 - Math.pow(1 - ER_EVENT_RATE, erN);
       const hoHit = hoN > 0 && Math.random() < 1 - Math.pow(1 - HO_EVENT_RATE, hoN);
       if (erHit && hoHit) return Math.random() < 0.5 ? 'er' : 'ho';
@@ -2199,9 +2203,11 @@ rollHighLowCards = function (n) {
 
 // メダル
 function makeCapsules(pool) {
-  const sizes = [1, 5, 10];
-  for (let i = 2; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [sizes[i], sizes[j]] = [sizes[j], sizes[i]]; }
-  return sizes.map(n => Array.from({ length: n }, () => pool[Math.floor(Math.random() * pool.length)]));
+  // 1枚60%・5枚30%・10枚10%（3つのカプセルは別々に抽選）
+  return [0, 1, 2].map(() => {
+    const r = Math.random(), n = r < .6 ? 1 : r < .9 ? 5 : 10;
+    return Array.from({ length: n }, () => pool[Math.floor(Math.random() * pool.length)]);
+  });
 }
 function tapSound(g) {
   if (isMuted) return;
@@ -2282,7 +2288,7 @@ window.rapidPick = function (i) {
       inner.animate([0, -12, 12, -9, 9, -5, 5, 0].map(x => ({ transform: `translateX(${x}px)` })), { duration: 600 });
     }
     $('rp-result').innerHTML = `<div style="display:flex; flex-wrap:wrap; justify-content:center; gap:.3rem; font-size:.68rem; color:#fff;">${caps[i].map((k, j) => `<div style="width:18%;">${coinHTML(k, 'sm drop', `animation-delay:${j * .22}s`)}<div>${elementsMaster[k].symbol} ${tierBadge(k)}</div>${news[j] ? '<div class="rp-new">NEW</div>' : ''}</div>`).join('')}</div>
-      <button class="btn" onclick="finishEvent()">ずかんにしまう</button>`;
+      <button class="btn" onclick="finishEvent()">交換所に送る</button>`;
     // カウントアップ：メダルに合わせて数字が増え、最後に大きく弾む
     const num = $('rp-big').querySelector('.rp-num');
     for (let c = 2; c <= total; c++) later(() => { num.textContent = `${c}枚！`; coinClick(); }, (c - 1) * 220);
@@ -2323,6 +2329,7 @@ const baseRefine = refineElement;
 refineElement = function (n = 1) {
   if (seiseiBusy()) return;
   if (rapid() && n === 1 && gameState.capsule) { showCapsule(); return; }
+  if (rapid()) Object.values(REFINE_MODES).forEach(m => { m.hinanRate = 0; });   // Lv16からは避難訓練なし
   baseRefine(n);
 };
 $('refine1Btn').addEventListener('keydown', e => { if (e.repeat) e.preventDefault(); });
